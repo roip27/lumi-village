@@ -139,11 +139,12 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
 .mpq{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:26px;padding:14px;width:100%;max-width:560px;box-shadow:0 6px 0 rgba(29,33,80,.15)}.mpsay{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;background:#FFD23F;font-size:22px}
 .mphd{font:700 16px 'Noto Sans Hebrew',sans-serif;color:#4A5080}.mppic{font-size:clamp(40px,12vw,64px);line-height:1.2;text-align:center}.mptx{font:800 clamp(26px,8vw,40px) 'Noto Sans Hebrew',sans-serif;color:#1D2150;white-space:pre-line;text-align:center}
 .mpopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;width:100%;max-width:560px}.mpfb{min-height:30px;font:800 20px 'Noto Sans Hebrew',sans-serif;color:#1D2150}
+#walkC{position:fixed;top:calc(env(safe-area-inset-top) + 104px);right:10px;z-index:7;display:none;align-items:center;gap:8px;background:#4FB8FF;color:#fff;border-radius:18px;padding:6px 12px;font:700 15px 'Noto Sans Hebrew',sans-serif;box-shadow:0 4px 0 #2A7FC0;max-width:70vw}#walkC span{background:rgba(255,255,255,.3);border-radius:10px;padding:0 6px;letter-spacing:2px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 18:52</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 19:09</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -1108,7 +1109,7 @@ function walkPeople(dt){const pp=me&&me.g.position;for(const p of PEOPLE){const 
 
 /* ---------- interaction: talk button + tap ---------- */
 let nearI=null;
-function findNear(p){let best=null,bd=4.6;for(const q of PEOPLE){if(q.leaving||q.kind==='parade')continue;const d=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z);if(d<bd){bd=d;best=q}}
+function findNear(p){let best=null,bd=4.6;for(const q of PEOPLE){if(q.leaving||q.kind==='parade'||q.kind==='remote')continue;const d=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z);if(d<bd){bd=d;best=q}}
  const id=curD&&curD.id;if(id&&P.a[id]&&P.a[id].m>=MPB&&!isFreed(id)&&Math.hypot(p.x-DM[id].x,p.z-DM[id].z)<9)return{kind:'boss',area:id};if(!best&&P.home.seen){const bi=nearBed(p);if(bi>=0)return{kind:'bed',i:bi};if(inYard(p))return{kind:'home'}}if(!best&&nearPond(p))return{kind:'fish'};return best}
 function updTalkBtn(p){nearI=mode==='world'?findNear(p):null;const b=$('talkB');if(!nearI){b.style.display='none';return}b.style.display='block';
  const nm=nearI.def?nearI.def.name.split(' ').slice(-1)[0]:'';b.textContent=nearI.kind==='boss'?'⚡ לְהִלָּחֵם':nearI.kind==='home'?'🛠️ הַבַּיִת שֶׁלִּי':nearI.kind==='bed'?BEDLAB[bedState(nearI.i)]:nearI.kind==='fish'?'🎣 לָדוּג':nearI.kind==='quest'?'💬 '+nm:nearI.kind==='lost'?'🤝 '+nm:nearI.job?(nearI.job.st==='back'?'🎁 לְהַחְזִיר':'💬 '+nm):'👋 שָׁלוֹם'}
@@ -1128,12 +1129,12 @@ cv.addEventListener('pointerup',e=>{if(mode!=='deco')return;const s0=tapS[e.poin
 cv.addEventListener('pointerup',e=>{if(mode!=='world'||!me)return;const s0=tapS[e.pointerId];if(!s0||Math.hypot(e.clientX-s0[0],e.clientY-s0[1])>10||performance.now()-s0[2]>500)return;
  const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),cam);
  if(PET&&P.home.pet){const ps=new THREE.Sphere(PET.g.position.clone().setY(.7),1.1);if(r.ray.intersectsSphere(ps)){openPet();return}}
- for(const p of PEOPLE){if(p.leaving||p.kind==='parade')continue;const pos=p.g.position;const s=new THREE.Sphere(new THREE.Vector3(pos.x,1.3,pos.z),1.4);if(r.ray.intersectsSphere(s)&&Math.hypot(pos.x-me.g.position.x,pos.z-me.g.position.z)<9){interact(p);return}}});
+ for(const p of PEOPLE){if(p.leaving||p.kind==='parade'||p.kind==='remote')continue;const pos=p.g.position;const s=new THREE.Sphere(new THREE.Vector3(pos.x,1.3,pos.z),1.4);if(r.ray.intersectsSphere(s)&&Math.hypot(pos.x-me.g.position.x,pos.z-me.g.position.z)<9){interact(p);return}}});
 
 /* ---------- mission card ---------- */
 function showMission(n){const id=n.area,th=n.def.theme,d=diffNow();mode='card';const m=P.a[id].m,fr=isFreed(id);
  const prog=fr?'💡 הָאֵזוֹר כְּבָר מוּאָר — מְשִׂימַת בּוֹנוּס':`הָאוֹר שֶׁל הָאֵזוֹר: ${'●'.repeat(m)}${'○'.repeat(MPB-m)} וְאָז בּוֹס`;
- $('qcard').innerHTML=`<div style="font-weight:600;color:#4A5080">${n.def.icon||''} ${n.def.name}</div><h2>${th[1]}</h2><div class="chip" style="box-shadow:none;background:#FFF4C2">רָמָה: ${DIFFN[d]}</div><div style="font-size:15px;color:#4A5080">${prog}</div><button class="go" id="qPlay">▶ לְשַׂחֵק</button><button class="opt" id="qLater">אחר כך</button>`;
+ $('qcard').innerHTML=`<div style="font-weight:600;color:#4A5080">${n.def.icon||''} ${n.def.name}</div><h2>${th[1]}</h2><div class="chip" style="box-shadow:none;background:#FFF4C2">רָמָה: ${DIFFN[d]}</div><div style="font-size:15px;color:#4A5080">${prog}</div><button class="go" id="qPlay">▶ לְשַׂחֵק</button>${WALKN()?'<button class="go" id="qTeam" style="background:#4FB8FF;box-shadow:0 6px 0 #2A7FC0">👫 עִם הַחֲבֵרִים</button>':''}<button class="opt" id="qLater">אחר כך</button>`;
  $('qm').classList.add('on');
  $('qLater').onclick=()=>{$('qm').classList.remove('on');mode='world';n.rig.play('idle')};
  $('qPlay').onclick=async()=>{$('qm').classList.remove('on');const r=await playGame(id,{types:missionTypes(th[2]),n:6,diff:d,title:th[1]});
@@ -1144,7 +1145,8 @@ function showMission(n){const id=n.area,th=n.def.theme,d=diffNow();mode='card';c
   leave(n);setTimeout(()=>spawnQuest(id,false),7000);
   if(!P.home.seen&&P.lights===1)await talk(LUMI,[`${profile.nick}, יֵשׁ ${G('לְךָ','לָךְ')} הַפְתָּעָה!`,`בַּיִת מִשֶּׁלְּ${G('ךָ','ָךְ')} בַּכְּפָר 🏠`,'הַחֵץ הַצָּהֹב יַרְאֶה אֶת הַדֶּרֶךְ.']);
   if(!fr&&P.a[id].m>=MPB){bossReady(id);await talk(LUMI,[`${profile.nick}! הָאוֹר שֶׁל ${DM[id].name} כִּמְעַט חָזַר.`,`${QUESTS[id].boss} יָרַד לְמֶרְכַּז הָאֵזוֹר. ${G('בּוֹא','בּוֹאִי')} נְנַצֵּחַ אוֹתוֹ!`])}
-  updObjective()}}
+  updObjective()};
+ if($('qTeam'))$('qTeam').onclick=()=>{walkEvent({type:'mission',area:id,title:th[1],tt:th[2]});toast('📨 הַזְמָנָה נִשְׁלְחָה לַחֲבֵרִים',2000);$('qPlay').onclick()}}
 function leave(n){n.g.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.userData.ownMat=true}});delete QN[n.area];n.leaving=true;n.leaveT=3;n.rig.play('walk');const a=Math.atan2(n.g.position.x-me.g.position.x,n.g.position.z-me.g.position.z);n.g.rotation.y=a;for(const k of['n','q'])if(labels[k+n.uid])labels[k+n.uid].style.display='none'}
 function bossReady(id){const c=GRUMP[id];c.userData.low=true}
 async function bossFight(id){mode='talk';await talk(LUMI,[`זֶה ${QUESTS[id].boss}!`,`עֲנוּ נָכוֹן, וְכׇל תְּשׁוּבָה תִּשְׁלַח אֵלָיו קֶרֶן אוֹר!`]);
@@ -1402,19 +1404,19 @@ function oops(){STREAK=0;const s=$('gStreak');if(s)s.textContent='';lumiAnim('sa
 
 /* ---------- letter rain: a surprise event in the world ---------- */
 let RAIN=null,rainT=150;const RTX={};
-function letterTex(l,col){const k=l+col;if(RTX[k])return RTX[k];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.arc(128,128,112,0,7);x.fill();x.lineWidth=12;x.strokeStyle='#fff';x.stroke();x.fillStyle='#1D2150';x.font='bold 150px "Noto Sans Hebrew",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(l,128,138);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return RTX[k]=t}
+function letterTex(l,col){const k=l+col;if(RTX[k])return RTX[k];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.arc(128,128,112,0,7);x.fill();x.lineWidth=10;x.strokeStyle='#fff';x.stroke();x.fillStyle='#1D2150';x.font='800 128px "Noto Sans Hebrew","Arial Hebrew",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(l,128,138);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return RTX[k]=t}
 function rainBanner(on,html){let b=$('rainB');if(!b){b=document.createElement('div');b.id='rainB';document.body.appendChild(b);b.onclick=()=>RAIN&&speak(RAIN.say,1.3)}b.style.display=on?'flex':'none';if(html)b.innerHTML=html}
 function startRain(){const pool=picOnly(wordsFor(diffNow())).filter(w=>!/['׳ ]/.test(w[0]));if(!pool.length)return;const t=rnd(pool);const L=bare(t[0])[0];
  const all=[...new Set(WORDS.map(w=>bare(w[0])[0]))].filter(x=>/[א-ת]/.test(x)&&x!==L&&!(SA[L]||'').includes(x));const p=me.g.position;const drops=[];const C=['#FFD23F','#9EE7FF','#FFB3D1','#B9F27C','#E2C6FF'];
  const letters=[L,L,L,...shuf(all).slice(0,6)];
- letters.forEach((l,i)=>{const a=i/letters.length*Math.PI*2+Math.random()*.5,r=3.5+Math.random()*6;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:letterTex(l,rnd(C)),transparent:true,depthWrite:false}));sp.scale.set(1.8,1.8,1);sp.position.set(p.x+Math.cos(a)*r,7+Math.random()*4,p.z+Math.sin(a)*r);scene.add(sp);drops.push({sp,l,ok:l===L})});
+ letters.forEach((l,i)=>{const a=i/letters.length*Math.PI*2+Math.random()*.5,r=3.5+Math.random()*6;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:letterTex(l,rnd(C)),transparent:true,depthWrite:false,depthTest:false}));sp.renderOrder=5;sp.scale.set(1.15,1.15,1);sp.position.set(p.x+Math.cos(a)*r,7+Math.random()*4,p.z+Math.sin(a)*r);scene.add(sp);drops.push({sp,l,ok:l===L})});
  RAIN={drops,L,word:t,t:45,got:0,say:`תִּפְסוּ אֶת הָאוֹת שֶׁבָּהּ מַתְחִילָה הַמִּלָּה ${t[0]}`};
  rainBanner(true,`<span style="font-size:34px">${t[1]}</span><span>🌧️ גֶּשֶׁם אוֹתִיּוֹת!<br><small>תִּפְסוּ אֶת הָאוֹת הָרִאשׁוֹנָה · 🔊</small></span><b id="rainN">0/3</b>`);
  chime();speak(`גֶּשֶׁם אוֹתִיּוֹת! ${RAIN.say}`,1.35)}
 function endRain(){if(!RAIN)return;for(const d of RAIN.drops)if(d.sp){scene.remove(d.sp);d.sp.material.dispose()}const g=RAIN.got;RAIN=null;rainBanner(false);
  if(g){bump('rain',g);saveP();setTimeout(checkMedals,2500);me.rig.play('cheer');setTimeout(()=>me.rig.k==='cheer'&&me.rig.play('idle'),1800);addStars(g);speak(g>=3?'כׇּל הַכָּבוֹד! תְּפַסְתֶּם אֶת כֻּלָּן!':'יָפֶה מְאוֹד!',1.4)}}
 function rainUpd(dt,p){if(!RAIN){if(mode==='world'&&P.lights>=1&&!inYard(p)&&!JOBS.some(j=>j.busy)){rainT-=dt;if(rainT<=0){rainT=210+Math.random()*120;startRain()}}return}
- if(mode==='world')RAIN.t-=dt;for(const d of RAIN.drops){if(!d.sp)continue;const s=d.sp.position;if(s.y>.95)s.y=Math.max(.95,s.y-dt*3);else s.y=.95+Math.sin(performance.now()/250+s.x)*.08;
+ if(mode==='world')RAIN.t-=dt;for(const d of RAIN.drops){if(!d.sp)continue;const s=d.sp.position;if(s.y>1.15)s.y=Math.max(1.15,s.y-dt*3);else s.y=1.15+Math.sin(performance.now()/250+s.x)*.12;
   if(mode==='world'&&Math.hypot(s.x-p.x,s.z-p.z)<1.6&&s.y-p.y<2.4){scene.remove(d.sp);d.sp.material.dispose();d.sp=null;
    if(d.ok){RAIN.got++;chime();toast(`✨ ${d.l}! ${RAIN.got}/3`,1500);const n=$('rainN');if(n)n.textContent=RAIN.got+'/3';if(RAIN.got>=3){endRain();return}}
    else{boing();speak(`זֹאת ${LNAME[d.l]||d.l}. ${RAIN.say}`,1.3)}}}
@@ -1600,9 +1602,9 @@ let pubT=0,invUnsub=null,lastInv=Date.now();
 async function publish(force){if(!profile||!P)return;if(!force&&Date.now()-pubT<60000)return;pubT=Date.now();
  try{const f=await fb();try{await f.set('players',myCode(),profDoc(f))}catch(e){if(String(e&&e.code).includes('permission')){P.code=numCode(6);saveP();await f.set('players',P.code,profDoc(f))}else throw e}
   if(!invUnsub)invUnsub=f.watch('players',myCode(),d=>{const v=d&&d.invite;if(v&&v.t>lastInv&&Date.now()-v.t<180000){lastInv=v.t;onInvite(v)}})}catch(e){}}
-async function onInvite(v){await freeScreen();mode='card';chime();speak(`${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} לְשַׂחֵק!`,1.4);
- const ok=await new Promise(r=>{$('qcard').innerHTML=`<div style="font-size:60px">🎮</div><h2>${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} לְשַׂחֵק!</h2><button class="go" id="ivY">✓ מִצְטָרְפִים</button><button class="opt" id="ivN">לֹא עַכְשָׁיו</button>`;$('qm').classList.add('on');$('ivY').onclick=()=>r(true);$('ivN').onclick=()=>r(false)});
- $('qm').classList.remove('on');mode='world';if(ok)joinRoom(v.room)}
+async function onInvite(v){await freeScreen();mode='card';chime();speak(`${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} ${v.kind==='walk'?'לְטַיֵּל בַּכְּפָר':'לְשַׂחֵק'}!`,1.4);
+ const ok=await new Promise(r=>{$('qcard').innerHTML=`<div style="font-size:60px">${v.kind==='walk'?'🏡':'🎮'}</div><h2>${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} ${v.kind==='walk'?'לְטַיֵּל יַחַד בַּכְּפָר':'לְשַׂחֵק'}!</h2><button class="go" id="ivY">✓ מִצְטָרְפִים</button><button class="opt" id="ivN">לֹא עַכְשָׁיו</button>`;$('qm').classList.add('on');$('ivY').onclick=()=>r(true);$('ivN').onclick=()=>r(false)});
+ $('qm').classList.remove('on');mode='world';if(ok){if(v.kind==='walk')joinWalk(v.room);else joinRoom(v.room)}}
 const avatarH=(d,sz=40)=>`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.62)}px;background:${d.tint&&d.tint!=='#ffffff'?d.tint:'#EEF0F8'}">${CH_E[d.char]||'🙂'}</span>`;
 function friendCard(d){const pe=d.pet?(PETT[d.pet.t]||{}).e:'';return`<div class="fcard">${avatarH(d,54)}<div style="flex:1;text-align:start"><b style="font-size:18px">${d.nick}</b><div class="fst">💡 ${d.lights} · ⭐ ${d.stars} · ☀️ ${d.freed}/9 · 🏅 ${d.medals} · 📒 ${d.album}</div>${pe?`<div class="fst">${pe} ${d.pet.n} · ${PSTN[d.pet.st]||''}</div>`:''}${d.items&&d.items.length?`<div class="fst" style="font-size:18px">🏡 ${d.items.map(SHOPE).join(' ')}</div>`:''}</div></div>`}
 async function openFriends(){mode='menu';P.friends=P.friends||[];
@@ -1615,19 +1617,20 @@ async function openFriends(){mode='menu';P.friends=P.friends||[];
   $('frAdd').onclick=async()=>{const c=$('frIn').value.replace(/\D/g,'');if(c.length!==6){$('frMsg').textContent='הַקּוֹד צָרִיךְ 6 סְפָרוֹת';return}if(c===myCode()){$('frMsg').textContent='זֶה הַקּוֹד שֶׁלְּךָ 🙂';return}
    try{const f=await fb();const d=await f.get('players',c);if(!d){$('frMsg').textContent='לֹא מָצָאנוּ חָבֵר עִם הַקּוֹד הַזֶּה';boing();return}if(!P.friends.includes(c))P.friends.push(c);saveP();chime();speak(`${d.g==='M'?'חָבֵר חָדָשׁ':'חֲבֵרָה חֲדָשָׁה'}: ${d.nick}!`,1.4);draw()}catch(e){$('frMsg').textContent='אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע'}};
   if(!P.friends.length)return;try{const f=await fb();publish(true);const docs=await Promise.all(P.friends.map(c=>f.get('players',c).catch(()=>null)));const L=$('frL');if(!L)return;L.innerHTML='';
-   docs.forEach((d,i)=>{const c=P.friends[i];const w=document.createElement('div');w.className='fwrap';if(!d){w.innerHTML=`<div class="fcard">❔ ${c}</div>`}else{w.innerHTML=friendCard(d)+`<div style="display:flex;gap:6px;justify-content:flex-end"><button class="opt fInv" style="min-height:40px;padding:4px 12px">🎮 לְהַזְמִין</button><button class="opt fDel" style="min-height:40px;padding:4px 10px">🗑️</button></div>`;
+   docs.forEach((d,i)=>{const c=P.friends[i];const w=document.createElement('div');w.className='fwrap';if(!d){w.innerHTML=`<div class="fcard">❔ ${c}</div>`}else{w.innerHTML=friendCard(d)+`<div style="display:flex;gap:6px;justify-content:flex-end"><button class="opt fWalk" style="min-height:40px;padding:4px 12px">🏡 לְטַיֵּל יַחַד</button><button class="opt fInv" style="min-height:40px;padding:4px 12px">🎮 חִידוֹן</button><button class="opt fDel" style="min-height:40px;padding:4px 10px">🗑️</button></div>`;
     w.querySelector('.fInv').onclick=async()=>{$('qm').classList.remove('on');const rc=await createRoom();if(rc)try{await f.upd('players',c,{invite:{room:rc,from:profile.nick,g:profile.g||'F',t:Date.now()}});toast(`📨 הַהַזְמָנָה נִשְׁלְחָה לְ${d.nick}`,2500)}catch(e){}}}
+    {const fw=w.querySelector('.fWalk');if(fw)fw.onclick=async()=>{$('qm').classList.remove('on');mode='world';const rc=WALK?WALK.rc:await startWalk();if(rc)try{await f.upd('players',c,{invite:{room:rc,kind:'walk',from:profile.nick,g:profile.g||'F',t:Date.now()}});toast(`📨 ${d.nick} ${G('מֻזְמָן','מֻזְמֶנֶת').replace(/.*/,d.g==='M'?'מֻזְמָן':'מֻזְמֶנֶת')} לְטַיֵּל ${G('אִתְּךָ','אִתָּךְ')}`,2800)}catch(e){}}}
     const del=w.querySelector('.fDel');if(del)del.onclick=()=>{if(del.dataset.s){P.friends=P.friends.filter(x=>x!==c);saveP();draw()}else{del.dataset.s=1;del.textContent='לִמְחֹק?'}};L.appendChild(w)})}catch(e){const L=$('frL');if(L)L.innerHTML='<div style="color:#FF5A1F">אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע</div>'}};
  draw()}
 /* rooms */
 let ROOM=null;const MPR=8,MPT=20000;
 function openPlayTogether(){mode='menu';$('qcard').innerHTML=`<div style="font-size:54px">🎮</div><h2>מְשַׂחֲקִים יַחַד</h2><div style="font-size:15px;color:#4A5080">כׇּל אֶחָד מְשַׂחֵק מֵהַמַּכְשִׁיר שֶׁלּוֹ, עִם שְׁאֵלוֹת שֶׁמַּתְאִימוֹת לוֹ</div>
- <button class="go" id="ptNew">✨ פּוֹתְחִים חֶדֶר</button><div style="display:flex;gap:6px;width:100%"><input id="ptIn" inputmode="numeric" maxlength="4" placeholder="קוֹד חֶדֶר" style="flex:1;font-size:22px;padding:8px;border-radius:14px;border:3px solid #E6E8F5;text-align:center;letter-spacing:6px"><button class="opt" id="ptJoin">🔑 מִצְטָרְפִים</button></div><div id="ptMsg" style="color:#FF5A1F;min-height:18px;font-size:14px"></div><button class="opt" id="ptX">חֲזָרָה</button>`;$('qm').classList.add('on');
- $('ptX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('ptNew').onclick=()=>{$('qm').classList.remove('on');createRoom()};
+ <button class="go" id="ptWalk" style="background:#4FB8FF;box-shadow:0 6px 0 #2A7FC0">🏡 מְטַיְּלִים יַחַד בַּכְּפָר</button><button class="go" id="ptNew">🎮 חִידוֹן יַחַד</button><div style="display:flex;gap:6px;width:100%"><input id="ptIn" inputmode="numeric" maxlength="4" placeholder="קוֹד חֶדֶר" style="flex:1;font-size:22px;padding:8px;border-radius:14px;border:3px solid #E6E8F5;text-align:center;letter-spacing:6px"><button class="opt" id="ptJoin">🔑 מִצְטָרְפִים</button></div><div id="ptMsg" style="color:#FF5A1F;min-height:18px;font-size:14px"></div><button class="opt" id="ptX">חֲזָרָה</button>`;$('qm').classList.add('on');
+ $('ptX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('ptNew').onclick=()=>{$('qm').classList.remove('on');createRoom()};$('ptWalk').onclick=async()=>{$('qm').classList.remove('on');mode='world';if(!WALK)await startWalk();if(WALK)walkMenu()};
  $('ptJoin').onclick=()=>{const c=$('ptIn').value.replace(/\D/g,'');if(c.length!==4){$('ptMsg').textContent='קוֹד הַחֶדֶר הוּא 4 סְפָרוֹת';return}$('qm').classList.remove('on');joinRoom(c)}}
 const meM=f=>({nick:profile.nick,g:profile.g||'F',char:profile.char,tint:profile.tint||'#ffffff',score:0,ans:0,ok:false,at:0,j:Date.now()});
 async function createRoom(){try{const f=await fb();let rc=numCode(4),g=0;while(g++<5&&await f.get('rooms',rc))rc=numCode(4);await f.set('rooms',rc,{host:f.uid,state:'lobby',round:0,rt:0,t:Date.now(),members:{[f.uid]:meM(f)}},false);enterRoom(rc);return rc}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2600);mode='world';return null}}
-async function joinRoom(rc){try{const f=await fb();const r=await f.get('rooms',rc);if(!r||r.state==='done'){toast('לֹא מָצָאנוּ חֶדֶר עִם הַקּוֹד הַזֶּה',2600);mode='world';return}if(r.state!=='lobby'){toast('הַמִּשְׂחָק בַּחֶדֶר כְּבָר הִתְחִיל',2600);mode='world';return}
+async function joinRoom(rc){try{const f=await fb();const r=await f.get('rooms',rc);if(r&&r.kind==='walk'){mode='world';return joinWalk(rc)}if(!r||r.state==='done'){toast('לֹא מָצָאנוּ חֶדֶר עִם הַקּוֹד הַזֶּה',2600);mode='world';return}if(r.state!=='lobby'){toast('הַמִּשְׂחָק בַּחֶדֶר כְּבָר הִתְחִיל',2600);mode='world';return}
  await f.upd('rooms',rc,{[`members.${f.uid}`]:meM(f)});enterRoom(rc)}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2600);mode='world'}}
 async function enterRoom(rc){const f=await fb();mode='game';musMood('game');let el=$('mp');if(!el){el=document.createElement('div');el.id='mp';document.body.appendChild(el)}el.classList.add('on');
  ROOM={rc,f,data:null,shown:0,q:null,unsub:null,tick:null,answered:0,ended:false};ROOM.unsub=f.watch('rooms',rc,d=>{if(!ROOM||ROOM.rc!==rc)return;ROOM.data=d;mpRender()});
@@ -1659,6 +1662,50 @@ async function mpHost(){if(!ROOM||!ROOM.data)return;const d=ROOM.data,f=ROOM.f;c
  if(d.host!==f.uid||d.state!=='play'||ROOM.busy)return;const M=mpPlayers(d);const all=M.every(([u,m])=>m.ans===d.round);if(!all&&Date.now()-d.rt<MPT)return;ROOM.busy=true;
  const right=M.filter(([u,m])=>m.ans===d.round&&m.ok).sort((a,b)=>a[1].at-b[1].at);const up={};right.forEach(([u,m],i)=>{up[`members.${u}.score`]=(m.score||0)+(i===0?2:1)});
  if(d.round>=MPR)up.state='done';else{up.round=d.round+1;up.rt=Date.now()+1500}try{await new Promise(r=>setTimeout(r,1400));await f.upd('rooms',ROOM.rc,up)}catch(e){}ROOM&&(ROOM.busy=false)}
+
+/* ---------- walking together in Lumi's village ---------- */
+let WALK=null;
+const walkOthers=()=>WALK&&WALK.data?Object.entries(WALK.data.members||{}).filter(([u,m])=>u!==WALK.f.uid&&Date.now()-(m.t||0)<90000):[];
+const WALKN=()=>walkOthers().length;
+function walkChip(){let c=$('walkC');if(!c){c=document.createElement('div');c.id='walkC';document.body.appendChild(c);c.onclick=walkMenu}
+ if(!WALK){c.style.display='none';return}const o=walkOthers();c.style.display=mode==='world'?'flex':'none';c.innerHTML=`👫 <b>${o.length?o.map(([u,m])=>m.nick).join(', '):'מְחַכִּים לַחֲבֵרִים…'}</b><span>${WALK.rc}</span>`}
+async function startWalk(){try{const f=await fb();let rc=numCode(4),g=0;while(g++<5&&await f.get('rooms',rc))rc=numCode(4);
+ await f.set('rooms',rc,{kind:'walk',host:f.uid,state:'walk',t:Date.now(),members:{[f.uid]:walkMe()}},false);await enterWalk(rc);return rc}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2600);return null}}
+const walkMe=()=>{const p=me.g.position;return{nick:profile.nick,g:profile.g||'F',char:profile.char,tint:profile.tint||'#ffffff',item:profile.item||'none',x:+p.x.toFixed(2),z:+p.z.toFixed(2),ry:+me.g.rotation.y.toFixed(2),mv:false,t:Date.now(),j:Date.now()}};
+async function joinWalk(rc){try{const f=await fb();const r=await f.get('rooms',rc);if(!r||r.kind!=='walk'||r.closed){toast('לֹא מָצָאנוּ טִיּוּל עִם הַקּוֹד הַזֶּה',2600);return}
+ await f.upd('rooms',rc,{[`members.${f.uid}`]:walkMe()});await enterWalk(rc);const h=r.members&&r.members[r.host];if(h){toast(`👫 ${G('הִצְטָרַפְתָּ','הִצְטָרַפְתְּ')} לְ${h.nick}! ${G('לֵךְ','לְכִי')} לְפִי עַמּוּד הָאוֹר הַכָּחֹל`,3500)}}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2600)}}
+async function enterWalk(rc){if(WALK)leaveWalk(true);const f=await fb();WALK={rc,f,data:null,av:{},lastEv:Date.now(),sent:{x:0,z:0,t:0},mine:null};
+ WALK.unsub=f.watch('rooms',rc,d=>{if(!WALK||WALK.rc!==rc)return;WALK.data=d;if(!d||d.closed){toast('הַטִּיּוּל הִסְתַּיֵּם 👋',2500);leaveWalk(true);return}walkSync();walkEvents(d)});
+ walkChip();chime();speak('מְטַיְּלִים יַחַד!',1.4)}
+function leaveWalk(silent){if(!WALK)return;const{f,rc,data}=WALK;try{WALK.unsub&&WALK.unsub()}catch(e){}for(const u in WALK.av)removePerson(WALK.av[u]);
+ if(data&&!data.closed){if(data.host===f.uid)f.upd('rooms',rc,{closed:true}).catch(()=>{});else f.upd('rooms',rc,{[`members.${f.uid}`]:f.delField()}).catch(()=>{})}WALK=null;walkChip();if(!silent)toast('יָצָאנוּ מֵהַטִּיּוּל הַמְּשֻׁתָּף',2000)}
+async function walkSync(){const W=WALK;if(!W)return;const live=new Map(walkOthers());
+ for(const u in W.av)if(!live.has(u)){removePerson(W.av[u]);delete W.av[u]}
+ for(const[u,m]of live){let a=W.av[u];if(a==='loading')continue;if(!a){W.av[u]='loading';const def={char:m.char,tint:m.tint,item:m.item,name:m.nick,g:m.g,pitch:1.2};try{a=await makePerson(def,m.x,m.z,'remote',null)}catch(e){delete W.av[u];continue}if(!WALK||WALK!==W||!new Map(walkOthers()).has(u)){removePerson(a);delete W.av[u];continue}a.uid=++UID;const bm=beam.clone();bm.material=beam.material.clone();bm.material.color.set(0x4FB8FF);bm.material.opacity=.35;bm.position.set(0,30,0);bm.scale.set(.45,1,.45);a.g.add(bm);W.av[u]=a}
+  a.tx=m.x;a.tz=m.z;a.tr=m.ry;a.tmv=m.mv}walkChip()}
+function walkTick(dt){const W=WALK;if(!W||!me)return;const p=me.g.position;
+ for(const u in W.av){const a=W.av[u];if(!a||a==='loading'||a.tx==null)continue;const g=a.g.position,dx=a.tx-g.x,dz=a.tz-g.z,d=Math.hypot(dx,dz);
+  if(d>40){g.x=a.tx;g.z=a.tz}else if(d>.05){const k=Math.min(1,dt*4);g.x+=dx*k;g.z+=dz*k}a.g.rotation.y=a.tr;a.rig.play(d>.25||a.tmv?(d>2.5?'run':'walk'):'idle')}
+ const moved=Math.hypot(p.x-W.sent.x,p.z-W.sent.z),now=Date.now();
+ if((moved>.4&&now-W.sent.t>700)||now-W.sent.t>8000){W.sent={x:p.x,z:p.z,t:now};const k=`members.${W.f.uid}`;W.f.upd('rooms',W.rc,{[k+'.x']:+p.x.toFixed(2),[k+'.z']:+p.z.toFixed(2),[k+'.ry']:+me.g.rotation.y.toFixed(2),[k+'.mv']:moved>.4,[k+'.t']:now}).catch(()=>{})}
+ if(frame%30===0)walkChip()}
+function walkEvent(ev){if(!WALK)return;ev.by=WALK.f.uid;ev.nick=profile.nick;ev.g=profile.g||'F';ev.t=Date.now();WALK.f.upd('rooms',WALK.rc,{ev}).catch(()=>{})}
+async function walkEvents(d){const ev=d.ev;if(!ev||!WALK||ev.t<=WALK.lastEv||ev.by===WALK.f.uid)return;WALK.lastEv=ev.t;
+ if(ev.type==='mission'){await freeScreen();mode='card';chime();speak(`${ev.nick} ${ev.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} לְמְשִׂימָה!`,1.4);
+  const ok=await new Promise(r=>{$('qcard').innerHTML=`<div style="font-size:54px">👫</div><h2>${ev.nick} ${ev.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} לְמְשִׂימָה!</h2><div style="font-size:18px;font-weight:700">${AICON[ev.area]||''} ${ev.title}</div><div style="font-size:14px;color:#4A5080">כׇּל אֶחָד עוֹנֶה עַל הַשְּׁאֵלוֹת שֶׁלּוֹ, וּבְיַחַד מַחְזִירִים אוֹר</div><button class="go" id="cmY">▶ מְשַׂחֲקִים יַחַד</button><button class="opt" id="cmN">לֹא עַכְשָׁיו</button>`;$('qm').classList.add('on');$('cmY').onclick=()=>r(true);$('cmN').onclick=()=>r(false)});
+  $('qm').classList.remove('on');mode='world';if(!ok){walkEvent({type:'no',to:ev.by});return}walkEvent({type:'yes',to:ev.by});
+  const r=await playGame(ev.area,{types:missionTypes(ev.tt),n:6,diff:diffNow(),title:ev.title});if(!r.done){mode='world';return}
+  P.lights+=1;updLights();const id=ev.area;let note='';if(isOpen(id)&&!isFreed(id)){P.a[id].m=Math.min(MPB,P.a[id].m+1);if(P.a[id].m>=MPB){bossReady(id);note=' · הַבּוֹס מְחַכֶּה!'}}saveP();addStars(2);bump('team');fanfare();
+  toast(`🤝 מְשִׂימָה מְשֻׁתֶּפֶת! 💡+1${note}`,3500);walkEvent({type:'done',to:ev.by});setTimeout(checkMedals,2500);updObjective();return}
+ if(ev.to&&ev.to!==WALK.f.uid)return;
+ if(ev.type==='yes')toast(`👫 ${ev.nick} ${ev.g==='M'?'מִצְטָרֵף':'מִצְטָרֶפֶת'} לַמְּשִׂימָה!`,3000);
+ if(ev.type==='no')toast(`${ev.nick} לֹא ${ev.g==='M'?'יָכוֹל':'יְכוֹלָה'} עַכְשָׁיו`,2500);
+ if(ev.type==='done'){toast(`🎉 ${ev.nick} ${ev.g==='M'?'סִיֵּם':'סִיְּמָה'} אֶת הַמְּשִׂימָה! ⭐ +1 בּוֹנוּס צֶוֶת`,3500);addStars(1)}}
+function walkMenu(){if(!WALK)return;mode='menu';const o=walkOthers();$('qcard').innerHTML=`<div style="font-size:50px">👫</div><h2>מְטַיְּלִים יַחַד</h2><div style="font-size:15px;color:#4A5080">קוֹד הַטִּיּוּל</div><div class="rcode" style="font-size:44px">${WALK.rc}</div>
+ <div style="font-size:15px">${o.length?o.map(([u,m])=>`${avatarH(m,32)} ${m.nick}`).join(' &nbsp; '):'עוֹד אַף אֶחָד לֹא הִצְטָרֵף'}</div><div style="font-size:13px;color:#4A5080">לוֹחֲצִים עַל מִי שֶׁנּוֹתֵן מְשִׂימָה, וּבוֹחֲרִים "👫 עִם הַחֲבֵרִים"</div><button class="opt" id="wkLeave">🚪 לָצֵאת מֵהַטִּיּוּל</button><button class="go" id="wkX">חֲזָרָה</button>`;$('qm').classList.add('on');
+ $('wkX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('wkLeave').onclick=()=>{$('qm').classList.remove('on');mode='world';leaveWalk()}}
+/* nearest friend for the blue arrow */
+function walkFriendPos(){const o=walkOthers();if(!o.length||!me)return null;const p=me.g.position;let best=null,bd=1e9;for(const[u,m]of o){const d=Math.hypot(m.x-p.x,m.z-p.z);if(d<bd){bd=d;best=m}}return bd>12?best:null}
 
 /* ---------- dynamic weather + day/night ---------- */
 const WX={type:'clear',next:70,rain:0,snow:0,wind:0,cloud:0,storm:0,flash:0,thunderT:5};
@@ -1775,12 +1822,12 @@ function tick(){const dt=Math.min(.05,clk.getDelta()),t=clk.elapsedTime;frame++;
  walkPeople(dt);
  for(const n of PEOPLE){const v=me&&me.g.position,np=n.g.position;const dd=v?Math.hypot(v.x-np.x,v.z-np.z):999;n.g.visible=dd<95||n.follow;if(dd<60)n.rig.mixer.update(dt);
   const saying=n.sayT&&performance.now()-n.sayT<3500;
-  if(mode==='world'&&!n.leaving&&dd<55&&(n.kind==='quest'||saying||n.job)){const p=np.clone();p.y+=H*1.3*n.g.scale.x;if(n.kind==='quest'||n.job)putLbl(lbl('n'+n.uid,n.def.name),p);else if(labels['n'+n.uid])labels['n'+n.uid].style.display='none';p.y+=H*.38;const ic=n.job?(n.kind==='lost'?(n.follow?'':'😢'):n.job.st==='offer'?'❓':n.job.st==='back'?'🎁':''):n.kind==='quest'?(isFreed(n.area)?'💡':'!'):'';const e=lbl('q'+n.uid,saying?n.say:ic);e.className='lbl '+(saying?'say':'q');if(saying||ic)putLbl(e,p);else e.style.display='none'}
+  if(mode==='world'&&!n.leaving&&dd<55&&(n.kind==='quest'||saying||n.job||n.kind==='remote')){const p=np.clone();p.y+=H*1.3*n.g.scale.x;if(n.kind==='quest'||n.job||n.kind==='remote')putLbl(lbl('n'+n.uid,(n.kind==='remote'?'👫 ':'')+n.def.name),p);else if(labels['n'+n.uid])labels['n'+n.uid].style.display='none';p.y+=H*.38;const ic=n.job?(n.kind==='lost'?(n.follow?'':'😢'):n.job.st==='offer'?'❓':n.job.st==='back'?'🎁':''):n.kind==='quest'?(isFreed(n.area)?'💡':'!'):'';const e=lbl('q'+n.uid,saying?n.say:ic);e.className='lbl '+(saying?'say':'q');if(saying||ic)putLbl(e,p);else e.style.display='none'}
   else{for(const k of['n','q'])if(labels[k+n.uid])labels[k+n.uid].style.display='none'}}
  if(me){const sb=weather(dt,t,me.g.position);const a=ATM[curD?curD.id:'village'];atF.setHex(a[0]).lerp(sb,.45).multiplyScalar(.55+.45*dayLight);atF.lerp(STORMC,WX.storm*.55);atF.lerp(STORMC,(1-sunPv)*.25);R.toneMappingExposure=.9+.2*sunPv;atH.setHex(a[1]).lerp(STORMC,WX.storm*.4);const k=Math.min(1,dt*1.2);scene.fog.color.lerp(atF,k);hemi.color.lerp(atH,k);scene.fog.far=200-90*Math.max(WX.rain*.7,WX.storm,WX.snow*.5);scene.fog.near=Math.min(70,scene.fog.far*.35)
   if(frame%30===0)updObjective();if(objPos&&mode==='world'){marker.visible=true;marker.position.set(objPos[0],objPos[2]+Math.sin(t*3)*.3,objPos[1]);marker.rotation.y=t*2}else marker.visible=false;beam.material.opacity=.25+Math.sin(t*3)*.1}
  for(const f of FX)f(t);
- if(me&&P){if(frame%300===0)bedTick();petUpd(dt,t);updChest(t,me.g.position);rainUpd(dt,me.g.position);
+ if(me&&P){walkTick(dt);if(frame%300===0)bedTick();petUpd(dt,t);updChest(t,me.g.position);rainUpd(dt,me.g.position);
   if(mode==='world'&&P.home.seen&&Math.hypot(me.g.position.x-HOME.x,me.g.position.z-HOME.z)<32){const q=new THREE.Vector3(HOME.x,4.2,HOME.z-10);putLbl(lbl('home','🏠 '+profile.nick),q)}else if(labels.home)labels.home.style.display='none';
   if(mode!=='load'&&mode!=='creator'&&mode!=='menu'){playT+=dt;if(!tiredDone&&playT>1200&&mode==='world')sessionEnd()}}
  if(mode==='world'&&me&&profile){const p=me.g.position.clone();p.y+=H*1.25;putLbl(lbl('me',profile.nick,'me'),p)}else if(labels.me)labels.me.style.display='none';
@@ -1796,6 +1843,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="d1ac3ed2";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="2b1ea7d7";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
