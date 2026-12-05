@@ -700,13 +700,15 @@ function drawMini(){if(!mapBg||!me)return;const p=me.g.position,k=350/MAPR,zoom=
  mx.fillStyle='#FF5DA2';for(const n of PEOPLE){if(n.kind!=='quest')continue;mx.beginPath();mx.arc(350+n.g.position.x*k,350+n.g.position.z*k,7,0,7);mx.fill()}
  if(objPos){mx.strokeStyle='#FFB000';mx.lineWidth=5;mx.beginPath();mx.arc(350+objPos[0]*k,350+objPos[1]*k,12+Math.sin(performance.now()/200)*3,0,7);mx.stroke()}
  for(const j of JOBS)if(j.kind==='lost'&&j.st==='go'){mx.fillStyle='#2F8CFF';mx.beginPath();mx.arc(350+j.x*k,350+j.z*k,9,0,7);mx.fill()}
- mx.restore();mx.save();mx.translate(112,112);mx.rotate(yaw-me.g.rotation.y+Math.PI);mx.fillStyle='#1D2150';mx.strokeStyle='#fff';mx.lineWidth=3;mx.beginPath();mx.moveTo(0,-13);mx.lineTo(9,9);mx.lineTo(0,4);mx.lineTo(-9,9);mx.closePath();mx.stroke();mx.fill();mx.restore()}
+ mx.restore();{const sc=zoom*224/700*k,dx=(HOME.x-p.x)*sc,dz=(HOME.z-p.z)*sc,c=Math.cos(yaw),sn=Math.sin(yaw);let hx=dx*c-dz*sn,hy=dx*sn+dz*c;const L=Math.hypot(hx,hy),M=92;const out=L>M;if(out){hx*=M/L;hy*=M/L}
+  mx.save();mx.translate(112+hx,112+hy);mx.fillStyle=out?'rgba(255,255,255,.92)':'#fff';mx.strokeStyle='#FF8A00';mx.lineWidth=3;mx.beginPath();mx.arc(0,0,out?15:17,0,7);mx.fill();mx.stroke();mx.font=(out?18:21)+'px serif';mx.textAlign='center';mx.textBaseline='middle';mx.fillText('🏠',0,1);mx.restore()}
+ mx.save();mx.translate(112,112);mx.rotate(yaw-me.g.rotation.y+Math.PI);mx.fillStyle='#1D2150';mx.strokeStyle='#fff';mx.lineWidth=3;mx.beginPath();mx.moveTo(0,-13);mx.lineTo(9,9);mx.lineTo(0,4);mx.lineTo(-9,9);mx.closePath();mx.stroke();mx.fill();mx.restore()}
 const big=$('bigmap'),bx=big.getContext('2d');
 function drawBig(){const k=350/MAPR,PX=a=>350+a*k;bx.clearRect(0,0,700,700);bx.drawImage(mapBg,0,0);
  bx.fillStyle='#FFD23F';for(let i=0;i<STARS.length;i++)if(!gotStars.has(i)){bx.beginPath();bx.arc(PX(STARS[i].x),PX(STARS[i].z),4,0,7);bx.fill()}
  bx.textAlign='center';bx.font='800 24px "Noto Sans Hebrew",sans-serif';for(const d of D){const seen=P.seen.includes(d.id);const lab=!seen?'❓':(isFreed(d.id)?'💡 ':isOpen(d.id)?'':'🔒 ')+d.name;bx.lineWidth=6;bx.strokeStyle='#fff';bx.strokeText(lab,PX(d.x),PX(d.z)+8);bx.fillStyle='#1D2150';bx.fillText(lab,PX(d.x),PX(d.z)+8)}
  for(const j of JOBS)if(j.kind==='lost'&&j.st==='go'){bx.font='34px serif';bx.fillText(j.item[1],PX(j.x),PX(j.z)+12)}
- if(P.home.seen){bx.font='34px serif';bx.fillText('🏠',PX(HOME.x),PX(HOME.z)+12)}
+ {bx.fillStyle='#fff';bx.strokeStyle='#FF8A00';bx.lineWidth=5;bx.beginPath();bx.arc(PX(HOME.x),PX(HOME.z),26,0,7);bx.fill();bx.stroke();bx.font='34px serif';bx.fillText('🏠',PX(HOME.x),PX(HOME.z)+12);bx.font='800 20px "Noto Sans Hebrew",sans-serif';bx.lineWidth=5;bx.strokeStyle='#fff';bx.strokeText('הַבַּיִת שֶׁלִּי',PX(HOME.x),PX(HOME.z)+50);bx.fillStyle='#1D2150';bx.fillText('הַבַּיִת שֶׁלִּי',PX(HOME.x),PX(HOME.z)+50)}
  const p=me.g.position;bx.fillStyle='#FF5DA2';bx.strokeStyle='#fff';bx.lineWidth=4;bx.beginPath();bx.arc(PX(p.x),PX(p.z),11,0,7);bx.fill();bx.stroke()}
 const closeMenu=()=>{$('menuM').classList.remove('on');if(mode==='menu')mode='world'};
 $('bMenu').onclick=()=>{if(mode!=='world')return;mode='menu';$('bMus').textContent=MUS.on?'🎵 מוּזִיקָה: פּוֹעֶלֶת':'🔇 מוּזִיקָה: כְּבוּיָה';$('menuM').classList.add('on')};
@@ -1453,6 +1455,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="7e41cb4f";try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})})()</script>
+<script>(function(){var B="84e28caf";try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})})()</script>
 </body>
 </html>
