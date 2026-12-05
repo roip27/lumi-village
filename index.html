@@ -129,7 +129,7 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
 .coins{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.coin{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;font:900 24px sans-serif;color:#5A4500;border:4px solid rgba(0,0,0,.15);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
 .sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #1D2150;vertical-align:-3px;margin-inline-end:4px}
 .av{display:inline-grid;place-items:center;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 rgba(29,33,80,.2);flex:none}
-.fcard{display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:8px 10px;border:2px solid #E6E8F5}.fst{font-size:13px;color:#4A5080}.fwrap{display:flex;flex-direction:column;gap:4px}
+.fcard{display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:8px 10px;border:2px solid #E6E8F5}.fst{font-size:13px;color:#4A5080}.fst.one{display:flex;gap:8px;white-space:nowrap;overflow:hidden;font-size:clamp(11px,3.3vw,14px);letter-spacing:-.2px}.onl{font-size:12px;color:#8A8FB0;white-space:nowrap}.onl.on{color:#2E9E5B;font-weight:700}.fwrap{display:flex;flex-direction:column;gap:4px}
 .mycode{display:flex;align-items:center;gap:8px;font-size:16px;color:#4A5080}.mycode b{font-size:30px;letter-spacing:5px;color:#1D2150;background:#FFF1B8;border-radius:12px;padding:2px 10px}
 #mp{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(max(10px,env(safe-area-inset-top)) + 6px) 12px 16px;background:linear-gradient(#FFE9A8,#FFC9E3);overflow-y:auto}#mp.on{display:flex}
 .mptop{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:560px;font:800 18px 'Noto Sans Hebrew',sans-serif;color:#1D2150}.mpx{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px}
@@ -144,7 +144,7 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 19:15</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 19:22</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -804,7 +804,7 @@ function openCr(){mode='creator';draft=Object.assign({char:'Mage',item:'none',g:
 $('crDone').onclick=()=>{if(!profile){P.skill=0;saveP()}profile={char:draft.char,item:draft.item,tint:draft.tint||'#ffffff',g:draft.g||'F',age:draft.age||'6',nick:$('nick').value.trim()||'שחקן'};store.set('lumi_profile',profile);$('hudName').textContent=profile.nick;$('cr').classList.remove('on');enterWorld()};
 $('bDress').onclick=()=>{closeMenu();if(mode==='world')openCr()};
 $('bMus').onclick=()=>{musToggle();$('bMus').textContent=MUS.on?'🎵 מוּזִיקָה: פּוֹעֶלֶת':'🔇 מוּזִיקָה: כְּבוּיָה'};
-function enterWorld(){dayStreak();setTimeout(()=>publish(true),6000);if(!window.__pubI)window.__pubI=setInterval(()=>publish(false),180000);mode='world';showWorldUI(true);yaw=me.g.rotation.y-Math.PI;me.rig.play('cheer');setTimeout(()=>me&&me.rig.k==='cheer'&&me.rig.play('idle'),1700);
+function enterWorld(){dayStreak();setTimeout(()=>publish(true),6000);if(!window.__pubI){window.__pubI=setInterval(()=>{if(document.visibilityState==='visible')publish(true)},60000);document.addEventListener('visibilitychange',()=>{if(!FB||!P||!P.code)return;if(document.visibilityState==='hidden')FB.set('players',P.code,{on:false,t:Date.now()}).catch(()=>{});else publish(true)})}mode='world';showWorldUI(true);yaw=me.g.rotation.y-Math.PI;me.rig.play('cheer');setTimeout(()=>me&&me.rig.k==='cheer'&&me.rig.play('idle'),1700);
  if(!store.get('lumi_hint',0)&&store.get('lumi_cine1',0)){hintOn=true;$('hint').style.display='block';store.set('lumi_hint',1);setTimeout(hideHint,9000)}
  const nk=profile.nick;setTimeout(async()=>{if(mode!=='world')return;
   if(!store.get('lumi_cine1',0)){await playIntro();if(!store.get('lumi_intro',0)){store.set('lumi_intro',1);await talk(LUMI,[`נַתְחִיל אֵצֶל סָבְתָא צִפִּי. הַחֵץ הַצָּהֹב מַרְאֶה אֶת הַדֶּרֶךְ.`,'כְּשֶׁמַּגִּיעִים לְמִישֶׁהוּ, לוֹחֲצִים עַל הַכַּפְתּוֹר הַיָּרֹק כְּדֵי לְדַבֵּר.','כׇּל מְשִׂימָה שֶׁמְּנַצְּחִים שׁוֹלַחַת אוֹר לַשֶּׁמֶשׁ!'])}}
@@ -1598,7 +1598,7 @@ const SHOPE=id=>(SHOP.find(s=>s.id===id)||{}).e||'';
 const numCode=n=>{let s='';for(let i=0;i<n;i++)s+=Math.floor(Math.random()*10);if(s[0]==='0')s='1'+s.slice(1);return s};
 const myCode=()=>P.code||(P.code=numCode(6),saveP(),P.code);
 function profDoc(f){const pd=P.home.pet;return{uid:f.uid,code:myCode(),nick:profile.nick,g:profile.g||'F',char:profile.char,tint:profile.tint||'#ffffff',age:AGE(),lights:P.lights||0,stars:starsEarned(),freed:ORDER.filter(isFreed).length,medals:(P.med||[]).length,album:P.album.length,
- med:(P.med||[]).slice(),items:P.home.items.slice(),pet:pd?{t:pd.t,c:pd.c,n:pd.n,st:petStage()}:null,t:Date.now()}}
+ med:(P.med||[]).slice(),on:document.visibilityState==='visible',items:P.home.items.slice(),pet:pd?{t:pd.t,c:pd.c,n:pd.n,st:petStage()}:null,t:Date.now()}}
 let pubT=0,invUnsub=null,lastInv=Date.now();
 async function publish(force){if(!profile||!P)return;if(!force&&Date.now()-pubT<60000)return;pubT=Date.now();
  try{const f=await fb();try{await f.set('players',myCode(),profDoc(f))}catch(e){if(String(e&&e.code).includes('permission')){P.code=numCode(6);saveP();await f.set('players',P.code,profDoc(f))}else throw e}
@@ -1607,7 +1607,8 @@ async function onInvite(v){if(v.kind==='reply'){toast(v.ok?`✅ ${v.from} ${v.g=
  const ok=await new Promise(r=>{$('qcard').innerHTML=`<div style="font-size:60px">${v.kind==='walk'?'🏡':'🎮'}</div><h2>${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} ${v.kind==='walk'?'לְטַיֵּל יַחַד בַּכְּפָר':'לְשַׂחֵק'}!</h2><button class="go" id="ivY">✓ מִצְטָרְפִים</button><button class="opt" id="ivN">לֹא עַכְשָׁיו</button>`;$('qm').classList.add('on');$('ivY').onclick=()=>r(true);$('ivN').onclick=()=>r(false)});
  $('qm').classList.remove('on');mode='world';if(v.fromCode)fb().then(f=>f.upd('players',v.fromCode,{invite:{kind:'reply',ok,from:profile.nick,g:profile.g||'F',t:Date.now()}})).catch(()=>{});if(ok){if(v.kind==='walk')joinWalk(v.room);else joinRoom(v.room)}}
 const avatarH=(d,sz=40)=>`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.62)}px;background:${d.tint&&d.tint!=='#ffffff'?d.tint:'#EEF0F8'}">${CH_E[d.char]||'🙂'}</span>`;
-function friendCard(d){const pe=d.pet?(PETT[d.pet.t]||{}).e:'';return`<div class="fcard">${avatarH(d,54)}<div style="flex:1;text-align:start"><b style="font-size:18px">${d.nick}</b><div class="fst">💡 ${d.lights} · ⭐ ${d.stars} · ☀️ ${d.freed}/9 · 🏅 ${d.medals} · 📒 ${d.album}</div>${pe?`<div class="fst">${pe} ${d.pet.n} · ${PSTN[d.pet.st]||''}</div>`:''}${d.items&&d.items.length?`<div class="fst" style="font-size:18px">🏡 ${d.items.map(SHOPE).join(' ')}</div>`:''}</div></div>`}
+const onl=d=>{const age=Date.now()-(d.t||0);if(d.on!==false&&age<150000)return'<span class="onl on">🟢 מְחֻבָּר</span>';const m=Math.round(age/60000);return`<span class="onl">⚪ ${m<60?`לִפְנֵי ${Math.max(1,m)} דַּק׳`:m<1440?`לִפְנֵי ${Math.round(m/60)} שָׁע׳`:'לֹא מְחֻבָּר'}</span>`};
+function friendCard(d){const pe=d.pet?(PETT[d.pet.t]||{}).e:'';return`<div class="fcard">${avatarH(d,54)}<div style="flex:1;min-width:0;text-align:start"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:18px">${d.nick}</b>${onl(d)}</div><div class="fst one">${[['💡',d.lights],['⭐',d.stars],['☀️',d.freed+'/9'],['🏅',d.medals],['📒',d.album]].map(([e,v])=>`<span dir="ltr">${e}${v}</span>`).join('')}</div>${pe?`<div class="fst">${pe} ${d.pet.n} · ${PSTN[d.pet.st]||''}</div>`:''}${d.items&&d.items.length?`<div class="fst" style="font-size:18px">🏡 ${d.items.map(SHOPE).join(' ')}</div>`:''}</div></div>`}
 async function openFriends(){mode='menu';P.friends=P.friends||[];
  const draw=async(msg)=>{$('qcard').innerHTML=`<h2>👫 הַחֲבֵרִים שֶׁלִּי</h2><div class="mycode">הַקּוֹד שֶׁלִּי: <b>${myCode()}</b><button class="opt" id="frShare" style="min-height:40px;padding:4px 12px">📤</button></div>
   <div style="display:flex;gap:6px;width:100%"><input id="frIn" inputmode="numeric" maxlength="6" placeholder="קוֹד שֶׁל חָבֵר" style="flex:1;font-size:22px;padding:8px 12px;border-radius:14px;border:3px solid #E6E8F5;text-align:center;letter-spacing:4px"><button class="go" id="frAdd" style="padding:8px 14px">➕</button></div>
@@ -1715,7 +1716,7 @@ async function openFriendCard(code){if(!code)return;mode='menu';$('qcard').inner
  if(!d){$('qcard').innerHTML=`<h2>לֹא הִצְלַחְנוּ לִטְעֹן</h2><button class="go" id="fcX">חֲזָרָה</button>`;$('fcX').onclick=()=>{$('qm').classList.remove('on');mode='world'};return}
  P.friends=P.friends||[];const isF=P.friends.includes(code);const meds=(d.med||[]).map(id=>(MEDALS.find(m=>m[0]===id)||[])[1]).filter(Boolean).join(' ');
  const pet=d.pet&&PETT[d.pet.t]?petPic(d.pet.t,d.pet.c):null;petPicDone();
- $('qcard').innerHTML=`${avatarH(d,70)}<h2>${d.nick}</h2><div class="fst" style="font-size:15px">💡 ${d.lights} · ⭐ ${d.stars} · ☀️ ${d.freed}/9 · 📒 ${d.album}</div>
+ $('qcard').innerHTML=`${avatarH(d,70)}<h2>${d.nick}</h2>${onl(d)}<div class="fst" style="font-size:15px">💡 ${d.lights} · ⭐ ${d.stars} · ☀️ ${d.freed}/9 · 📒 ${d.album}</div>
   <div style="font-size:15px"><b>🏅 ${d.medals||0} מְדַלְיוֹת</b> ${meds?`<div style="font-size:24px">${meds}</div>`:''}</div>
   ${d.pet?`<div style="display:flex;align-items:center;gap:8px">${pet?`<img src="${pet}" alt="" style="width:64px;height:64px">`:PETT[d.pet.t].e}<span>${d.pet.n} · ${PSTN[d.pet.st]||''}</span></div>`:''}
   ${d.items&&d.items.length?`<div style="font-size:22px">🏡 ${d.items.map(SHOPE).join(' ')}</div>`:''}
@@ -1866,6 +1867,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="3e53509e";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="da7a34ae";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
