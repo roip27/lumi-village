@@ -100,11 +100,30 @@ button{font-family:inherit;cursor:pointer;border:0;color:var(--ink)}
 .ray{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(#fff,#FFD23F 55%,rgba(255,210,63,0));z-index:45;pointer-events:none;transition:transform .7s cubic-bezier(.5,0,.6,1),opacity .7s}
 #gFail{display:none;flex-direction:column;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:26px;padding:16px;width:min(420px,92vw);text-align:center}#gFail.on{display:flex}
 .hint{position:fixed;left:50%;top:44%;transform:translateX(-50%);background:rgba(29,33,80,.72);color:#fff;border-radius:16px;padding:8px 14px;font-size:15px;z-index:6;display:none;text-align:center;max-width:88vw;pointer-events:none}
+#gScene{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;max-width:560px;position:relative;min-height:96px}
+#gDeco{position:absolute;inset:0;display:flex;justify-content:space-around;align-items:center;font-size:30px;opacity:.85;pointer-events:none}#gDeco span{display:inline-block;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#gLumi{width:84px;height:112px;position:relative;z-index:1;filter:drop-shadow(0 4px 6px rgba(255,170,0,.45))}#gLumi.hop{animation:hop .7s ease}#gLumi.sad{animation:sad .6s ease}
+@keyframes hop{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-34px) rotate(-12deg) scale(1.12)}60%{transform:translateY(0) rotate(10deg)}100%{transform:none}}
+@keyframes sad{0%,100%{transform:none}20%{transform:translateX(-8px) rotate(-6deg)}60%{transform:translateX(8px) rotate(6deg)}}
+#gStreak{position:absolute;top:0;left:50%;transform:translateX(-50%);font:800 22px 'Noto Sans Hebrew',sans-serif;color:#FF5A1F;text-shadow:0 2px 0 #fff;z-index:2;white-space:nowrap}#gStreak.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:translateX(-50%) scale(.4)}60%{transform:translateX(-50%) scale(1.35)}100%{transform:translateX(-50%) scale(1)}}
+#game.boss #gScene{display:none}
+i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-events:none;transition:transform .9s cubic-bezier(.2,.7,.4,1),opacity .9s ease-in}
+#rainB{position:fixed;top:calc(env(safe-area-inset-top) + 118px);left:50%;transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:10px;background:rgba(255,255,255,.95);border:4px solid #9EE7FF;border-radius:22px;padding:6px 14px;font:800 17px 'Noto Sans Hebrew',sans-serif;color:#1D2150;box-shadow:0 5px 0 rgba(29,33,80,.2);text-align:center}#rainB small{font-weight:600;font-size:13px}#rainB b{font-size:20px;color:#3DBE6E}
+#fish{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(max(10px,env(safe-area-inset-top)) + 8px) 12px 16px;background:linear-gradient(#BFEAFF 0,#BFEAFF 26%,#3FA9E8 26%,#1E6FB8 100%)}#fish.on{display:flex}
+#fish .ftop{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:560px;font:800 20px 'Noto Sans Hebrew',sans-serif;color:#1D2150}#fish .ftop button{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px}
+#fsQ{display:flex;align-items:center;gap:10px;background:#fff;border-radius:24px;padding:6px 16px;font-size:44px;box-shadow:0 5px 0 rgba(29,33,80,.2)}#fsQ button{font-size:26px;background:#FFD23F;border-radius:50%;width:48px;height:48px}
+#fsW{position:relative;flex:1;width:100%;max-width:560px;overflow:hidden;border-radius:26px}
+#fsHook{position:absolute;top:-6px;left:50%;font-size:30px;transform:translateX(-50%)}
+.fsf{position:absolute;display:flex;flex-direction:column;align-items:center;background:none;transition:opacity .4s}.fsf .fe{font-size:52px;line-height:1}.fsf b{margin-top:-6px;background:#fff;border-radius:14px;padding:0 10px;font:800 26px 'Noto Sans Hebrew',sans-serif;color:#1D2150;box-shadow:0 3px 0 rgba(29,33,80,.25)}
+.fsf.caught{transition:top .6s ease-in,opacity .6s;top:-20%!important;opacity:0}.fsf.flee{opacity:.35}
+#fsFb{min-height:34px;font:800 22px 'Noto Sans Hebrew',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(29,33,80,.5)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 15:17</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 15:24</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -316,7 +335,7 @@ async function single(n,x,z,s,ry=0,y=0){const g=await load(MP(n));const m=g.scen
 const SEGS=[];const pathMat=new THREE.MeshStandardMaterial({color:0xE8D3A6,roughness:1,polygonOffset:true,polygonOffsetFactor:-2});
 function path(x1,z1,x2,z2,w=4){SEGS.push([x1,z1,x2,z2,w]);const L=Math.hypot(x2-x1,z2-z1);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,L),pathMat);m.rotation.x=-Math.PI/2;m.rotation.z=Math.atan2(x2-x1,z2-z1);m.position.set((x1+x2)/2,.03,(z1+z2)/2);m.receiveShadow=true;scene.add(m)}
 function onPath(x,z,c){for(const[x1,z1,x2,z2,w]of SEGS){const dx=x2-x1,dz=z2-z1,L2=dx*dx+dz*dz;const t=Math.max(0,Math.min(1,((x-x1)*dx+(z-z1)*dz)/L2));if(Math.hypot(x-x1-dx*t,z-z1-dz*t)<w/2+c)return true}return false}
-const inZone=(x,z,pad=0)=>D.some(d=>Math.hypot(x-d.x,z-d.z)<d.r+pad)||(Math.abs(x-HOME.x)<12+pad&&Math.abs(z-HOME.z)<12+pad);
+const inZone=(x,z,pad=0)=>D.some(d=>Math.hypot(x-d.x,z-d.z)<d.r+pad)||Math.hypot(x-POND.x,z-POND.z)<POND.r+5+pad||(Math.abs(x-HOME.x)<12+pad&&Math.abs(z-HOME.z)<12+pad);
 function scatter(n,fn,cx=0,cz=0,rmin=0,rmax=RW,clear=2){const out=[];let g=0;while(out.length<n&&g<n*60){g++;const a=sr()*Math.PI*2,r=Math.sqrt(rmin*rmin+sr()*(rmax*rmax-rmin*rmin)),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(Math.hypot(x,z)>RW-2)continue;if(fn&&!fn(x,z))continue;if(onPath(x,z,clear)||blocked(x,z,clear))continue;if(Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+clear)continue;out.push([x,z])}return out}
 
 /* ---------- variety: biomes, patches, extras ---------- */
@@ -370,6 +389,12 @@ async function buildWorld(){
  const VB=[['building_tavern_yellow',0,-17,4,0,4.6],['building_home_A_red',-16,-6,4,.9,3.8],['building_home_B_blue',16,-6,4,-.9,3.8],['building_windmill_green',-20,13,4,2.2,4.6],['building_market_yellow',17,13,4,-2.2,3.8],['building_blacksmith_red',-8,22,4,2.8,3.8],['building_home_A_green',9,22,4,-2.8,3.8],['building_well_blue',0,0,4,0,2.4],
   ['building_home_B_yellow',-27,-17,4,1,3.8],['building_home_A_yellow',27,-18,4,-1,3.8],['building_church_red',26,25,5,-2.4,4.6]];
  for(const[n,x,z,s,ry,o]of VB)put(n,x,z,s,ry,0,{obs:o});
+ // fishing pond
+ {const W=new THREE.Mesh(new THREE.CircleGeometry(POND.r,40),new THREE.MeshStandardMaterial({color:0x3FA9E8,roughness:.25,metalness:.1}));W.rotation.x=-Math.PI/2;W.position.set(POND.x,.06,POND.z);scene.add(W);
+  const rim=new THREE.Mesh(new THREE.RingGeometry(POND.r,POND.r+1.3,40),new THREE.MeshStandardMaterial({color:0xE8D9A8,roughness:1}));rim.rotation.x=-Math.PI/2;rim.position.set(POND.x,.05,POND.z);rim.receiveShadow=true;scene.add(rim);
+  addOB(POND.x,POND.z,POND.r-.3);for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.3;veg(pick(['Bush_1_A','Bush_1_B']),POND.x+Math.cos(a)*(POND.r+2.3),POND.z+Math.sin(a)*(POND.r+2.3),.7,{c:pick(['#FFB3D1','#ffffff','#FFE27A'])})}
+  path(-9,-9.5,POND.x+4,POND.z+5,2.6);
+  const sg=emojiSprite('🎣',2.2);sg.position.set(POND.x+POND.r*.7,2.6,POND.z+POND.r*.7);scene.add(sg);FX.push(t=>{sg.position.y=2.6+Math.sin(t*2)*.2})}
  // the player's own home + yard
  {const H=HOME;const yd=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0xC9E58A,roughness:1}));yd.rotation.x=-Math.PI/2;yd.position.set(H.x,.025,H.z);yd.receiveShadow=true;scene.add(yd);
   path(H.x,2,H.x,H.z-10,3);const wk=new THREE.Mesh(new THREE.PlaneGeometry(2.6,9.5),pathMat);wk.rotation.x=-Math.PI/2;wk.position.set(H.x,.04,H.z-5.3);wk.receiveShadow=true;scene.add(wk);
@@ -710,6 +735,7 @@ function drawBig(){const k=350/MAPR,PX=a=>350+a*k;bx.clearRect(0,0,700,700);bx.d
  bx.fillStyle='#FFD23F';for(let i=0;i<STARS.length;i++)if(!gotStars.has(i)){bx.beginPath();bx.arc(PX(STARS[i].x),PX(STARS[i].z),4,0,7);bx.fill()}
  bx.textAlign='center';bx.font='800 24px "Noto Sans Hebrew",sans-serif';for(const d of D){const seen=P.seen.includes(d.id);const lab=!seen?'❓':(isFreed(d.id)?'💡 ':isOpen(d.id)?'':'🔒 ')+d.name;bx.lineWidth=6;bx.strokeStyle='#fff';bx.strokeText(lab,PX(d.x),PX(d.z)+8);bx.fillStyle='#1D2150';bx.fillText(lab,PX(d.x),PX(d.z)+8)}
  for(const j of JOBS)if(j.kind==='lost'&&j.st==='go'){bx.font='34px serif';bx.fillText(j.item[1],PX(j.x),PX(j.z)+12)}
+ bx.font='34px serif';bx.fillText('🎣',PX(POND.x),PX(POND.z)+12);
  {bx.fillStyle='#fff';bx.strokeStyle='#FF8A00';bx.lineWidth=5;bx.beginPath();bx.arc(PX(HOME.x),PX(HOME.z),26,0,7);bx.fill();bx.stroke();bx.font='34px serif';bx.fillText('🏠',PX(HOME.x),PX(HOME.z)+12);bx.font='800 20px "Noto Sans Hebrew",sans-serif';bx.lineWidth=5;bx.strokeStyle='#fff';bx.strokeText('הַבַּיִת שֶׁלִּי',PX(HOME.x),PX(HOME.z)+50);bx.fillStyle='#1D2150';bx.fillText('הַבַּיִת שֶׁלִּי',PX(HOME.x),PX(HOME.z)+50)}
  const p=me.g.position;bx.fillStyle='#FF5DA2';bx.strokeStyle='#fff';bx.lineWidth=4;bx.beginPath();bx.arc(PX(p.x),PX(p.z),11,0,7);bx.fill();bx.stroke()}
 const closeMenu=()=>{$('menuM').classList.remove('on');if(mode==='menu')mode='world'};
@@ -980,11 +1006,12 @@ function spotIn(d,frac=.75,clear=1.5){for(let g=0;g<300;g++){const a=Math.random
 /* ---------- mini-game screen ---------- */
 let gRes=null;
 function gameUI(){if($('game'))return;const d=document.createElement('div');d.id='game';d.innerHTML=`<div class="gtop"><button id="gX" aria-label="יציאה">✕</button><b id="gTitle"></b><span id="gSun">☀️</span></div><div style="display:flex;gap:14px;align-items:center"><div id="gHearts"></div><div id="gDots"></div></div>
+<div id="gScene"><div id="gDeco"></div><div id="gStreak"></div><canvas id="gLumi" width="100" height="134"></canvas></div>
 <div id="gBoss"><canvas id="gCloud" width="350" height="240"></canvas><div class="hp"><i id="gHp"></i></div><div id="gBeam"></div></div>
 <div id="gQ"><div id="gHead"></div><div id="gPic"></div><div id="gText"></div><button id="gSay" aria-label="השמעה">🔊</button></div><div id="gOpts"></div><div id="gFb"></div><div id="gFail"><b style="font-size:24px;font-family:'Noto Sans Hebrew'">אוֹי! הֶעָנָן נִצַּח הַפַּעַם</b><span style="font-size:17px">זֶה בְּסֵדֶר לִטְעוֹת. מִתְאַמְּנִים וּמְנַצְּחִים!</span><button class="go" id="gRetry">🔄 לְנַסּוֹת שׁוּב</button><button class="opt" id="gLater">אַחַר כָּךְ</button></div>`;document.body.appendChild(d);
  const cx=$('gCloud').getContext('2d');drawCloud(cx);$('gX').onclick=()=>{if(gRes)gRes({done:false})}}
 async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;const d=cfg.diff;const types=cfg.types;const area=DM[id];
- mode='game';musMood(boss?'boss':'game');$('game').style.setProperty('--ac',area.col);$('game').classList.add('on');$('game').classList.toggle('boss',boss);
+ mode='game';musMood(boss?'boss':'game');$('game').style.setProperty('--ac',area.col);gSceneSet(id,boss);$('game').classList.add('on');$('game').classList.toggle('boss',boss);
  $('gTitle').textContent=(boss?'⚡ ':'')+cfg.title+' · '+DIFFN[d].split(' ')[1];let hp=N,mist=0,last='';$('gHp').style.width='100%';let hearts=(boss?4:3)+(AGE()===5?1:0);const H0=hearts;const showH=()=>$('gHearts').textContent='❤️'.repeat(hearts)+'🤍'.repeat(H0-hearts);showH();$('gFail').classList.remove('on');$('gQ').style.display='';$('gOpts').style.display='';
  const hit=()=>{hp--;$('gHp').style.width=(hp/N*100)+'%';const bm=$('gBeam');bm.classList.remove('go');void bm.offsetWidth;bm.classList.add('go');$('gCloud').classList.add('hit');setTimeout(()=>$('gCloud').classList.remove('hit'),500)};
  const order=shuf(Array.from({length:N},(_,i)=>types[i%types.length]));
@@ -1003,7 +1030,7 @@ async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;cons
       $('gFb').textContent='';await speak(q.after,1.1);skip.dataset.done=1;skip.textContent='👍 קָרָאתִי בְּקוֹל';tries=0;continue}
      if(!SR){$('gFb').textContent='בַּמַּכְשִׁיר הַזֶּה אֵין מִיקְרוֹפוֹן. קִרְאוּ בְּקוֹל וְלַחֲצוּ "קָרָאתִי"';continue}
      mic.classList.add('good');mic.textContent='👂';$('gFb').textContent='מַקְשִׁיבִים...';const r=await listenOnce();mic.classList.remove('good');mic.textContent='🎤';if(!alive())return;
-     if(r.alts&&heardOK(r.alts,q.ans)){ok=true;chime();albumAdd(q.w);$('gPic').textContent=q.reveal||'';ray(mic);const pr=rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
+     if(r.alts&&heardOK(r.alts,q.ans)){ok=true;chime();celebrate(mic,true);albumAdd(q.w);$('gPic').textContent=q.reveal||'';ray(mic);const pr=rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
      if(r.err&&r.err!=='nomatch'&&r.err!=='no-speech'){$('gFb').textContent='הַמִּיקְרוֹפוֹן לֹא זָמִין. אֶפְשָׁר לְהַקְשִׁיב וְלַחֲזֹר';skip.textContent='👍 קָרָאתִי בְּקוֹל';if(r.err==='not-allowed'||r.err==='service-not-allowed'||r.err==='none'||r.err==='start'){ok=true;break}continue}
      tries++;$('gFb').textContent=tries>=2?'בּוֹאוּ נַקְשִׁיב יַחַד וְנַחֲזֹר':`כִּמְעַט! ${r.alts?'שָׁמַעְתִּי: '+r.alts[0]:'לֹא שָׁמַעְתִּי'}. עוֹד פַּעַם?`;boing();
      if(tries>=2){await speak(q.after,1.0);skip.dataset.done=1;skip.textContent='👍 קָרָאתִי בְּקוֹל';tries=0}}
@@ -1012,8 +1039,8 @@ async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;cons
    speak(q.say,1.25);let tries=0;
    while(true){const k=await new Promise(r=>[...box.children].forEach((x,j)=>{if(!x.disabled)x.onclick=()=>r(j)}));if(!alive())return;
     const o=q.opts[k],b=box.children[k];[...box.children].forEach(x=>x.onclick=null);
-    if(String(o.v)===String(q.ans)){b.classList.add('good');chime();albumAdd(q.w);if(!tries)weakMark(q.wk,false);ray(b);const pr=tries?'נָכוֹן!':rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
-    mist++;if(!tries)weakMark(q.wk,true);tries++;qT.n++;b.classList.add('bad');b.disabled=true;boing();hearts--;showH();
+    if(String(o.v)===String(q.ans)){b.classList.add('good');chime();celebrate(b,!tries);albumAdd(q.w);if(!tries)weakMark(q.wk,false);ray(b);const pr=tries?'נָכוֹן!':rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
+    mist++;if(!tries)weakMark(q.wk,true);tries++;qT.n++;oops();b.classList.add('bad');b.disabled=true;boing();hearts--;showH();
     if(hearts<=0){$('gFb').textContent='';$('gQ').style.display='none';$('gOpts').style.display='none';$('gFail').classList.add('on');speak('אוֹי! הֶעָנָן נִצַּח הַפַּעַם. זֶה בְּסֵדֶר לִטְעוֹת, מְנַסִּים שׁוּב?',1.4);
      const ch=await new Promise(r=>{$('gRetry').onclick=()=>r('retry');$('gLater').onclick=()=>r('later')});res({done:false,retry:ch==='retry'});return}
     if(boss){$('gCloud').classList.add('laugh');setTimeout(()=>$('gCloud').classList.remove('laugh'),700)}
@@ -1055,12 +1082,13 @@ function walkPeople(dt){const pp=me&&me.g.position;for(const p of PEOPLE){const 
 /* ---------- interaction: talk button + tap ---------- */
 let nearI=null;
 function findNear(p){let best=null,bd=4.6;for(const q of PEOPLE){if(q.leaving)continue;const d=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z);if(d<bd){bd=d;best=q}}
- const id=curD&&curD.id;if(id&&P.a[id]&&P.a[id].m>=MPB&&!isFreed(id)&&Math.hypot(p.x-DM[id].x,p.z-DM[id].z)<9)return{kind:'boss',area:id};if(!best&&P.home.seen&&inYard(p))return{kind:'home'};return best}
+ const id=curD&&curD.id;if(id&&P.a[id]&&P.a[id].m>=MPB&&!isFreed(id)&&Math.hypot(p.x-DM[id].x,p.z-DM[id].z)<9)return{kind:'boss',area:id};if(!best&&P.home.seen&&inYard(p))return{kind:'home'};if(!best&&nearPond(p))return{kind:'fish'};return best}
 function updTalkBtn(p){nearI=mode==='world'?findNear(p):null;const b=$('talkB');if(!nearI){b.style.display='none';return}b.style.display='block';
- const nm=nearI.def?nearI.def.name.split(' ').slice(-1)[0]:'';b.textContent=nearI.kind==='boss'?'⚡ לְהִלָּחֵם':nearI.kind==='home'?'🛠️ הַבַּיִת שֶׁלִּי':nearI.kind==='quest'?'💬 '+nm:nearI.kind==='lost'?'🤝 '+nm:nearI.job?(nearI.job.st==='back'?'🎁 לְהַחְזִיר':'💬 '+nm):'👋 שָׁלוֹם'}
+ const nm=nearI.def?nearI.def.name.split(' ').slice(-1)[0]:'';b.textContent=nearI.kind==='boss'?'⚡ לְהִלָּחֵם':nearI.kind==='home'?'🛠️ הַבַּיִת שֶׁלִּי':nearI.kind==='fish'?'🎣 לָדוּג':nearI.kind==='quest'?'💬 '+nm:nearI.kind==='lost'?'🤝 '+nm:nearI.job?(nearI.job.st==='back'?'🎁 לְהַחְזִיר':'💬 '+nm):'👋 שָׁלוֹם'}
 async function interact(n){if(!n||mode!=='world')return;$('talkB').style.display='none';
  if(n.kind==='boss')return bossFight(n.area);
  if(n.kind==='home')return openHome();
+ if(n.kind==='fish')return openFishing();
  if(n.kind==='lost')return kidInteract(n);
  if(n.job)return jobInteract(n);
  if(n.kind==='amb'){n.talking=true;n.rig.play('wave');n.say=rnd(AMBL(profile.nick));n.sayT=performance.now();await speak(n.say,n.def.pitch);setTimeout(()=>{n.talking=false;n.rig.play('idle')},1500);return}
@@ -1322,6 +1350,62 @@ async function sessionEnd(){tiredDone=true;await freeScreen();await talk(LUMI,[`
  $('qcard').innerHTML=`<div style="font-size:70px">😴✨</div><h2>נָחִים קְצָת?</h2><button class="go" id="seBye">👋 לְהִתְרָאוֹת מָחָר</button><button class="opt" id="seMore">🎮 עוֹד קְצָת</button>`;$('qm').classList.add('on');
  $('seMore').onclick=()=>{$('qm').classList.remove('on');mode='world';tiredDone=false;playT=1200-900};$('seBye').onclick=()=>{$('qm').classList.remove('on');speak(`לַיְלָה טוֹב ${profile.nick}!`,1.5);SAVE.last=null;persist();setTimeout(()=>location.reload(),1500)}}
 
+/* ---------- game screen: themed scene, Lumi reacting, confetti, streaks ---------- */
+const SCN={village:'🏡🌻🐓🌳🪣',farm:'🐔🌾🐄🚜🥕',lake:'🐟⛵🌊🦆🪷',forest:'🌲🦊🍄🐿️🌲',town:'🏙️🚕🚦🏪🎈',castle:'🏰👑🛡️🐉🚩',magic:'🔮✨🧙🦄🌙',mine:'⛏️💎🪨🚃🔦',fest:'🎪🎈🎶🎠🎉'};
+let STREAK=0;
+function gSceneSet(id,boss){const e=$('gScene');if(!e)return;e.style.display=boss?'none':'flex';STREAK=0;$('gStreak').textContent='';
+ const em=[...(SCN[id]||SCN.village)].filter(c=>c.trim()&&!/[‍️]/.test(c));$('gDeco').innerHTML=em.map((c,i)=>`<span style="animation-delay:${(i*.37).toFixed(2)}s">${c}</span>`).join('');
+ const c=$('gLumi'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.save();x.scale(.42,.42);drawLumi(x);x.restore()}
+function lumiAnim(cls){const c=$('gLumi');if(!c)return;c.classList.remove('hop','sad');void c.offsetWidth;c.classList.add(cls)}
+function confetti(el,big){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const C=['#FF5DA2','#FFD23F','#3DBE6E','#4FB8FF','#B66BFF','#FF8A00'];const n=big?40:18;
+ for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.left=cx+'px';d.style.top=cy+'px';d.style.background=C[i%C.length];document.body.appendChild(d);
+  const a=Math.random()*Math.PI*2,v=(big?160:90)+Math.random()*120;requestAnimationFrame(()=>{d.style.transform=`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-60}px) rotate(${Math.random()*720}deg)`;d.style.opacity='0'});setTimeout(()=>d.remove(),1000)}}
+function fanfare(){try{AC=AC||new AudioContext();const t=AC.currentTime;[523,659,784,1047,1319].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.08);g.gain.linearRampToValueAtTime(.16,t+i*.08+.01);g.gain.exponentialRampToValueAtTime(.001,t+i*.08+.45);o.connect(g).connect(AC.destination);o.start(t+i*.08);o.stop(t+i*.08+.5)})}catch(e){}}
+function celebrate(el,first){lumiAnim('hop');if(!first){STREAK=0;$('gStreak').textContent='';confetti(el,false);return}STREAK++;const big=STREAK>=3&&STREAK%2===1;confetti(el,big);
+ const s=$('gStreak');s.textContent=STREAK>=2?`🔥 ${STREAK} בְּרֶצֶף!`:'';if(STREAK>=2){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}if(big)fanfare()}
+function oops(){STREAK=0;const s=$('gStreak');if(s)s.textContent='';lumiAnim('sad')}
+
+/* ---------- letter rain: a surprise event in the world ---------- */
+let RAIN=null,rainT=150;const RTX={};
+function letterTex(l,col){const k=l+col;if(RTX[k])return RTX[k];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=col;x.beginPath();x.arc(128,128,112,0,7);x.fill();x.lineWidth=12;x.strokeStyle='#fff';x.stroke();x.fillStyle='#1D2150';x.font='bold 150px "Noto Sans Hebrew",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(l,128,138);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return RTX[k]=t}
+function rainBanner(on,html){let b=$('rainB');if(!b){b=document.createElement('div');b.id='rainB';document.body.appendChild(b);b.onclick=()=>RAIN&&speak(RAIN.say,1.3)}b.style.display=on?'flex':'none';if(html)b.innerHTML=html}
+function startRain(){const pool=picOnly(wordsFor(diffNow())).filter(w=>!/['׳ ]/.test(w[0]));if(!pool.length)return;const t=rnd(pool);const L=bare(t[0])[0];
+ const all=[...new Set(WORDS.map(w=>bare(w[0])[0]))].filter(x=>/[א-ת]/.test(x)&&x!==L&&!(SA[L]||'').includes(x));const p=me.g.position;const drops=[];const C=['#FFD23F','#9EE7FF','#FFB3D1','#B9F27C','#E2C6FF'];
+ const letters=[L,L,L,...shuf(all).slice(0,6)];
+ letters.forEach((l,i)=>{const a=i/letters.length*Math.PI*2+Math.random()*.5,r=3.5+Math.random()*6;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:letterTex(l,rnd(C)),transparent:true,depthWrite:false}));sp.scale.set(1.8,1.8,1);sp.position.set(p.x+Math.cos(a)*r,7+Math.random()*4,p.z+Math.sin(a)*r);scene.add(sp);drops.push({sp,l,ok:l===L})});
+ RAIN={drops,L,word:t,t:45,got:0,say:`תִּפְסוּ אֶת הָאוֹת שֶׁבָּהּ מַתְחִילָה הַמִּלָּה ${t[0]}`};
+ rainBanner(true,`<span style="font-size:34px">${t[1]}</span><span>🌧️ גֶּשֶׁם אוֹתִיּוֹת!<br><small>תִּפְסוּ אֶת הָאוֹת הָרִאשׁוֹנָה · 🔊</small></span><b id="rainN">0/3</b>`);
+ chime();speak(`גֶּשֶׁם אוֹתִיּוֹת! ${RAIN.say}`,1.35)}
+function endRain(){if(!RAIN)return;for(const d of RAIN.drops)if(d.sp){scene.remove(d.sp);d.sp.material.dispose()}const g=RAIN.got;RAIN=null;rainBanner(false);
+ if(g){me.rig.play('cheer');setTimeout(()=>me.rig.k==='cheer'&&me.rig.play('idle'),1800);addStars(g);speak(g>=3?'כׇּל הַכָּבוֹד! תְּפַסְתֶּם אֶת כֻּלָּן!':'יָפֶה מְאוֹד!',1.4)}}
+function rainUpd(dt,p){if(!RAIN){if(mode==='world'&&P.lights>=1&&!inYard(p)&&!JOBS.some(j=>j.busy)){rainT-=dt;if(rainT<=0){rainT=210+Math.random()*120;startRain()}}return}
+ if(mode==='world')RAIN.t-=dt;for(const d of RAIN.drops){if(!d.sp)continue;const s=d.sp.position;if(s.y>.95)s.y=Math.max(.95,s.y-dt*3);else s.y=.95+Math.sin(performance.now()/250+s.x)*.08;
+  if(mode==='world'&&Math.hypot(s.x-p.x,s.z-p.z)<1.6&&s.y-p.y<2.4){scene.remove(d.sp);d.sp.material.dispose();d.sp=null;
+   if(d.ok){RAIN.got++;chime();toast(`✨ ${d.l}! ${RAIN.got}/3`,1500);const n=$('rainN');if(n)n.textContent=RAIN.got+'/3';if(RAIN.got>=3){endRain();return}}
+   else{boing();speak(`זֹאת ${LNAME[d.l]||d.l}. ${RAIN.say}`,1.3)}}}
+ if(RAIN&&(RAIN.t<=0||!RAIN.drops.some(d=>d.sp&&d.ok)))endRain()}
+
+/* ---------- fishing pond ---------- */
+const POND={x:-30,z:-50,r:6};
+const nearPond=p=>Math.hypot(p.x-POND.x,p.z-POND.z)<POND.r+4.5;
+function fishTask(){const a=AGE(),d=diffNow();const kinds=['letter'];if(a>=6&&new Set(sylVows().map(v=>v[1])).size>=2)kinds.push('syll','syll');kinds.push('num');const k=rnd(kinds);
+ if(k==='letter'){const pool=picOnly(wordsFor(d)).filter(w=>!/['׳ ]/.test(w[0]));const t=rnd(pool);const L=bare(t[0])[0];const all=[...new Set(WORDS.map(w=>bare(w[0])[0]))].filter(x=>/[א-ת]/.test(x)&&x!==L&&!(SA[L]||'').includes(x));return{ans:L,wrong:shuf(all).slice(0,4),pic:t[1],say:`תִּפְסוּ אֶת הַדָּג עִם הָאוֹת שֶׁבָּהּ מַתְחִילָה הַמִּלָּה ${t[0]}`}}
+ if(k==='syll'){const V=sylVows();const b=rnd(SYL_B.slice(0,10));const v=rnd(V);const ans=b+v[0];const w=new Set();for(const x of shuf(V))if(x[1]!==v[1])w.add(b+x[0]);for(const y of shuf(SYL_B))if(w.size<4&&y!==b&&!(SA[bare(b)]||'').includes(bare(y)))w.add(y+v[0]);return{ans,wrong:[...w].slice(0,4),pic:'👂',say:`תִּפְסוּ אֶת הַדָּג ${ans}`}}
+ const mx=AL().n<=10?10:20;const n=1+Math.floor(Math.random()*mx);const w=new Set();while(w.size<4){const x=Math.max(0,n+Math.floor(Math.random()*9)-4);if(x!==n)w.add(x)}return{ans:String(n),wrong:[...w].map(String),pic:'🔢',say:`תִּפְסוּ אֶת הַדָּג עִם הַמִּסְפָּר ${n}`}}
+function openFishing(){if(mode!=='world')return;mode='game';musMood('game');let f=$('fish');if(!f){f=document.createElement('div');f.id='fish';document.body.appendChild(f)}
+ f.innerHTML=`<div class="ftop"><button id="fsX" aria-label="יציאה">✕</button><b>🎣 דָּגִים בָּאֲגַם</b><span id="fsN">🐟 0/6</span></div><div id="fsQ"><span id="fsPic"></span><button id="fsSay" aria-label="השמעה">🔊</button></div><div id="fsW"><div id="fsHook">🪝</div></div><div id="fsFb"></div>`;f.classList.add('on');
+ let caught=0,task=null,fishes=[],alive=true,raf=0;const W=$('fsW');const FE=['🐟','🐠','🐡','🐟','🐠'];
+ const spawn=()=>{for(const x of fishes)x.el.remove();fishes=[];const labs=shuf([task.ans,...task.wrong]);const H=W.clientHeight||360;
+  labs.forEach((l,i)=>{const el=document.createElement('button');el.className='fsf';el.innerHTML=`<span class="fe">${FE[i%FE.length]}</span><b dir="rtl">${l}</b>`;W.appendChild(el);const dir=Math.random()<.5?1:-1;const o={el,l,x:Math.random()*80+5,y:12+i*(70/labs.length)+Math.random()*6,v:(4+Math.random()*5)*dir,ph:Math.random()*6};el.style.transform=dir>0?'scaleX(-1)':'';el.firstChild.style.display='inline-block';fishes.push(o);
+   el.onclick=()=>{if(!alive||o.gone)return;if(l===task.ans){o.gone=true;caught++;chime();confetti(el,caught===6);el.classList.add('caught');$('fsN').textContent=`🐟 ${caught}/6`;$('fsFb').textContent=rnd(PRAISE());
+     setTimeout(()=>{if(!alive)return;if(caught>=6)finish();else next()},700)}else{boing();o.v*=3;o.gone=true;el.classList.add('flee');$('fsFb').textContent='לֹא הַדָּג הַזֶּה, נַסּוּ שׁוּב';speak(task.say,1.3)}}})};
+ const next=()=>{task=fishTask();$('fsPic').textContent=task.pic;$('fsFb').textContent='';spawn();speak(task.say,1.3)};
+ const loop=()=>{if(!alive)return;const now=performance.now()/1000;for(const o of fishes){if(o.el.classList.contains('caught'))continue;o.x+=o.v*0.016;if(o.x>96){o.x=96;o.v=-Math.abs(o.v)}if(o.x<0){o.x=0;o.v=Math.abs(o.v)}o.el.style.left=o.x+'%';o.el.style.top=(o.y+Math.sin(now*1.5+o.ph)*2.5)+'%';o.el.firstChild.style.transform=o.v>0?'scaleX(-1)':'';
+   if(o.gone&&!o.el.classList.contains('caught')&&(o.x<=0||o.x>=96)){o.el.remove();o.gone='x'}}fishes=fishes.filter(o=>o.gone!=='x');raf=requestAnimationFrame(loop)};
+ const close=()=>{alive=false;cancelAnimationFrame(raf);f.classList.remove('on');stopSpeech();musMood('world');mode='world'};
+ const finish=async()=>{alive=false;cancelAnimationFrame(raf);fanfare();P.fish=(P.fish||0)+6;saveP();$('fsFb').textContent=`🎉 ${G('תָּפַסְתָּ','תָּפַסְתְּ')} 6 דָּגִים!`;await speak(`יֵשׁ! ${G('תָּפַסְתָּ','תָּפַסְתְּ')} שִׁשָּׁה דָּגִים!`,1.4);f.classList.remove('on');musMood('world');mode='world';addStars(2);me.rig.play('cheer');setTimeout(()=>me.rig.k==='cheer'&&me.rig.play('idle'),1800)};
+ $('fsX').onclick=close;$('fsSay').onclick=()=>task&&speak(task.say,1.3);next();loop()}
+
 /* ---------- dynamic weather + day/night ---------- */
 const WX={type:'clear',next:70,rain:0,snow:0,wind:0,cloud:0,storm:0,flash:0,thunderT:5};
 const WT=[['clear',5],['cloudy',2],['rain',1.2],['snow',1.2],['wind',1.2]];
@@ -1441,7 +1525,7 @@ function tick(){const dt=Math.min(.05,clk.getDelta()),t=clk.elapsedTime;frame++;
  if(me){const sb=weather(dt,t,me.g.position);const a=ATM[curD?curD.id:'village'];atF.setHex(a[0]).lerp(sb,.45).multiplyScalar(.55+.45*dayLight);atF.lerp(STORMC,WX.storm*.55);atF.lerp(STORMC,(1-sunPv)*.25);R.toneMappingExposure=.9+.2*sunPv;atH.setHex(a[1]).lerp(STORMC,WX.storm*.4);const k=Math.min(1,dt*1.2);scene.fog.color.lerp(atF,k);hemi.color.lerp(atH,k);scene.fog.far=200-90*Math.max(WX.rain*.7,WX.storm,WX.snow*.5);scene.fog.near=Math.min(70,scene.fog.far*.35)
   if(frame%30===0)updObjective();if(objPos&&mode==='world'){marker.visible=true;marker.position.set(objPos[0],objPos[2]+Math.sin(t*3)*.3,objPos[1]);marker.rotation.y=t*2}else marker.visible=false;beam.material.opacity=.25+Math.sin(t*3)*.1}
  for(const f of FX)f(t);
- if(me&&P){petUpd(dt,t);updChest(t,me.g.position);
+ if(me&&P){petUpd(dt,t);updChest(t,me.g.position);rainUpd(dt,me.g.position);
   if(mode==='world'&&P.home.seen&&Math.hypot(me.g.position.x-HOME.x,me.g.position.z-HOME.z)<32){const q=new THREE.Vector3(HOME.x,4.2,HOME.z-10);putLbl(lbl('home','🏠 '+profile.nick),q)}else if(labels.home)labels.home.style.display='none';
   if(mode!=='load'&&mode!=='creator'&&mode!=='menu'){playT+=dt;if(!tiredDone&&playT>1200&&mode==='world')sessionEnd()}}
  if(mode==='world'&&me&&profile){const p=me.g.position.clone();p.y+=H*1.25;putLbl(lbl('me',profile.nick,'me'),p)}else if(labels.me)labels.me.style.display='none';
@@ -1457,6 +1541,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="d5da281a";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="deac1ba5";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
