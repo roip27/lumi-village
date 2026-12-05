@@ -104,7 +104,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:var(--ink)}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 15:04</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 15:17</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -641,11 +641,13 @@ function placeStars(){seed=99;for(const d of D){const n=d.id==='village'?5:7;let
  starIM=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xFFD23F,emissive:0xFFB000,emissiveIntensity:.55,roughness:.4}),STARS.length);starIM.castShadow=true;scene.add(starIM);upStars(0)}
 function upStars(t){for(let i=0;i<STARS.length;i++){const s=STARS[i];const k=gotStars.has(i)?0:1.05;starIM.setMatrixAt(i,TM.compose(V.set(s.x,1.7+Math.sin(t*2+i)*.25,s.z),Q.setFromAxisAngle(UP,t*1.8+i),V2.set(k,k,k)))}starIM.instanceMatrix.needsUpdate=true}
 const V=new THREE.Vector3(),V2=new THREE.Vector3(),Q=new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0);
-const COLORS=[[0,'#ffffff','רָגִיל'],[5,'#ffd6e7','וָרֹד'],[10,'#d6ecff','תְּכֵלֶת'],[15,'#dcffd0','יְרַקְרַק'],[20,'#fff0b8','זָהֹב'],[30,'#e7d6ff','סָגֹל'],[40,'#ffdcbf','כָּתֹם'],[50,'#bff8ee','טוּרְקִיז'],[60,'#ffc4c4','אָדֹם'],[75,'#fff7d0','✨ אַגָּדִי']];
+const COLORS=[[0,'#ffffff','רָגִיל'],[20,'#ffd6e7','וָרֹד'],[40,'#d6ecff','תְּכֵלֶת'],[60,'#dcffd0','יְרַקְרַק'],[90,'#fff0b8','זָהֹב'],[120,'#e7d6ff','סָגֹל'],[160,'#ffdcbf','כָּתֹם'],[200,'#bff8ee','טוּרְקִיז'],[250,'#ffc4c4','אָדֹם'],[300,'#fff7d0','✨ אַגָּדִי']];
+const OLDCOL=[0,5,10,15,20,30,40,50,60,75];
+const colorOK=hex=>{const i=COLORS.findIndex(x=>x[1]===hex);return i<0||starsEarned()>=COLORS[i][0]||(P.colUnl||[]).includes(hex)};
 const nextColor=()=>COLORS.find(c=>c[0]>starsEarned());
 function updStarHud(){$('hudStars').textContent=`⭐ ${wallet()}`}
 function starGot(){const n=starsEarned();const c=COLORS.find(x=>x[0]===n);
- if(!store.get('lumi_starinfo',0)){store.set('lumi_starinfo',1);talk(LUMI,['מָצָאתָ כּוֹכָב! ⭐'.replace('מָצָאתָ',G('מָצָאתָ','מָצָאת')),'כּוֹכָבִים פּוֹתְחִים צְבָעִים חֲדָשִׁים לַבְּגָדִים שֶׁלְּךָ.'.replace('שֶׁלְּךָ',G('שֶׁלְּךָ','שֶׁלָּךְ')),'כׇּל חֲמִשָּׁה כּוֹכָבִים, צֶבַע חָדָשׁ!']);return}
+ if(!store.get('lumi_starinfo',0)){store.set('lumi_starinfo',1);talk(LUMI,['מָצָאתָ כּוֹכָב! ⭐'.replace('מָצָאתָ',G('מָצָאתָ','מָצָאת')),'כּוֹכָבִים פּוֹתְחִים צְבָעִים חֲדָשִׁים לַבְּגָדִים שֶׁלְּךָ.'.replace('שֶׁלְּךָ',G('שֶׁלְּךָ','שֶׁלָּךְ')),'כְּשֶׁאוֹסְפִים הַרְבֵּה כּוֹכָבִים, נִפְתָּחִים צְבָעִים חֲדָשִׁים!']);return}
  if(c){me.rig.play('cheer');toast(`🎨 נִפְתַּח צֶבַע חָדָשׁ: ${c[2]}! בּוֹחֲרִים אוֹתוֹ בַּתַּפְרִיט ← הַדְּמוּת שֶׁלִּי`,4200);speak(`נִפְתַּח צֶבַע חָדָשׁ לַבְּגָדִים: ${c[2]}!`,1.55)}
  else{const nx=nextColor();toast(nx?`⭐ ${n} · עוֹד ${nx[0]-n} לְצֶבַע חָדָשׁ`:`⭐ ${n}`,1600)}}
 
@@ -742,8 +744,8 @@ let draft=null;
 function opts(items,cur,cb,lock){const d=document.createElement('div');d.className='opts';d.innerHTML=items.map(([v,t])=>{const L=lock&&!lock(v)&&String(v)!==String(cur);return`<button class="opt ${String(v)===String(cur)?'sel':''}" data-v="${v}" ${L?'disabled style="opacity:.45"':''}>${t}${L?' 🔒':''}</button>`}).join('');d.querySelectorAll('button').forEach(b=>b.onclick=()=>{cb(b.dataset.v);renderCr(true)});return d}
 function fld(title,el){const f=document.createElement('div');f.className='fld';f.innerHTML=`<span>${title}</span>`;f.appendChild(el);return f}
 let rebuildT=0;
-async function renderCr(rebuild){const b=$('crBody');b.innerHTML='';b.appendChild(fld('אני',opts([['F','בַּת'],['M','בֵּן']],draft.g,v=>{if(v!==draft.g){draft.g=v;const L=v==='M'?CH_M:CH_F;if(!L.includes(draft.char)){const t=CH_PAIR[draft.char];draft.char=unlocked(t)?t:L.find(unlocked)}}})));b.appendChild(fld('גיל',opts([['5','5'],['6','6'],['7','7+']],draft.age,v=>draft.age=v)));b.appendChild(fld('דמות',opts(CHARS.filter(c=>(draft.g==='M'?CH_M:CH_F).includes(c[0])),draft.char,v=>draft.char=v,unlocked)));b.appendChild(fld('צֶבַע בְּגָדִים (⭐ נִפְתָּח בְּכוֹכָבִים)',opts(COLORS.map(c=>[c[1],(gotStars.size>=c[0]?'':`⭐${c[0]} `)+c[2]]),draft.tint||'#ffffff',v=>draft.tint=v,v=>gotStars.size>=COLORS.find(c=>c[1]===v)[0])));b.appendChild(fld('מה מחזיקים ביד (🔒 נפתח כשמנצחים בוסים)',opts(ITEMS,draft.item,v=>draft.item=v,unlocked)));
- $('crCombo').textContent=`פתוחים: ${CHARS.filter(c=>unlocked(c[0])).length} דמויות · ${ITEMS.filter(c=>unlocked(c[0])).length} חפצים · ${COLORS.filter(c=>starsEarned()>=c[0]).length} צבעים. את השאר מרוויחים במשימות ובכוכבים!`;
+async function renderCr(rebuild){const b=$('crBody');b.innerHTML='';b.appendChild(fld('אני',opts([['F','בַּת'],['M','בֵּן']],draft.g,v=>{if(v!==draft.g){draft.g=v;const L=v==='M'?CH_M:CH_F;if(!L.includes(draft.char)){const t=CH_PAIR[draft.char];draft.char=unlocked(t)?t:L.find(unlocked)}}})));b.appendChild(fld('גיל',opts([['5','5'],['6','6'],['7','7+']],draft.age,v=>draft.age=v)));b.appendChild(fld('דמות',opts(CHARS.filter(c=>(draft.g==='M'?CH_M:CH_F).includes(c[0])),draft.char,v=>draft.char=v,unlocked)));b.appendChild(fld('צֶבַע בְּגָדִים (⭐ נִפְתָּח בְּכוֹכָבִים)',opts(COLORS.map(c=>[c[1],(gotStars.size>=c[0]?'':`⭐${c[0]} `)+c[2]]),draft.tint||'#ffffff',v=>draft.tint=v,colorOK)));b.appendChild(fld('מה מחזיקים ביד (🔒 נפתח כשמנצחים בוסים)',opts(ITEMS,draft.item,v=>draft.item=v,unlocked)));
+ $('crCombo').textContent=`פתוחים: ${CHARS.filter(c=>unlocked(c[0])).length} דמויות · ${ITEMS.filter(c=>unlocked(c[0])).length} חפצים · ${COLORS.filter(c=>colorOK(c[1])).length} צבעים. את השאר מרוויחים במשימות ובכוכבים!`;
  if(rebuild){const t=++rebuildT;const c=await makeChar(draft);if(t!==rebuildT)return;setPlayer(c)}}
 function setPlayer(c){const pos=me?me.g.position.clone():new THREE.Vector3(0,0,16);const ry=me?me.g.rotation.y:Math.PI;if(me)scene.remove(me.g);me=c;me.g.position.copy(pos);me.g.rotation.y=ry;scene.add(me.g)}
 function showWorldUI(on){$('hud').style.display=on?'flex':'none';$('sunM').style.display=on?'flex':'none';J.style.display=on?'block':'none';$('jumpB').style.display=$('runB').style.display=on?'block':'none';if(on)joyHome()}
@@ -1246,18 +1248,18 @@ function openJobs(){const act=JOBS.filter(j=>j.st!=='offer'),off=JOBS.length-act
 
 /* ---------- my home: decorate with stars, a pet, a daily gift ---------- */
 const SHOP=[
- {id:'tree',e:'🌳',n:'עֵץ',m:'Tree_2_A_Color1',s:1.5,p:3,x:-7.5,z:-6.5,o:1},
- {id:'bench',e:'🪑',n:'סַפְסָל',m:'bench',s:5,p:3,x:-3.6,z:-5.5,ry:Math.PI/2,o:1},
- {id:'barrel',e:'🛢️',n:'חָבִית',m:'barrel',s:4,p:2,x:8.3,z:2.5,o:.8},
- {id:'flag',e:'🚩',n:'דֶּגֶל',m:'flag_red',s:4,p:3,x:-2.6,z:-9,o:.4},
- {id:'lamp',e:'💡',n:'פָּנָס',m:'streetlight',s:5,p:4,x:2.6,z:-9,o:.4},
- {id:'cart',e:'🛒',n:'מְרִיצָה',m:'wheelbarrow',s:4,p:4,x:-8,z:2.5,ry:1,o:1},
- {id:'target',e:'🎯',n:'מַטָּרָה',m:'target',s:5,p:5,x:8.2,z:-4.5,ry:-Math.PI/2,o:1},
- {id:'tent',e:'⛺',n:'אֹהֶל',m:'tent',s:3,p:6,x:6,z:-1,ry:-.6,o:2},
- {id:'car',e:'🚕',n:'מוֹנִית',m:'car_taxi',s:4,p:8,x:4.6,z:-6.4,ry:.3,o:1.5},
- {id:'well',e:'⛲',n:'בְּאֵר',m:'building_well_green',s:2.8,p:8,x:-6.4,z:-1.2,o:1.8},
- {id:'mill',e:'🌬️',n:'טַחֲנַת רוּחַ',m:'building_windmill_yellow',s:2.4,p:12,x:7,z:7,ry:-2.4,o:2.4},
- {id:'tower',e:'🏰',n:'מִגְדָּל',m:'building_tower_A_blue',s:2.8,p:15,x:-7,z:7,o:2.4}];
+ {id:'tree',e:'🌳',n:'עֵץ',m:'Tree_2_A_Color1',s:1.5,p:9,x:-7.5,z:-6.5,o:1},
+ {id:'bench',e:'🪑',n:'סַפְסָל',m:'bench',s:5,p:9,x:-3.6,z:-5.5,ry:Math.PI/2,o:1},
+ {id:'barrel',e:'🛢️',n:'חָבִית',m:'barrel',s:4,p:6,x:8.3,z:2.5,o:.8},
+ {id:'flag',e:'🚩',n:'דֶּגֶל',m:'flag_red',s:4,p:9,x:-2.6,z:-9,o:.4},
+ {id:'lamp',e:'💡',n:'פָּנָס',m:'streetlight',s:5,p:12,x:2.6,z:-9,o:.4},
+ {id:'cart',e:'🛒',n:'מְרִיצָה',m:'wheelbarrow',s:4,p:12,x:-8,z:2.5,ry:1,o:1},
+ {id:'target',e:'🎯',n:'מַטָּרָה',m:'target',s:5,p:15,x:8.2,z:-4.5,ry:-Math.PI/2,o:1},
+ {id:'tent',e:'⛺',n:'אֹהֶל',m:'tent',s:3,p:18,x:6,z:-1,ry:-.6,o:2},
+ {id:'car',e:'🚕',n:'מוֹנִית',m:'car_taxi',s:4,p:24,x:4.6,z:-6.4,ry:.3,o:1.5},
+ {id:'well',e:'⛲',n:'בְּאֵר',m:'building_well_green',s:2.8,p:24,x:-6.4,z:-1.2,o:1.8},
+ {id:'mill',e:'🌬️',n:'טַחֲנַת רוּחַ',m:'building_windmill_yellow',s:2.4,p:36,x:7,z:7,ry:-2.4,o:2.4},
+ {id:'tower',e:'🏰',n:'מִגְדָּל',m:'building_tower_A_blue',s:2.8,p:45,x:-7,z:7,o:2.4}];
 const PLACED={};
 async function placeItem(it,fx){if(PLACED[it.id])return;const x=HOME.x+it.x,z=HOME.z+it.z;const m=await single(it.m,x,z,it.s,it.ry||0);PLACED[it.id]=m;addOB(x,z,it.o);
  if(fx){m.scale.setScalar(.01);const t0=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-t0)/600);m.scale.setScalar(it.s*Math.max(.01,k)*(1+.18*Math.sin(k*Math.PI)));if(k<1)requestAnimationFrame(f);else m.scale.setScalar(it.s)};f()}}
@@ -1393,7 +1395,7 @@ function weather(dt,t,p){
  unlockVoice();musStart();if(PR){try{PR.r.dispose();PR.r.forceContextLoss()}catch(e){}PR=null}
  if(pickP.id==='new'){PID='p'+Date.now().toString(36);SAVE.players[PID]={kv:{}}}else PID=pickP.id;SAVE.last=PID;persist();
  profile=store.get('lumi_profile',null);P=normProg(store.get('lumi_prog',null));gotStars=new Set(store.get('lumi_stars',[]));
- updStarHud();upStars(0);for(const k of ORDER)setCloudMood(k,moodOf(k));
+ if(!P.colMig){const n=starsEarned();P.colUnl=COLORS.filter((c,i)=>n>=OLDCOL[i]).map(c=>c[1]);P.colMig=1;saveP()}updStarHud();upStars(0);for(const k of ORDER)setCloudMood(k,moodOf(k));
  barriers();for(const k of ORDER){if(isOpen(k))await spawnQuest(k,true);if(P.a[k].m>=MPB&&!isFreed(k))bossReady(k)}
  draft=Object.assign({char:'Mage',item:'none',g:'F'},profile||{});const c=await makeChar(draft);setPlayer(c);for(const it of SHOP)if(P.home.items.includes(it.id))await placeItem(it,false);spawnPet();
  updLights();updSun();for(const k of ORDER)if(isFreed(k))addRainbow(DM[k]);updObjective();$('hudGoal').onclick=()=>{if(mode==='world')openJobs()};
@@ -1455,6 +1457,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="30fae6bf";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="d5da281a";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
