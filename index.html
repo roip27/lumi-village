@@ -80,7 +80,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:var(--ink)}
 #gBeam.go{animation:beam .55s ease-out}@keyframes beam{0%{opacity:1;transform:scaleY(.1);transform-origin:bottom}60%{opacity:1;transform:scaleY(1)}100%{opacity:0}}
 #gQ{width:100%;max-width:560px;background:rgba(255,255,255,.92);border-radius:28px;padding:14px;text-align:center;position:relative;box-shadow:0 6px 0 rgba(29,33,80,.15)}
 #gHead{font-weight:700;color:#4A5080;font-size:16px}
-#gPic{font-size:clamp(60px,17vw,96px);line-height:1.2;min-height:10px;word-break:break-all}#gPic.sm{font-size:clamp(28px,8vw,42px)}
+#gPic{font-size:clamp(60px,17vw,96px);line-height:1.2;min-height:10px;word-break:break-all}#gPic.sm{font-size:clamp(28px,8vw,42px)}.cmp{display:flex;direction:ltr;align-items:stretch;gap:6px;width:100%}.cmp>div{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;font-size:clamp(26px,8vw,40px);line-height:1.2;border-radius:18px;padding:8px 4px;min-height:120px}.cmp>div:first-child{background:#DDF0FF}.cmp>div:last-child{background:#FFE3EE}.cmp>b{width:4px;border-radius:2px;background:#FFD54A}.cmp .cn{font-size:clamp(54px,16vw,84px);font-weight:800;color:#3A3F7A}
 #gText{font-family:'Noto Sans Hebrew',sans-serif;font-weight:800;font-size:clamp(28px,8vw,44px);line-height:1.5}
 #gSay{position:absolute;top:10px;inset-inline-end:10px;width:46px;height:46px;border-radius:50%;background:var(--sun);font-size:20px;box-shadow:0 4px 0 #E59A00}
 #gOpts{width:100%;max-width:560px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#gOpts.n1{grid-template-columns:1fr}#gOpts.n4{grid-template-columns:repeat(2,1fr)}
@@ -770,11 +770,19 @@ function gen(type,d){const nOpt=d>=3?4:3;
   return{say:'אֵיזוֹ מִלָּה מַתְאִימָה לַתְּמוּנָה?',head:'קִרְאוּ וּבַחֲרוּ',pic:t[1],text:'',opts:opts.map(w=>({lab:w[0],v:w[0],heb:true})),ans:t[0],after:t[0]}}
  if(type==='letter'){const pool=wordsFor(d);const t=fresh(pool,w=>w[0]);const L=bare(t[0])[0];const all=[...new Set(WORDS.map(w=>bare(w[0])[0]))].filter(x=>x!==L);const opts=shuf([L,...shuf(all).slice(0,nOpt-1)]);
   return{say:`בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ${t[0]}?`,again:t[0],head:'🔊 בְּאֵיזוֹ אוֹת זֶה מַתְחִיל?',pic:t[1],text:'',opts:opts.map(x=>({lab:x,v:x,heb:true,big:true})),ans:L,after:t[0]}}
+ if(type==='last'){const pool=wordsFor(d).filter(w=>bare(w[0]).replace(/[^א-ת]/g,'').length>=2);const t=fresh(pool,w=>'z'+w[0]);const L=bare(t[0]).replace(/[^א-ת]/g,'').slice(-1);
+  const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ','כ':'ך','מ':'ם','נ':'ן','פ':'ף','צ':'ץ','ה':'א','א':'ה'};const all=[...new Set(WORDS.map(w=>bare(w[0]).replace(/[^א-ת]/g,'').slice(-1)))].filter(x=>x&&x!==L&&x!==FIN[L]);const opts=shuf([L,...shuf(all).slice(0,nOpt-1)]);
+  return{say:`בְּאֵיזוֹ אוֹת מִסְתַּיֶּמֶת הַמִּלָּה ${t[0]}?`,again:t[0],head:'🔊 בְּאֵיזוֹ אוֹת זֶה נִגְמָר?',pic:t[1],text:'',opts:opts.map(x=>({lab:x,v:x,heb:true,big:true})),ans:L,after:t[0]}}
  if(type==='syll'){const vs=VOW.slice(0,d<=1?2:d===2?4:5);let b,v,t,g=0;do{b=rnd(SYL_B);v=rnd(vs);t=syl(b,v[0]);g++}while(RECENT.includes(t)&&g<20);RECENT.push(t);const c=new Set([t]);
   for(const w of shuf(vs))if(c.size<nOpt&&w!==v)c.add(syl(b,w[0]));while(c.size<nOpt)c.add(syl(rnd(SYL_B.filter(x=>x!==b)),v[0]));
   return{say:`אֵיפֹה ${t}?`,again:t,head:'🔊 אֵיזוֹ הֲבָרָה שְׁמַעְתֶּם?',pic:'',text:'',opts:shuf([...c]).map(x=>({lab:x,v:x,heb:true,big:true})),ans:t,after:t}}
  if(type==='count'){const mx=d<=1?5:d===2?10:12;const n=1+Math.floor(Math.random()*mx);const e=fresh(COUNTE,x=>'c'+x);const c=new Set([n]);while(c.size<nOpt){const k=n+Math.floor(Math.random()*5)-2;if(k>0&&k<=mx+2)c.add(k)}
   return{say:'כַּמָּה יֵשׁ כָּאן?',head:'סִפְרוּ',pic:e.repeat(n),small:n>6,text:'',opts:shuf([...c]).map(k=>({lab:String(k),v:k,big:true})),ans:n,after:n<=10?NUMW[n]:String(n)}}
+ if(type==='cmp'){const mx=d<=1?5:d===2?10:20;const num=d>=3&&Math.random()<.5;const lim=num?mx:Math.min(mx,10);let a=1+Math.floor(Math.random()*lim),b;
+  if(Math.random()<.25)b=a;else{do{b=1+Math.floor(Math.random()*lim)}while(b===a||(d<=1&&Math.abs(a-b)<2))}
+  const e=fresh(COUNTE,x=>'c'+x);const side=n=>num?`<span class="cn">${n}</span>`:Array(n).fill(`<span>${e}</span>`).join('');
+  const ans=a>b?'L':a<b?'R':'E';
+  return{say:'בְּאֵיזֶה צַד יֵשׁ יוֹתֵר?',head:'⚖️ מָה יוֹתֵר גָּדוֹל?',pic:'',cmp:`<div class="cmp"><div>${side(a)}</div><b></b><div>${side(b)}</div></div>`,text:'',ltrOpts:true,opts:[{lab:'⬅️ שְׂמֹאל',v:'L'},{lab:'= שָׁוֶה',v:'E'},{lab:'יָמִין ➡️',v:'R'}],ans,after:ans==='E'?`שָׁוֶה! ${a} וְ${b}`:`${Math.max(a,b)} יוֹתֵר מִ${Math.min(a,b)}`}}
  if(type==='add'){const mx=d<=1?5:d===2?10:20;let a,b,op=d>=2&&Math.random()<.45?'-':'+';
   if(op==='+'){a=1+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(mx-a))}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1))}
   const r=op==='+'?a+b:a-b;const c=new Set([r]);while(c.size<nOpt){const k=r+Math.floor(Math.random()*5)-2;if(k>=0)c.add(k)}const e=fresh(COUNTE,x=>'c'+x);
@@ -803,8 +811,8 @@ const isFreed=id=>P.a[id].f;
 const isOpen=id=>P.round>1||ORDER.indexOf(id)===0||isFreed(ORDER[ORDER.indexOf(id)-1]);
 const unlocked=k=>!LOCKED_START.has(k)||P.unl.includes(k);
 const AGE=()=>Math.max(5,Math.min(7,+(profile&&profile.age||6)));
-const AGE_T={5:['listen','count','letter','syll','add'],6:['listen','count','letter','syll','word','add','read'],7:['listen','count','letter','syll','word','add','sent','read']};
-const MATH=['count','add'];
+const AGE_T={5:['listen','count','letter','syll','add','cmp'],6:['listen','count','letter','last','syll','word','add','cmp','read'],7:['listen','count','letter','last','syll','word','add','cmp','sent','read']};
+const MATH=['count','add','cmp'];
 const diffNow=()=>{const a=AGE();const base={5:1,6:1.4,7:2.1}[a],cap={5:2,6:3,7:3}[a];return Math.max(1,Math.min(cap,Math.round(base+P.skill+(P.round-1)*.5)))};
 const DIFFN=['','קַל ⭐','בֵּינוֹנִי ⭐⭐','קָשֶׁה ⭐⭐⭐'];
 const objective=()=>ORDER.find(id=>isOpen(id)&&!isFreed(id));
@@ -825,6 +833,8 @@ function missionTypes(th){const al=AGE_T[AGE()];const lang=al.filter(x=>!MATH.in
  if(!M.length)M=[rnd(math)];if(!L.length)L=[rnd(lang)];
  let t=mathHeavy?[...M.slice(0,2),L[0]]:[...L.slice(0,2),M[0]];if(t.length<3){const extra=shuf(mathHeavy?math:lang).find(x=>!t.includes(x));if(extra)t.push(extra)}
  if(al.includes('read')&&!t.includes('read')&&Math.random()<.5){const i=t.findIndex(x=>lang.includes(x)&&x!=='listen');if(i>=0)t[i]='read';else t.push('read')}
+ t=t.map(x=>x==='letter'&&al.includes('last')&&Math.random()<.45?'last':x);
+ if(!t.includes('cmp')&&Math.random()<.4){const i=t.findIndex(x=>x==='count'||x==='add');if(i>=0)t[i]='cmp'}
  return t}
 const NAMES={F:['נוֹעָה','מִיכַל','שִׁירָה','תָּמָר','רוֹנִי','יָעֵל','הִלָּה','לִיאוֹר','אֲדֵל','מָאיָה','רוֹמִי','אַלְמָה'],M:['אוֹרִי','יוֹנָתָן','אִיתַי','דָּנִי','גִּיל','עוֹמֶר','בֶּן','טַל','נִיר','עִידוֹ','אֵיתָן','יוֹסִי']};
 const PRE={F:['','','דּוֹדָה ','סָבְתָא '],M:['','','דּוֹד ','סָבָא ']};
@@ -852,9 +862,9 @@ async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;cons
   for(let i=0;i<N;i++){if(!alive())return;
    const type=order[i];let q,g=0;do{q=gen(type,d);g++}while(String(q.ans)===last&&g<8);last=String(q.ans);window.__ans=last;
    $('gDots').innerHTML=Array.from({length:N},(_,k)=>`<i class="${k<i?'ok':''}"></i>`).join('');
-   $('gHead').textContent=q.head;$('gPic').textContent=q.pic;$('gPic').className=q.small?'sm':'';$('gText').textContent=q.text;$('gText').dir=q.ltr?'ltr':'rtl';$('gFb').textContent='';
+   $('gHead').textContent=q.head;if(q.cmp)$('gPic').innerHTML=q.cmp;else $('gPic').textContent=q.pic;$('gPic').className=q.small?'sm':'';$('gText').textContent=q.text;$('gText').dir=q.ltr?'ltr':'rtl';$('gFb').textContent='';
    $('gSay').onclick=()=>speak(q.again||q.hint||q.say,1.25);
-   const box=$('gOpts');box.innerHTML='';box.className='n'+q.opts.length;
+   const box=$('gOpts');box.innerHTML='';box.className='n'+q.opts.length;box.dir=q.ltrOpts?'ltr':'';
    if(q.read){box.className='n1';const mic=document.createElement('button');mic.className='gopt big';mic.textContent='🎤';mic.setAttribute('aria-label','להקריא');const skip=document.createElement('button');skip.className='gopt';skip.style.fontSize='20px';skip.textContent=SR?'עוֹד לֹא, תַּקְרִיאוּ לִי':'👍 קָרָאתִי בְּקוֹל';box.append(mic,skip);
     speak(q.say,1.25);let tries=0,ok=false;
     while(!ok){const act=await new Promise(r=>{mic.onclick=()=>r('mic');skip.onclick=()=>r('skip')});if(!alive())return;
@@ -944,7 +954,7 @@ function showMission(n){const id=n.area,th=n.def.theme,d=diffNow();mode='card';c
 function leave(n){delete QN[n.area];n.leaving=true;n.leaveT=3;n.rig.play('walk');const a=Math.atan2(n.g.position.x-me.g.position.x,n.g.position.z-me.g.position.z);n.g.rotation.y=a;for(const k of['n','q'])if(labels[k+n.uid])labels[k+n.uid].style.display='none'}
 function bossReady(id){const c=GRUMP[id];c.userData.low=true}
 async function bossFight(id){mode='talk';await talk(LUMI,[`זֶה ${QUESTS[id].boss}!`,`עֲנוּ נָכוֹן, וְכׇל תְּשׁוּבָה תִּשְׁלַח אֵלָיו קֶרֶן אוֹר!`]);
- const al=AGE_T[AGE()];const types=[...new Set([...THEMES[id].flatMap(t=>t[2]),...MATH])].filter(x=>al.includes(x)&&x!=='read');
+ const al=AGE_T[AGE()];const types=[...new Set([...THEMES[id].flatMap(t=>t[2]),...MATH,'last'])].filter(x=>al.includes(x)&&x!=='read');
  const r=await playGame(id,{boss:true,types:types.length?types:al,n:8,diff:diffNow(),title:QUESTS[id].boss});if(!r.done){mode='world';return}
  await freeArea(id)}
 async function freeArea(id){P.a[id].f=true;P.lights+=3;let rw=REWARD[id];if(!P.unl.includes(rw[1]))P.unl.push(rw[1]);else{P.lights+=5;rw=null}updLights();saveP();
