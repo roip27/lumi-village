@@ -809,6 +809,10 @@ let RECENT=[];try{RECENT=JSON.parse(localStorage.getItem('lumi_recent')||'[]')}c
 function fresh(pool,key){const k=x=>key(x);let c=pool.filter(x=>!RECENT.includes(k(x)));if(c.length<Math.min(4,pool.length))c=pool.filter(x=>!RECENT.slice(-8).includes(k(x)));const t=rnd(c.length?c:pool);RECENT.push(k(t));if(RECENT.length>90)RECENT=RECENT.slice(-90);try{localStorage.setItem('lumi_recent',JSON.stringify(RECENT))}catch(e){}return t}
 function wordsFor(d){const base=WORDS.filter(w=>w[2]<=Math.max(1,d)&&w[2]>=Math.max(1,d-1));if(allNik())return base;let a=base.filter(w=>nikOK(w[0]));if(a.length>=8)return a;a=WORDS.filter(w=>nikOK(w[0]));if(a.length>=8)return a;return[...WORDS].sort((x,y)=>nikMiss(x[0])-nikMiss(y[0])).slice(0,20)}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+// what each age has actually learned (gan / 1st grade / 2nd grade)
+const AL=()=>({5:{n:10,op:5,st:[1],down:false},6:{n:20,op:10,st:[1,2],down:true},7:{n:100,op:20,st:[1,2,5,10],down:true}})[AGE()];
+const stepsFor=d=>{const S=AL().st;return d<=1?[1]:d===2?S.slice(0,AGE()<=6?1:2):S};
+const downOK=d=>AL().down&&d>=(AGE()<=6?3:2)&&Math.random()<.35;
 function gen(type,d){const nOpt=d>=3?4:3;
  if(type==='listen'){const pool=wordsFor(d);const t=fresh(pool,w=>w[0]);const opts=shuf([t,...distinct(t,shuf(pool),nOpt-1)]);
   return{say:`אֵיפֹה ${t[0]}?`,again:t[0],head:'🔊 הַקְשִׁיבוּ וּבַחֲרוּ',pic:'',text:'',opts:opts.map(w=>({lab:w[1],v:w[0],big:true})),ans:t[0],w:t[0],after:t[0]}}
@@ -822,15 +826,15 @@ function gen(type,d){const nOpt=d>=3?4:3;
  if(type==='syll'){const V=sylVows();const snd=[...new Set(V.map(v=>v[1]))];const ss=snd.slice(0,d<=1?2:d===2?4:5);const vs=V.filter(v=>ss.includes(v[1]));let b,v,t,g=0;do{b=rnd(SYL_B);v=rnd(vs);t=syl(b,v[0]);g++}while(RECENT.includes(t)&&g<20);RECENT.push(t);
   const c=new Map([[v[1],t]]);for(const w of shuf(vs))if(c.size<Math.min(nOpt,ss.length)&&!c.has(w[1]))c.set(w[1],syl(b,w[0]));const op=[...c.values()];let gg=0;while(op.length<nOpt&&gg++<40){const x=syl(rnd(SYL_B.filter(y=>y!==b)),v[0]);if(!op.includes(x))op.push(x)}
   return{say:`אֵיפֹה ${t}?`,again:t,head:'🔊 אֵיזוֹ הֲבָרָה שְׁמַעְתֶּם?',pic:'',text:'',opts:shuf(op).map(x=>({lab:x,v:x,heb:true,big:true})),ans:t,after:t}}
- if(type==='count'){const mx=d<=1?5:d===2?10:12;const n=1+Math.floor(Math.random()*mx);const e=fresh(COUNTE,x=>'c'+x);const c=new Set([n]);while(c.size<nOpt){const k=n+Math.floor(Math.random()*5)-2;if(k>0&&k<=mx+2)c.add(k)}
+ if(type==='count'){const mx=Math.min(d<=1?5:d===2?10:12,AGE()===5?10:12);const n=1+Math.floor(Math.random()*mx);const e=fresh(COUNTE,x=>'c'+x);const c=new Set([n]);let gc=0;while(c.size<nOpt&&gc++<200){const k=n+Math.floor(Math.random()*7)-3;if(k>0&&k<=mx+3)c.add(k)}
   return{say:'כַּמָּה יֵשׁ כָּאן?',head:'סִפְרוּ',pic:e.repeat(n),small:n>6,text:'',opts:shuf([...c]).map(k=>({lab:String(k),v:k,big:true})),ans:n,after:n<=10?NUMW[n]:String(n)}}
- if(type==='miss'){const mx=d<=1?5:d===2?10:20;const minus=d>=2&&Math.random()<.4;let a,b,c;if(!minus){c=2+Math.floor(Math.random()*(mx-1));a=1+Math.floor(Math.random()*(c-1));b=c-a}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1));c=a-b}
+ if(type==='miss'){const mx=Math.min(d<=1?5:d===2?10:20,AL().op);const minus=d>=2&&Math.random()<.4;let a,b,c;if(!minus){c=2+Math.floor(Math.random()*(mx-1));a=1+Math.floor(Math.random()*(c-1));b=c-a}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1));c=a-b}
   const o=new Set([b]);let g=0;while(o.size<nOpt&&g++<50){const k=b+Math.floor(Math.random()*7)-3;if(k>=0&&k<=mx)o.add(k)}
   return{say:minus?`${a} פָּחוֹת כַּמָּה שָׁוֶוה ${c}?`:`${a} וְעוֹד כַּמָּה שָׁוֶוה ${c}?`,head:'🔎 אֵיזֶה מִסְפָּר חָסֵר?',pic:'',text:`${a} ${minus?'−':'+'} ? = ${c}`,ltr:true,opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans:b,after:`${a} ${minus?'פָּחוֹת':'וְעוֹד'} ${b} שָׁוֶוה ${c}`}}
- if(type==='seq'){const st=d<=1?1:d===2?rnd([1,2]):rnd([2,5,10,3]);const down=d>=2&&Math.random()<.35;const mx=d<=1?10:d===2?20:60;let a0=down?st*4+Math.floor(Math.random()*Math.max(1,mx-st*4)):Math.floor(Math.random()*Math.max(1,mx-st*4));const sq=[0,1,2,3].map(i=>down?a0-i*st:a0+i*st);const ans=down?a0-4*st:a0+4*st;
+ if(type==='seq'){const mx=Math.min(d<=1?10:d===2?20:60,AL().n);let st=rnd(stepsFor(d));if(st*5>mx)st=1;const down=downOK(d);let a0=down?st*4+Math.floor(Math.random()*Math.max(1,mx-st*4)):Math.floor(Math.random()*Math.max(1,mx-st*4));const sq=[0,1,2,3].map(i=>down?a0-i*st:a0+i*st);const ans=down?a0-4*st:a0+4*st;
   const o=new Set([ans]);let g=0;while(o.size<nOpt&&g++<50){const k=ans+rnd([-2,-1,1,2,st,-st,st+1]);if(k>=0&&k!==ans)o.add(k)}
   return{say:'מָה הַמִּסְפָּר הַבָּא?',head:down?'⬇️ מָה בָּא אַחַר כָּךְ?':'⬆️ מָה בָּא אַחַר כָּךְ?',pic:'',text:sq.join(', ')+', ?',ltr:true,opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans,after:String(ans)}}
- if(type==='gap'){const st=d<=1?1:d===2?rnd([1,2]):rnd([2,3,5,10]);const down=d>=2&&Math.random()<.35;const L=d<=1?4:5;const mx=d<=1?10:d===2?20:60;const span=st*(L-1);let a0=down?span+Math.floor(Math.random()*Math.max(1,mx-span)):Math.floor(Math.random()*Math.max(1,mx-span));
+ if(type==='gap'){const L=d<=1?4:5;const mx=Math.min(d<=1?10:d===2?20:60,AL().n);let st=rnd(stepsFor(d));if(st*L>mx)st=1;const down=downOK(d);const span=st*(L-1);let a0=down?span+Math.floor(Math.random()*Math.max(1,mx-span)):Math.floor(Math.random()*Math.max(1,mx-span));
   const sq=Array.from({length:L},(_,i)=>down?a0-i*st:a0+i*st);const h=1+Math.floor(Math.random()*(L-2));const ans=sq[h];const o=new Set([ans]);let g=0;while(o.size<nOpt&&g++<50){const k=ans+rnd([-2,-1,1,2,st,-st,st+1]);if(k>=0&&k!==ans)o.add(k)}
   return{say:'אֵיזֶה מִסְפָּר חָסֵר בַּסִּדְרָה?',head:'🧩 הַשְׁלִימוּ אֶת הַסִּדְרָה',pic:'',text:sq.map((x,i)=>i===h?'?':x).join(', '),ltr:true,opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans,after:sq.join(', ')}}
  if(type==='numw'){const mx=d<=1?5:10;const n=d<=1?1+Math.floor(Math.random()*mx):Math.floor(Math.random()*(mx+1));const rev=d>=3&&Math.random()<.5;const o=new Set([n]);while(o.size<nOpt){const k=Math.max(0,Math.min(10,n+Math.floor(Math.random()*7)-3));o.add(k)}
@@ -838,21 +842,21 @@ function gen(type,d){const nOpt=d>=3?4:3;
    :{say:'קִרְאוּ אֶת הַמִּלָּה וּבַחֲרוּ מִסְפָּר',hint:NUMW[n],head:'🔢 אֵיזֶה מִסְפָּר כָּתוּב?',pic:'',text:NUMW[n],opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans:n,after:NUMW[n]}}
  if(type==='shape'){const S=[['הָעִגּוּל','🔴'],['הָרִבּוּעַ','🟦'],['הַמְּשֻׁלָּשׁ','🔺'],['הַכּוֹכָב','⭐'],['הַלֵּב','💜'],['הַמְּעֻיָּן','🔶']];const t=rnd(S);const opts=shuf([t,...shuf(S.filter(x=>x!==t)).slice(0,nOpt-1)]);
   return{say:`אֵיפֹה ${t[0]}?`,again:t[0],head:'🔊 אֵיזוֹ צוּרָה?',pic:'',text:'',opts:opts.map(x=>({lab:x[1],v:x[0],big:true})),ans:t[0],after:t[0]}}
- if(type==='story'){const it=rnd(STORY_IT);const g=rnd(['F','M']);const N=rnd(NAMES[g]);const F=g==='F';const mx=d<=2?10:20;const ed=it[3];
+ if(type==='story'){const it=rnd(STORY_IT);const g=rnd(['F','M']);const N=rnd(NAMES[g]);const F=g==='F';const mx=Math.min(d<=2?10:20,AL().op);const ed=it[3];
   const kind=rnd(ed?['add','add2','sub','eat']:['add','add2','sub']);let a,b;if(kind==='add'||kind==='add2'){a=2+Math.floor(Math.random()*Math.min(9,mx-3));b=2+Math.floor(Math.random()*Math.min(9,mx-a-1))}else{a=4+Math.floor(Math.random()*Math.min(7,mx-3));b=2+Math.floor(Math.random()*(a-3))}
   const r=kind==='add'||kind==='add2'?a+b:a-b;const nn=(k,noun)=>{const L=it[2]==='f'?NF:NM;return k===2?(it[2]==='f'?'שְׁתֵּי':'שְׁנֵי'):L[k]};const na=k=>(it[2]==='f'?NF:NM)[k]||String(k);
   const T={add:[`לְ${N} יֵשׁ ${a} ${it[0]}.`,`${N} ${F?'קִבְּלָה':'קִבֵּל'} עוֹד ${b}.`,`כַּמָּה ${it[0]} יֵשׁ לְ${N} עַכְשָׁיו?`],add2:[`בַּגַּן יֵשׁ ${a} ${it[0]}.`,`${N} ${F?'הֵבִיאָה':'הֵבִיא'} עוֹד ${b}.`,`כַּמָּה ${it[0]} יֵשׁ בַּגַּן?`],sub:[`לְ${N} הָיוּ ${a} ${it[0]}.`,`${N} ${F?'נָתְנָה':'נָתַן'} ${b} לְחָבֵר.`,`כַּמָּה ${it[0]} נִשְׁאֲרוּ?`],eat:[`עַל הַשֻּׁלְחָן הָיוּ ${a} ${it[0]}.`,`${N} ${F?'אָכְלָה':'אָכַל'} ${b}.`,`כַּמָּה ${it[0]} נִשְׁאֲרוּ?`]}[kind];
   const sp=T.join(' ').replace(`${a} ${it[0]}`,`${a<=10?nn(a):a} ${it[0]}`).replace(new RegExp(`(עוֹד|נָתַן|נָתְנָה|אָכַל|אָכְלָה) ${b}`),(m,v)=>`${v} ${na(b)}`);
   const o=new Set([r]);let g2=0;while(o.size<nOpt&&g2++<50){const k=r+Math.floor(Math.random()*7)-3;if(k>=0)o.add(k)}
-  return{say:sp,again:sp,head:'📖 סִפּוּר חֶשְׁבּוֹן',pic:'',cmp:d<=2?`<div class="cmp rtl sm"><div>${`<span>${it[1]}</span>`.repeat(a)}</div><i class="op">${kind.startsWith('add')?'➕':'➖'}</i><div>${`<span>${it[1]}</span>`.repeat(b)}</div></div>`:'',text:T.join('\n'),opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans:r,after:String(r)}}
- if(type==='cmp'){const mx=d<=1?5:d===2?10:20;const num=d>=3&&Math.random()<.5;const lim=num?mx:Math.min(mx,10);let a=1+Math.floor(Math.random()*lim),b;
+  return{say:sp,again:sp,head:'📖 סִפּוּר חֶשְׁבּוֹן',pic:'',cmp:d<=2||AGE()<=6?`<div class="cmp rtl sm"><div>${`<span>${it[1]}</span>`.repeat(a)}</div><i class="op">${kind.startsWith('add')?'➕':'➖'}</i><div>${`<span>${it[1]}</span>`.repeat(b)}</div></div>`:'',text:T.join('\n'),opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans:r,after:String(r)}}
+ if(type==='cmp'){const mx=Math.min(d<=1?5:d===2?10:20,AL().n);const num=d>=3&&Math.random()<.5;const lim=num?mx:Math.min(mx,10);let a=1+Math.floor(Math.random()*lim),b;
   if(Math.random()<.25)b=a;else{do{b=1+Math.floor(Math.random()*lim)}while(b===a||(d<=1&&Math.abs(a-b)<2))}
   const e=fresh(COUNTE,x=>'c'+x);const side=n=>num?`<span class="cn">${n}</span>`:Array(n).fill(`<span>${e}</span>`).join('');
   const ans=a>b?'L':a<b?'R':'E';
   return{say:'בְּאֵיזֶה צַד יֵשׁ יוֹתֵר?',head:'⚖️ מָה יוֹתֵר גָּדוֹל?',pic:'',cmp:`<div class="cmp"><div>${side(a)}</div><b></b><div>${side(b)}</div></div>`,text:'',ltrOpts:true,opts:[{lab:'⬅️ שְׂמֹאל',v:'L'},{lab:'= שָׁוֶוה',v:'E'},{lab:'יָמִין ➡️',v:'R'}],ans,after:ans==='E'?`שָׁוֶוה! ${a} וְ${b}`:`${Math.max(a,b)} יוֹתֵר מִ${Math.min(a,b)}`}}
- if(type==='add'){const mx=d<=1?5:d===2?10:20;let a,b,op=d>=2&&Math.random()<.45?'-':'+';
+ if(type==='add'){const mx=Math.min(d<=1?5:d===2?10:20,AL().op);let a,b,op=d>=2&&Math.random()<.45?'-':'+';
   if(op==='+'){a=1+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(mx-a))}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1))}
-  const r=op==='+'?a+b:a-b;const c=new Set([r]);while(c.size<nOpt){const k=r+Math.floor(Math.random()*5)-2;if(k>=0)c.add(k)}const e=fresh(COUNTE,x=>'c'+x);
+  const r=op==='+'?a+b:a-b;const c=new Set([r]);let gc=0;while(c.size<nOpt&&gc++<200){const k=r+Math.floor(Math.random()*7)-3;if(k>=0)c.add(k)}const e=fresh(COUNTE,x=>'c'+x);
   return{say:`${a} ${op==='+'?'וְעוֹד':'פָּחוֹת'} ${b}`,head:'חֶשְׁבּוֹן',pic:mx<=10?`${e.repeat(a)} ${op==='+'?'➕':'➖'} ${e.repeat(b)}`:'',small:true,text:`${a} ${op} ${b} = ?`,ltr:true,opts:shuf([...c]).map(k=>({lab:String(k),v:k,big:true})),ans:r,after:String(r)}}
  if(type==='sent'){let SP=sentsOK().length>=4?sentsOK():SENTS;const wc=x=>x[0].split(' ').length;if(d<=2){const sh=SP.filter(x=>wc(x)<=(d<=1?2:3));if(sh.length>=6)SP=sh}const t=fresh(SP,x=>x[0]);
   const used=new Set([t[1]]),ds=[];const take=(pl,cap)=>{let c=0;for(const x of shuf(pl)){if(ds.length>=nOpt-1||c>=cap)break;if(!used.has(x[1])&&x[0]!==t[0]){used.add(x[1]);ds.push(x);c++}}};
