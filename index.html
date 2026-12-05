@@ -782,7 +782,7 @@ function gen(type,d){const nOpt=d>=3?4:3;
   if(Math.random()<.25)b=a;else{do{b=1+Math.floor(Math.random()*lim)}while(b===a||(d<=1&&Math.abs(a-b)<2))}
   const e=fresh(COUNTE,x=>'c'+x);const side=n=>num?`<span class="cn">${n}</span>`:Array(n).fill(`<span>${e}</span>`).join('');
   const ans=a>b?'L':a<b?'R':'E';
-  return{say:'בְּאֵיזֶה צַד יֵשׁ יוֹתֵר?',head:'⚖️ מָה יוֹתֵר גָּדוֹל?',pic:'',cmp:`<div class="cmp"><div>${side(a)}</div><b></b><div>${side(b)}</div></div>`,text:'',ltrOpts:true,opts:[{lab:'⬅️ שְׂמֹאל',v:'L'},{lab:'= שָׁוֶה',v:'E'},{lab:'יָמִין ➡️',v:'R'}],ans,after:ans==='E'?`שָׁוֶה! ${a} וְ${b}`:`${Math.max(a,b)} יוֹתֵר מִ${Math.min(a,b)}`}}
+  return{say:'בְּאֵיזֶה צַד יֵשׁ יוֹתֵר?',head:'⚖️ מָה יוֹתֵר גָּדוֹל?',pic:'',cmp:`<div class="cmp"><div>${side(a)}</div><b></b><div>${side(b)}</div></div>`,text:'',ltrOpts:true,opts:[{lab:'⬅️ שְׂמֹאל',v:'L'},{lab:'= שָׁוֶוה',v:'E'},{lab:'יָמִין ➡️',v:'R'}],ans,after:ans==='E'?`שָׁוֶוה! ${a} וְ${b}`:`${Math.max(a,b)} יוֹתֵר מִ${Math.min(a,b)}`}}
  if(type==='add'){const mx=d<=1?5:d===2?10:20;let a,b,op=d>=2&&Math.random()<.45?'-':'+';
   if(op==='+'){a=1+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(mx-a))}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1))}
   const r=op==='+'?a+b:a-b;const c=new Set([r]);while(c.size<nOpt){const k=r+Math.floor(Math.random()*5)-2;if(k>=0)c.add(k)}const e=fresh(COUNTE,x=>'c'+x);
