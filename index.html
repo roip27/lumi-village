@@ -830,6 +830,9 @@ function gen(type,d){const nOpt=d>=3?4:3;
  if(type==='seq'){const st=d<=1?1:d===2?rnd([1,2]):rnd([2,5,10,3]);const down=d>=2&&Math.random()<.35;const mx=d<=1?10:d===2?20:60;let a0=down?st*4+Math.floor(Math.random()*Math.max(1,mx-st*4)):Math.floor(Math.random()*Math.max(1,mx-st*4));const sq=[0,1,2,3].map(i=>down?a0-i*st:a0+i*st);const ans=down?a0-4*st:a0+4*st;
   const o=new Set([ans]);let g=0;while(o.size<nOpt&&g++<50){const k=ans+rnd([-2,-1,1,2,st,-st,st+1]);if(k>=0&&k!==ans)o.add(k)}
   return{say:'מָה הַמִּסְפָּר הַבָּא?',head:down?'⬇️ מָה בָּא אַחַר כָּךְ?':'⬆️ מָה בָּא אַחַר כָּךְ?',pic:'',text:sq.join(', ')+', ?',ltr:true,opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans,after:String(ans)}}
+ if(type==='gap'){const st=d<=1?1:d===2?rnd([1,2]):rnd([2,3,5,10]);const down=d>=2&&Math.random()<.35;const L=d<=1?4:5;const mx=d<=1?10:d===2?20:60;const span=st*(L-1);let a0=down?span+Math.floor(Math.random()*Math.max(1,mx-span)):Math.floor(Math.random()*Math.max(1,mx-span));
+  const sq=Array.from({length:L},(_,i)=>down?a0-i*st:a0+i*st);const h=1+Math.floor(Math.random()*(L-2));const ans=sq[h];const o=new Set([ans]);let g=0;while(o.size<nOpt&&g++<50){const k=ans+rnd([-2,-1,1,2,st,-st,st+1]);if(k>=0&&k!==ans)o.add(k)}
+  return{say:'אֵיזֶה מִסְפָּר חָסֵר בַּסִּדְרָה?',head:'🧩 הַשְׁלִימוּ אֶת הַסִּדְרָה',pic:'',text:sq.map((x,i)=>i===h?'?':x).join(', '),ltr:true,opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans,after:sq.join(', ')}}
  if(type==='numw'){const mx=d<=1?5:10;const n=d<=1?1+Math.floor(Math.random()*mx):Math.floor(Math.random()*(mx+1));const rev=d>=3&&Math.random()<.5;const o=new Set([n]);while(o.size<nOpt){const k=Math.max(0,Math.min(10,n+Math.floor(Math.random()*7)-3));o.add(k)}
   return rev?{say:'אֵיךְ כּוֹתְבִים אֶת הַמִּסְפָּר?',head:'🔤 אֵיזוֹ מִלָּה?',pic:'',text:String(n),opts:shuf([...o]).map(k=>({lab:NUMW[k],v:k,heb:true})),ans:n,after:NUMW[n]}
    :{say:'קִרְאוּ אֶת הַמִּלָּה וּבַחֲרוּ מִסְפָּר',hint:NUMW[n],head:'🔢 אֵיזֶה מִסְפָּר כָּתוּב?',pic:'',text:NUMW[n],opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans:n,after:NUMW[n]}}
@@ -877,8 +880,8 @@ const isFreed=id=>P.a[id].f;
 const isOpen=id=>P.round>1||ORDER.indexOf(id)===0||isFreed(ORDER[ORDER.indexOf(id)-1]);
 const unlocked=k=>!LOCKED_START.has(k)||P.unl.includes(k);
 const AGE=()=>Math.max(5,Math.min(7,+(profile&&profile.age||6)));
-const AGE_T={5:['listen','count','letter','syll','add','cmp','shape'],6:['listen','count','letter','last','syll','word','add','cmp','miss','seq','numw','story','shape','sent','read'],7:['listen','count','letter','last','syll','word','add','cmp','miss','seq','numw','story','sent','read']};
-const MATH=['count','add','cmp','miss','seq','numw','story','shape'];
+const AGE_T={5:['listen','count','letter','syll','add','cmp','shape'],6:['listen','count','letter','last','syll','word','add','cmp','miss','seq','gap','numw','story','shape','sent','read'],7:['listen','count','letter','last','syll','word','add','cmp','miss','seq','gap','numw','story','sent','read']};
+const MATH=['count','add','cmp','miss','seq','gap','numw','story','shape'];
 const diffNow=()=>{const a=AGE();const base={5:1,6:1.4,7:2.1}[a],cap={5:2,6:3,7:3}[a];return Math.max(1,Math.min(cap,Math.round(base+P.skill+(P.round-1)*.5)))};
 const DIFFN=['','קַל ⭐','בֵּינוֹנִי ⭐⭐','קָשֶׁה ⭐⭐⭐'];
 const objective=()=>ORDER.find(id=>isOpen(id)&&!isFreed(id));
