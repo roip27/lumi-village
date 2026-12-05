@@ -127,7 +127,7 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 16:01</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 16:17</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -1036,6 +1036,9 @@ async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;cons
      mic.classList.add('good');mic.textContent='👂';$('gFb').textContent='מַקְשִׁיבִים...';const r=await listenOnce();mic.classList.remove('good');mic.textContent='🎤';if(!alive())return;
      if(r.alts&&heardOK(r.alts,q.ans)){ok=true;chime();celebrate(mic,true);albumAdd(q.w);$('gPic').textContent=q.reveal||'';ray(mic);const pr=rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
      if(r.err&&r.err!=='nomatch'&&r.err!=='no-speech'){$('gFb').textContent='הַמִּיקְרוֹפוֹן לֹא זָמִין. אֶפְשָׁר לְהַקְשִׁיב וְלַחֲזֹר';skip.textContent='👍 קָרָאתִי בְּקוֹל';if(r.err==='not-allowed'||r.err==='service-not-allowed'||r.err==='none'||r.err==='start'){ok=true;break}continue}
+     if(r.alts){mist++;hearts--;showH();oops();if(boss){$('gCloud').classList.add('laugh');setTimeout(()=>$('gCloud').classList.remove('laugh'),700)}
+      if(hearts<=0){boing();$('gFb').textContent='';$('gQ').style.display='none';$('gOpts').style.display='none';$('gFail').classList.add('on');speak('אוֹי! הֶעָנָן נִצַּח הַפַּעַם. זֶה בְּסֵדֶר לִטְעוֹת, מְנַסִּים שׁוּב?',1.4);
+       const ch=await new Promise(rr=>{$('gRetry').onclick=()=>rr('retry');$('gLater').onclick=()=>rr('later')});res({done:false,retry:ch==='retry'});return}}
      tries++;$('gFb').textContent=tries>=2?'בּוֹאוּ נַקְשִׁיב יַחַד וְנַחֲזֹר':`כִּמְעַט! ${r.alts?'שָׁמַעְתִּי: '+r.alts[0]:'לֹא שָׁמַעְתִּי'}. עוֹד פַּעַם?`;boing();
      if(tries>=2){await speak(q.after,1.0);skip.dataset.done=1;skip.textContent='👍 קָרָאתִי בְּקוֹל';tries=0}}
     await wait(350);continue}
@@ -1220,16 +1223,19 @@ function LMK(){const nk=profile?profile.nick:'';const L=[
  if(P.home.seen)L.push({k:'home',n:`הַבַּיִת שֶׁל ${nk}`,ic:'🏠',r:`לְכוּ הַבַּיְתָה, לַבַּיִת שֶׁל ${nk}`,x:HOME.x+3,z:HOME.z-6});
  for(const d of D){if(d.id==='village'||!isOpen(d.id))continue;L.push({k:d.id,n:d.name,ic:AICON[d.id],r:RIDDLE[d.id],d})}return L}
 function freeNear(x,z){for(let g=0;g<80;g++){const a=Math.random()*7,r=Math.random()*3.5,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(!blocked(px,pz,1))return[px,pz]}return[x,z]}
-function clueOf(lm,d,thing){let t=d<=1?`${lm.ic} ${lm.n}`:d>=3&&Math.random()<.6?lm.r:rnd(['לְכוּ אֶל {n}','הָרֶמֶז הַבָּא לְיַד {n}','חַפְּשׂוּ לְיַד {n}']).replace('{n}',lm.n);
- if(thing)t+=d<=1?`  ${thing.e}`:`\nשָׁם מְחַכֶּה ${thing.n}`;return t}
+const txtOK=t=>allNik()||(t.match(/[ְ-ׇא-ת'"]+/g)||[]).every(w=>!/[ְ-ׇ]/.test(w)||nikOK(w));
+function clueOf(lm,d,thing){const T=['לְכוּ אֶל {n}','הָרֶמֶז הַבָּא לְיַד {n}','חַפְּשׂוּ לְיַד {n}'].map(x=>x.replace('{n}',lm.n)).filter(txtOK);
+ let t;if(d>=3&&txtOK(lm.r)&&Math.random()<.6)t=lm.r;else if(d>=2&&T.length)t=rnd(T);else t=txtOK(lm.n)?lm.n:'';
+ if(!txtOK(lm.n))t=lm.ic;else if(d<=1||!t)t=`${lm.ic} ${t||lm.n}`;
+ if(thing){const s=`\nשָׁם מְחַכֶּה ${thing.n}`;t+=d>=2&&txtOK(s)?s:`  ${thing.e}`}return t}
 const JOBS=[];let jobT=20;
 const maxJobs=()=>P.lights<1?0:Math.min(AGE()<=6?2:3,1+ORDER.filter(isFreed).length);
 function jobGivers(){return PEOPLE.filter(p=>p.kind==='amb'&&!p.leaving&&!p.job&&!p.talking&&isOpen(near(p.g.position.x,p.g.position.z).id))}
 function spawnJob(){const pp=me.g.position;const all=jobGivers();const close=all.filter(p=>Math.hypot(p.g.position.x-pp.x,p.g.position.z-pp.z)<110);const who=rnd(close.length?close:all);if(!who)return;
- const hunt=Math.random()<Math.max(.3,Math.min(.7,(AGE()===5?.35:AGE()===6?.45:.6)+P.skill*.15))&&LMK().length>=3;const job={kind:hunt?'hunt':'lost',who,st:'offer'};who.job=job;who.stay=true;who.tgt=null;who.rig.play('idle');
+ const hunt=(!JOBS.some(j=>j.kind==='hunt')||Math.random()<(AGE()===5?.5:.75))&&LMK().length>=3;const job={kind:hunt?'hunt':'lost',who,st:'offer'};who.job=job;who.stay=true;who.tgt=null;who.rig.play('idle');
  if(!hunt){job.item=rnd(LOST);const opens=D.filter(d=>isOpen(d.id));let x,z,g=0;do{[x,z]=spotIn(rnd(opens),.85,1.5);g++}while(Math.hypot(x-who.g.position.x,z-who.g.position.z)<30&&g<30);job.x=x;job.z=z}
  JOBS.push(job);updObjective()}
-function prepHunt(j){const d=diffNow(),wp=j.who.g.position;let n=d<=1?2:d===2?3:4;let L=shuf(LMK()).filter(l=>Math.hypot((l.d?l.d.x:l.x)-wp.x,(l.d?l.d.z:l.z)-wp.z)>22);if(L.length<n)L=shuf(LMK());n=Math.min(n,L.length);
+function prepHunt(j){const d=diffNow(),wp=j.who.g.position;let n=d<=1?2:d===2?3:4;let L=shuf(LMK()).filter(l=>Math.hypot((l.d?l.d.x:l.x)-wp.x,(l.d?l.d.z:l.z)-wp.z)>22);if(L.length<n)L=shuf(LMK());L=[...L.filter(l=>txtOK(l.n)),...L.filter(l=>!txtOK(l.n))];n=Math.min(n,L.length);
  const kid=Math.random()<.4;if(kid){const def=randPerson('village');const g=def.char==='Knight'||def.char==='Barbarian'||def.char==='Ranger'?'M':'F';def.name=rnd(NAMES[g]);def.scale=.68;def.pitch=1.5;def.g=g;j.kid=def;j.thing={n:def.name,e:'🧒'}}
  else{j.item=rnd(HUNT_IT);j.thing={n:'הַ'+j.item[0],e:j.item[1]}}
  j.steps=L.slice(0,n).map((lm,i)=>{const[x,z]=lm.d?spotIn(lm.d,.45,1.2):freeNear(lm.x,lm.z);return{x,z,text:clueOf(lm,d,i===n-1?j.thing:null)}});j.si=0}
@@ -1402,7 +1408,7 @@ function openFishing(){if(mode!=='world')return;mode='game';musMood('game');let 
  f.innerHTML=`<div class="ftop"><button id="fsX" aria-label="יציאה">✕</button><b>🎣 דָּגִים בָּאֲגַם</b><span id="fsN">🐟 0/6</span></div><div id="fsQ"><span id="fsPic"></span><button id="fsSay" aria-label="השמעה">🔊</button></div><div id="fsW"><div id="fsHook">🪝</div></div><div id="fsFb"></div>`;f.classList.add('on');
  let caught=0,task=null,fishes=[],alive=true,raf=0;const W=$('fsW');const FE=['🐟','🐠','🐡','🐟','🐠'];
  const spawn=()=>{for(const x of fishes)x.el.remove();fishes=[];const labs=shuf([task.ans,...task.wrong]);const H=W.clientHeight||360;
-  labs.forEach((l,i)=>{const el=document.createElement('button');el.className='fsf';el.innerHTML=`<span class="fe">${FE[i%FE.length]}</span><b dir="rtl">${l}</b>`;W.appendChild(el);const dir=Math.random()<.5?1:-1;const o={el,l,x:Math.random()*80+5,y:12+i*(70/labs.length)+Math.random()*6,v:(4+Math.random()*5)*dir,ph:Math.random()*6};el.style.transform=dir>0?'scaleX(-1)':'';el.firstChild.style.display='inline-block';fishes.push(o);
+  labs.forEach((l,i)=>{const el=document.createElement('button');el.className='fsf';el.innerHTML=`<span class="fe">${FE[i%FE.length]}</span><b dir="rtl">${l}</b>`;W.appendChild(el);const dir=Math.random()<.5?1:-1;const o={el,l,x:Math.random()*80+5,y:12+i*(70/labs.length)+Math.random()*6,v:(4+Math.random()*5)*dir,ph:Math.random()*6};el.firstChild.style.display='inline-block';fishes.push(o);
    el.onclick=()=>{if(!alive||o.gone)return;if(l===task.ans){o.gone=true;caught++;chime();confetti(el,caught===6);el.classList.add('caught');$('fsN').textContent=`🐟 ${caught}/6`;$('fsFb').textContent=rnd(PRAISE());
      setTimeout(()=>{if(!alive)return;if(caught>=6)finish();else next()},700)}else{boing();o.v*=3;o.gone=true;el.classList.add('flee');$('fsFb').textContent='לֹא הַדָּג הַזֶּה, נַסּוּ שׁוּב';speak(task.say,1.3)}}})};
  const next=()=>{task=fishTask();$('fsPic').textContent=task.pic;$('fsFb').textContent='';spawn();speak(task.say,1.3)};
@@ -1622,6 +1628,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="4597471d";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="9ebc9dee";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
