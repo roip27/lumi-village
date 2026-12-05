@@ -144,7 +144,7 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 19:09</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 19:15</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -1128,6 +1128,7 @@ const tapS={};cv.addEventListener('pointerdown',e=>{tapS[e.pointerId]=[e.clientX
 cv.addEventListener('pointerup',e=>{if(mode!=='deco')return;const s0=tapS[e.pointerId];if(!s0||Math.hypot(e.clientX-s0[0],e.clientY-s0[1])>12)return;decoTap(e.clientX,e.clientY)});
 cv.addEventListener('pointerup',e=>{if(mode!=='world'||!me)return;const s0=tapS[e.pointerId];if(!s0||Math.hypot(e.clientX-s0[0],e.clientY-s0[1])>10||performance.now()-s0[2]>500)return;
  const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),cam);
+ if(WALK){for(const u in WALK.av){const a=WALK.av[u];if(!a||a==='loading')continue;if(r.ray.intersectsSphere(new THREE.Sphere(a.g.position.clone().setY(1.3),1.5))){openFriendCard(a.code);return}}}
  if(PET&&P.home.pet){const ps=new THREE.Sphere(PET.g.position.clone().setY(.7),1.1);if(r.ray.intersectsSphere(ps)){openPet();return}}
  for(const p of PEOPLE){if(p.leaving||p.kind==='parade'||p.kind==='remote')continue;const pos=p.g.position;const s=new THREE.Sphere(new THREE.Vector3(pos.x,1.3,pos.z),1.4);if(r.ray.intersectsSphere(s)&&Math.hypot(pos.x-me.g.position.x,pos.z-me.g.position.z)<9){interact(p);return}}});
 
@@ -1597,14 +1598,14 @@ const SHOPE=id=>(SHOP.find(s=>s.id===id)||{}).e||'';
 const numCode=n=>{let s='';for(let i=0;i<n;i++)s+=Math.floor(Math.random()*10);if(s[0]==='0')s='1'+s.slice(1);return s};
 const myCode=()=>P.code||(P.code=numCode(6),saveP(),P.code);
 function profDoc(f){const pd=P.home.pet;return{uid:f.uid,code:myCode(),nick:profile.nick,g:profile.g||'F',char:profile.char,tint:profile.tint||'#ffffff',age:AGE(),lights:P.lights||0,stars:starsEarned(),freed:ORDER.filter(isFreed).length,medals:(P.med||[]).length,album:P.album.length,
- items:P.home.items.slice(),pet:pd?{t:pd.t,c:pd.c,n:pd.n,st:petStage()}:null,t:Date.now()}}
+ med:(P.med||[]).slice(),items:P.home.items.slice(),pet:pd?{t:pd.t,c:pd.c,n:pd.n,st:petStage()}:null,t:Date.now()}}
 let pubT=0,invUnsub=null,lastInv=Date.now();
 async function publish(force){if(!profile||!P)return;if(!force&&Date.now()-pubT<60000)return;pubT=Date.now();
  try{const f=await fb();try{await f.set('players',myCode(),profDoc(f))}catch(e){if(String(e&&e.code).includes('permission')){P.code=numCode(6);saveP();await f.set('players',P.code,profDoc(f))}else throw e}
   if(!invUnsub)invUnsub=f.watch('players',myCode(),d=>{const v=d&&d.invite;if(v&&v.t>lastInv&&Date.now()-v.t<180000){lastInv=v.t;onInvite(v)}})}catch(e){}}
-async function onInvite(v){await freeScreen();mode='card';chime();speak(`${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} ${v.kind==='walk'?'לְטַיֵּל בַּכְּפָר':'לְשַׂחֵק'}!`,1.4);
+async function onInvite(v){if(v.kind==='reply'){toast(v.ok?`✅ ${v.from} ${v.g==='M'?'מִצְטָרֵף':'מִצְטָרֶפֶת'}!`:`${v.from} לֹא ${v.g==='M'?'יָכוֹל':'יְכוֹלָה'} עַכְשָׁיו 🙂`,3000);if(v.ok)chime();return}await freeScreen();mode='card';chime();speak(`${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} ${v.kind==='walk'?'לְטַיֵּל בַּכְּפָר':'לְשַׂחֵק'}!`,1.4);
  const ok=await new Promise(r=>{$('qcard').innerHTML=`<div style="font-size:60px">${v.kind==='walk'?'🏡':'🎮'}</div><h2>${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} ${v.kind==='walk'?'לְטַיֵּל יַחַד בַּכְּפָר':'לְשַׂחֵק'}!</h2><button class="go" id="ivY">✓ מִצְטָרְפִים</button><button class="opt" id="ivN">לֹא עַכְשָׁיו</button>`;$('qm').classList.add('on');$('ivY').onclick=()=>r(true);$('ivN').onclick=()=>r(false)});
- $('qm').classList.remove('on');mode='world';if(ok){if(v.kind==='walk')joinWalk(v.room);else joinRoom(v.room)}}
+ $('qm').classList.remove('on');mode='world';if(v.fromCode)fb().then(f=>f.upd('players',v.fromCode,{invite:{kind:'reply',ok,from:profile.nick,g:profile.g||'F',t:Date.now()}})).catch(()=>{});if(ok){if(v.kind==='walk')joinWalk(v.room);else joinRoom(v.room)}}
 const avatarH=(d,sz=40)=>`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.62)}px;background:${d.tint&&d.tint!=='#ffffff'?d.tint:'#EEF0F8'}">${CH_E[d.char]||'🙂'}</span>`;
 function friendCard(d){const pe=d.pet?(PETT[d.pet.t]||{}).e:'';return`<div class="fcard">${avatarH(d,54)}<div style="flex:1;text-align:start"><b style="font-size:18px">${d.nick}</b><div class="fst">💡 ${d.lights} · ⭐ ${d.stars} · ☀️ ${d.freed}/9 · 🏅 ${d.medals} · 📒 ${d.album}</div>${pe?`<div class="fst">${pe} ${d.pet.n} · ${PSTN[d.pet.st]||''}</div>`:''}${d.items&&d.items.length?`<div class="fst" style="font-size:18px">🏡 ${d.items.map(SHOPE).join(' ')}</div>`:''}</div></div>`}
 async function openFriends(){mode='menu';P.friends=P.friends||[];
@@ -1618,8 +1619,9 @@ async function openFriends(){mode='menu';P.friends=P.friends||[];
    try{const f=await fb();const d=await f.get('players',c);if(!d){$('frMsg').textContent='לֹא מָצָאנוּ חָבֵר עִם הַקּוֹד הַזֶּה';boing();return}if(!P.friends.includes(c))P.friends.push(c);saveP();chime();speak(`${d.g==='M'?'חָבֵר חָדָשׁ':'חֲבֵרָה חֲדָשָׁה'}: ${d.nick}!`,1.4);draw()}catch(e){$('frMsg').textContent='אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע'}};
   if(!P.friends.length)return;try{const f=await fb();publish(true);const docs=await Promise.all(P.friends.map(c=>f.get('players',c).catch(()=>null)));const L=$('frL');if(!L)return;L.innerHTML='';
    docs.forEach((d,i)=>{const c=P.friends[i];const w=document.createElement('div');w.className='fwrap';if(!d){w.innerHTML=`<div class="fcard">❔ ${c}</div>`}else{w.innerHTML=friendCard(d)+`<div style="display:flex;gap:6px;justify-content:flex-end"><button class="opt fWalk" style="min-height:40px;padding:4px 12px">🏡 לְטַיֵּל יַחַד</button><button class="opt fInv" style="min-height:40px;padding:4px 12px">🎮 חִידוֹן</button><button class="opt fDel" style="min-height:40px;padding:4px 10px">🗑️</button></div>`;
-    w.querySelector('.fInv').onclick=async()=>{$('qm').classList.remove('on');const rc=await createRoom();if(rc)try{await f.upd('players',c,{invite:{room:rc,from:profile.nick,g:profile.g||'F',t:Date.now()}});toast(`📨 הַהַזְמָנָה נִשְׁלְחָה לְ${d.nick}`,2500)}catch(e){}}}
-    {const fw=w.querySelector('.fWalk');if(fw)fw.onclick=async()=>{$('qm').classList.remove('on');mode='world';const rc=WALK?WALK.rc:await startWalk();if(rc)try{await f.upd('players',c,{invite:{room:rc,kind:'walk',from:profile.nick,g:profile.g||'F',t:Date.now()}});toast(`📨 ${d.nick} ${G('מֻזְמָן','מֻזְמֶנֶת').replace(/.*/,d.g==='M'?'מֻזְמָן':'מֻזְמֶנֶת')} לְטַיֵּל ${G('אִתְּךָ','אִתָּךְ')}`,2800)}catch(e){}}}
+    w.querySelector('.fInv').onclick=async()=>{$('qm').classList.remove('on');const rc=await createRoom();if(rc)try{await f.upd('players',c,{invite:{room:rc,fromCode:myCode(),from:profile.nick,g:profile.g||'F',t:Date.now()}});toast(`📨 הַהַזְמָנָה נִשְׁלְחָה לְ${d.nick}`,2500)}catch(e){}}}
+    {const fw=w.querySelector('.fWalk');if(fw)fw.onclick=async()=>{$('qm').classList.remove('on');mode='world';const rc=WALK?WALK.rc:await startWalk();if(rc)try{await f.upd('players',c,{invite:{room:rc,kind:'walk',fromCode:myCode(),from:profile.nick,g:profile.g||'F',t:Date.now()}});toast(`📨 ${d.nick} ${G('מֻזְמָן','מֻזְמֶנֶת').replace(/.*/,d.g==='M'?'מֻזְמָן':'מֻזְמֶנֶת')} לְטַיֵּל ${G('אִתְּךָ','אִתָּךְ')}`,2800)}catch(e){}}}
+    {const fc=w.querySelector('.fcard');if(fc&&d){fc.style.cursor='pointer';fc.onclick=()=>openFriendCard(c)}}
     const del=w.querySelector('.fDel');if(del)del.onclick=()=>{if(del.dataset.s){P.friends=P.friends.filter(x=>x!==c);saveP();draw()}else{del.dataset.s=1;del.textContent='לִמְחֹק?'}};L.appendChild(w)})}catch(e){const L=$('frL');if(L)L.innerHTML='<div style="color:#FF5A1F">אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע</div>'}};
  draw()}
 /* rooms */
@@ -1671,23 +1673,30 @@ function walkChip(){let c=$('walkC');if(!c){c=document.createElement('div');c.id
  if(!WALK){c.style.display='none';return}const o=walkOthers();c.style.display=mode==='world'?'flex':'none';c.innerHTML=`👫 <b>${o.length?o.map(([u,m])=>m.nick).join(', '):'מְחַכִּים לַחֲבֵרִים…'}</b><span>${WALK.rc}</span>`}
 async function startWalk(){try{const f=await fb();let rc=numCode(4),g=0;while(g++<5&&await f.get('rooms',rc))rc=numCode(4);
  await f.set('rooms',rc,{kind:'walk',host:f.uid,state:'walk',t:Date.now(),members:{[f.uid]:walkMe()}},false);await enterWalk(rc);return rc}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2600);return null}}
-const walkMe=()=>{const p=me.g.position;return{nick:profile.nick,g:profile.g||'F',char:profile.char,tint:profile.tint||'#ffffff',item:profile.item||'none',x:+p.x.toFixed(2),z:+p.z.toFixed(2),ry:+me.g.rotation.y.toFixed(2),mv:false,t:Date.now(),j:Date.now()}};
+const walkMe=()=>{const p=me.g.position;const pd=P.home.pet;return{nick:profile.nick,g:profile.g||'F',char:profile.char,tint:profile.tint||'#ffffff',item:profile.item||'none',code:myCode(),pet:pd?{t:pd.t,c:pd.c,n:pd.n,st:petStage()}:null,x:+p.x.toFixed(2),z:+p.z.toFixed(2),vx:0,vz:0,ry:+me.g.rotation.y.toFixed(2),mv:false,t:Date.now(),j:Date.now()}};
 async function joinWalk(rc){try{const f=await fb();const r=await f.get('rooms',rc);if(!r||r.kind!=='walk'||r.closed){toast('לֹא מָצָאנוּ טִיּוּל עִם הַקּוֹד הַזֶּה',2600);return}
  await f.upd('rooms',rc,{[`members.${f.uid}`]:walkMe()});await enterWalk(rc);const h=r.members&&r.members[r.host];if(h){toast(`👫 ${G('הִצְטָרַפְתָּ','הִצְטָרַפְתְּ')} לְ${h.nick}! ${G('לֵךְ','לְכִי')} לְפִי עַמּוּד הָאוֹר הַכָּחֹל`,3500)}}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2600)}}
 async function enterWalk(rc){if(WALK)leaveWalk(true);const f=await fb();WALK={rc,f,data:null,av:{},lastEv:Date.now(),sent:{x:0,z:0,t:0},mine:null};
  WALK.unsub=f.watch('rooms',rc,d=>{if(!WALK||WALK.rc!==rc)return;WALK.data=d;if(!d||d.closed){toast('הַטִּיּוּל הִסְתַּיֵּם 👋',2500);leaveWalk(true);return}walkSync();walkEvents(d)});
  walkChip();chime();speak('מְטַיְּלִים יַחַד!',1.4)}
-function leaveWalk(silent){if(!WALK)return;const{f,rc,data}=WALK;try{WALK.unsub&&WALK.unsub()}catch(e){}for(const u in WALK.av)removePerson(WALK.av[u]);
+function leaveWalk(silent){if(!WALK)return;const{f,rc,data}=WALK;try{WALK.unsub&&WALK.unsub()}catch(e){}for(const u in WALK.av)dropAv(WALK.av[u]);
  if(data&&!data.closed){if(data.host===f.uid)f.upd('rooms',rc,{closed:true}).catch(()=>{});else f.upd('rooms',rc,{[`members.${f.uid}`]:f.delField()}).catch(()=>{})}WALK=null;walkChip();if(!silent)toast('יָצָאנוּ מֵהַטִּיּוּל הַמְּשֻׁתָּף',2000)}
+function dropAv(a){if(!a||a==='loading')return;if(a.pet){scene.remove(a.pet);a.pet.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}removePerson(a)}
 async function walkSync(){const W=WALK;if(!W)return;const live=new Map(walkOthers());
- for(const u in W.av)if(!live.has(u)){removePerson(W.av[u]);delete W.av[u]}
- for(const[u,m]of live){let a=W.av[u];if(a==='loading')continue;if(!a){W.av[u]='loading';const def={char:m.char,tint:m.tint,item:m.item,name:m.nick,g:m.g,pitch:1.2};try{a=await makePerson(def,m.x,m.z,'remote',null)}catch(e){delete W.av[u];continue}if(!WALK||WALK!==W||!new Map(walkOthers()).has(u)){removePerson(a);delete W.av[u];continue}a.uid=++UID;const bm=beam.clone();bm.material=beam.material.clone();bm.material.color.set(0x4FB8FF);bm.material.opacity=.35;bm.position.set(0,30,0);bm.scale.set(.45,1,.45);a.g.add(bm);W.av[u]=a}
-  a.tx=m.x;a.tz=m.z;a.tr=m.ry;a.tmv=m.mv}walkChip()}
-function walkTick(dt){const W=WALK;if(!W||!me)return;const p=me.g.position;
- for(const u in W.av){const a=W.av[u];if(!a||a==='loading'||a.tx==null)continue;const g=a.g.position,dx=a.tx-g.x,dz=a.tz-g.z,d=Math.hypot(dx,dz);
-  if(d>40){g.x=a.tx;g.z=a.tz}else if(d>.05){const k=Math.min(1,dt*4);g.x+=dx*k;g.z+=dz*k}a.g.rotation.y=a.tr;a.rig.play(d>.25||a.tmv?(d>2.5?'run':'walk'):'idle')}
- const moved=Math.hypot(p.x-W.sent.x,p.z-W.sent.z),now=Date.now();
- if((moved>.4&&now-W.sent.t>700)||now-W.sent.t>8000){W.sent={x:p.x,z:p.z,t:now};const k=`members.${W.f.uid}`;W.f.upd('rooms',W.rc,{[k+'.x']:+p.x.toFixed(2),[k+'.z']:+p.z.toFixed(2),[k+'.ry']:+me.g.rotation.y.toFixed(2),[k+'.mv']:moved>.4,[k+'.t']:now}).catch(()=>{})}
+ for(const u in W.av)if(!live.has(u)){dropAv(W.av[u]);delete W.av[u]}
+ for(const[u,m]of live){let a=W.av[u];if(a==='loading')continue;if(!a){W.av[u]='loading';const def={char:m.char,tint:m.tint,item:m.item,name:m.nick,g:m.g,pitch:1.2};try{a=await makePerson(def,m.x,m.z,'remote',null)}catch(e){delete W.av[u];continue}if(!WALK||WALK!==W||!new Map(walkOthers()).has(u)){removePerson(a);delete W.av[u];continue}
+   a.uid=++UID;const bm=beam.clone();bm.material=beam.material.clone();bm.material.color.set(0x4FB8FF);bm.material.opacity=.35;bm.position.set(0,30,0);bm.scale.set(.45,1,.45);a.g.add(bm);
+   if(m.pet&&PETT[m.pet.t]){const{g}=petMesh(m.pet.t,m.pet.c,m.pet.st||0);g.scale.setScalar(.85+(m.pet.st||0)*.15);g.position.set(m.x+1,0,m.z-1);scene.add(g);a.pet=g}W.av[u]=a}
+  a.code=m.code;if(a.tx!==m.x||a.tz!==m.z||a.tt!==m.t){a.tx=m.x;a.tz=m.z;a.vx=m.vx||0;a.vz=m.vz||0;a.tt=m.t;a.rt=performance.now()}a.tr=m.ry}walkChip()}
+function walkTick(dt){const W=WALK;if(!W||!me)return;const p=me.g.position,now=Date.now(),tp=performance.now()/1000;
+ for(const u in W.av){const a=W.av[u];if(!a||a==='loading'||a.tx==null)continue;const age=Math.min(1.3,(performance.now()-a.rt)/1000);const px=a.tx+a.vx*age,pz=a.tz+a.vz*age;const g=a.g.position,dx=px-g.x,dz=pz-g.z,d=Math.hypot(dx,dz);
+  if(d>18){g.x=px;g.z=pz}else{const k=Math.min(1,dt*9);g.x+=dx*k;g.z+=dz*k}const sp=Math.hypot(a.vx,a.vz);
+  if(sp>.4){const tr=Math.atan2(a.vx,a.vz);let da=tr-a.g.rotation.y;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;a.g.rotation.y+=da*Math.min(1,dt*10)}a.rig.play(sp>.4&&age<1.3?(sp>5?'run':'walk'):'idle');
+  if(a.pet){const pg=a.pet.position,r=a.g.rotation.y;const tx=g.x-Math.sin(r)*1.6+Math.cos(r)*1,tz=g.z-Math.cos(r)*1.6-Math.sin(r)*1;const qx=tx-pg.x,qz=tz-pg.z,qd=Math.hypot(qx,qz);
+   if(qd>20){pg.x=tx;pg.z=tz}else if(qd>.3){const s2=Math.min(9,1.5+qd*2.2);pg.x+=qx/qd*s2*dt;pg.z+=qz/qd*s2*dt;a.pet.rotation.y=Math.atan2(qx,qz);pg.y=Math.abs(Math.sin(tp*11))*.2}else pg.y*=.8}}
+ const dts=(now-W.sent.t)/1000,moved=Math.hypot(p.x-W.sent.x,p.z-W.sent.z);const moving=moved>.15;
+ if((moving&&dts>.45)||(!moving&&W.sent.mv&&dts>.3)||dts>8){const vx=moving?(p.x-W.sent.x)/dts:0,vz=moving?(p.z-W.sent.z)/dts:0;W.sent={x:p.x,z:p.z,t:now,mv:moving};const k=`members.${W.f.uid}`;
+  W.f.upd('rooms',W.rc,{[k+'.x']:+p.x.toFixed(2),[k+'.z']:+p.z.toFixed(2),[k+'.vx']:+vx.toFixed(2),[k+'.vz']:+vz.toFixed(2),[k+'.ry']:+me.g.rotation.y.toFixed(2),[k+'.mv']:moving,[k+'.t']:now}).catch(()=>{})}
  if(frame%30===0)walkChip()}
 function walkEvent(ev){if(!WALK)return;ev.by=WALK.f.uid;ev.nick=profile.nick;ev.g=profile.g||'F';ev.t=Date.now();WALK.f.upd('rooms',WALK.rc,{ev}).catch(()=>{})}
 async function walkEvents(d){const ev=d.ev;if(!ev||!WALK||ev.t<=WALK.lastEv||ev.by===WALK.f.uid)return;WALK.lastEv=ev.t;
@@ -1701,6 +1710,20 @@ async function walkEvents(d){const ev=d.ev;if(!ev||!WALK||ev.t<=WALK.lastEv||ev.
  if(ev.type==='yes')toast(`👫 ${ev.nick} ${ev.g==='M'?'מִצְטָרֵף':'מִצְטָרֶפֶת'} לַמְּשִׂימָה!`,3000);
  if(ev.type==='no')toast(`${ev.nick} לֹא ${ev.g==='M'?'יָכוֹל':'יְכוֹלָה'} עַכְשָׁיו`,2500);
  if(ev.type==='done'){toast(`🎉 ${ev.nick} ${ev.g==='M'?'סִיֵּם':'סִיְּמָה'} אֶת הַמְּשִׂימָה! ⭐ +1 בּוֹנוּס צֶוֶת`,3500);addStars(1)}}
+async function sendInvite(code,kind,nick){try{const f=await fb();let rc;if(kind==='walk')rc=WALK?WALK.rc:await startWalk();else rc=await createRoom();if(!rc)return;await f.upd('players',code,{invite:{room:rc,kind,fromCode:myCode(),from:profile.nick,g:profile.g||'F',t:Date.now()}});toast(`📨 הַהַזְמָנָה נִשְׁלְחָה לְ${nick} · מְחַכִּים שֶׁיְּאַשֵּׁר`,3000)}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2500)}}
+async function openFriendCard(code){if(!code)return;mode='menu';$('qcard').innerHTML='<div style="font-size:40px">⏳</div>';$('qm').classList.add('on');let d=null;try{const f=await fb();d=await f.get('players',code)}catch(e){}
+ if(!d){$('qcard').innerHTML=`<h2>לֹא הִצְלַחְנוּ לִטְעֹן</h2><button class="go" id="fcX">חֲזָרָה</button>`;$('fcX').onclick=()=>{$('qm').classList.remove('on');mode='world'};return}
+ P.friends=P.friends||[];const isF=P.friends.includes(code);const meds=(d.med||[]).map(id=>(MEDALS.find(m=>m[0]===id)||[])[1]).filter(Boolean).join(' ');
+ const pet=d.pet&&PETT[d.pet.t]?petPic(d.pet.t,d.pet.c):null;petPicDone();
+ $('qcard').innerHTML=`${avatarH(d,70)}<h2>${d.nick}</h2><div class="fst" style="font-size:15px">💡 ${d.lights} · ⭐ ${d.stars} · ☀️ ${d.freed}/9 · 📒 ${d.album}</div>
+  <div style="font-size:15px"><b>🏅 ${d.medals||0} מְדַלְיוֹת</b> ${meds?`<div style="font-size:24px">${meds}</div>`:''}</div>
+  ${d.pet?`<div style="display:flex;align-items:center;gap:8px">${pet?`<img src="${pet}" alt="" style="width:64px;height:64px">`:PETT[d.pet.t].e}<span>${d.pet.n} · ${PSTN[d.pet.st]||''}</span></div>`:''}
+  ${d.items&&d.items.length?`<div style="font-size:22px">🏡 ${d.items.map(SHOPE).join(' ')}</div>`:''}
+  ${isF?'<div style="color:#3DBE6E;font-weight:700">✅ חָבֵר שֶׁלִּי</div>':'<button class="go" id="fcAdd">➕ לְהוֹסִיף לַחֲבֵרִים</button>'}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${WALK&&walkOthers().some(([u,m])=>m.code===code)?'':`<button class="opt" id="fcWalk">🏡 לְטַיֵּל יַחַד</button>`}<button class="opt" id="fcQuiz">🎮 חִידוֹן יַחַד</button></div><button class="opt" id="fcX">חֲזָרָה</button>`;
+ const close=()=>{$('qm').classList.remove('on');mode='world'};$('fcX').onclick=close;
+ if($('fcAdd'))$('fcAdd').onclick=()=>{if(!P.friends.includes(code))P.friends.push(code);saveP();chime();speak(`${d.nick} ${d.g==='M'?'חָבֵר':'חֲבֵרָה'} ${G('שֶׁלְּךָ','שֶׁלָּךְ')} עַכְשָׁיו!`,1.4);openFriendCard(code)};
+ if($('fcWalk'))$('fcWalk').onclick=()=>{close();sendInvite(code,'walk',d.nick)};$('fcQuiz').onclick=()=>{close();sendInvite(code,'quiz',d.nick)}}
 function walkMenu(){if(!WALK)return;mode='menu';const o=walkOthers();$('qcard').innerHTML=`<div style="font-size:50px">👫</div><h2>מְטַיְּלִים יַחַד</h2><div style="font-size:15px;color:#4A5080">קוֹד הַטִּיּוּל</div><div class="rcode" style="font-size:44px">${WALK.rc}</div>
  <div style="font-size:15px">${o.length?o.map(([u,m])=>`${avatarH(m,32)} ${m.nick}`).join(' &nbsp; '):'עוֹד אַף אֶחָד לֹא הִצְטָרֵף'}</div><div style="font-size:13px;color:#4A5080">לוֹחֲצִים עַל מִי שֶׁנּוֹתֵן מְשִׂימָה, וּבוֹחֲרִים "👫 עִם הַחֲבֵרִים"</div><button class="opt" id="wkLeave">🚪 לָצֵאת מֵהַטִּיּוּל</button><button class="go" id="wkX">חֲזָרָה</button>`;$('qm').classList.add('on');
  $('wkX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('wkLeave').onclick=()=>{$('qm').classList.remove('on');mode='world';leaveWalk()}}
@@ -1843,6 +1866,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="2b1ea7d7";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="3e53509e";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
