@@ -124,11 +124,15 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
 #gOpts.arena.tgt .gopt{border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#FF5A5A 31% 45%,#fff 46% 60%,#FF5A5A 61%);color:#1D2150;text-shadow:0 0 6px #fff,0 0 6px #fff}
 #decoBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:9;display:none;flex-direction:column;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:24px;padding:12px 16px;box-shadow:0 6px 0 rgba(29,33,80,.2);width:min(420px,92vw);text-align:center;font:700 17px 'Noto Sans Hebrew',sans-serif;color:#1D2150}
 .clIns{font:800 19px 'Noto Sans Hebrew',sans-serif;color:#fff;background:#FF8A00;border-radius:16px;padding:6px 14px;box-shadow:0 4px 0 #C25E00;animation:insPop .6s ease;text-align:center}@keyframes insPop{0%{transform:scale(.5)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.tens{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;font-size:30px}.tens .one{font-size:22px;align-self:flex-end}
+.tframe{display:grid;grid-template-columns:repeat(5,40px);gap:4px;justify-content:center}.tframe i{display:block;height:40px;border:3px solid #4A5080;border-radius:8px;background:#fff}.tframe i.f{background:radial-gradient(circle,#FF5DA2 0 45%,#fff 47%)}
+.coins{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.coin{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;font:900 24px sans-serif;color:#5A4500;border:4px solid rgba(0,0,0,.15);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #1D2150;vertical-align:-3px;margin-inline-end:4px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 16:34</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 16:49</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -150,6 +154,8 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
   <button class="opt mi" id="bMus">🎵 מוּזִיקָה: פּוֹעֶלֶת</button>
   <button class="opt mi" id="bFilm">🎬 סִרְטוֹן הַפְּתִיחָה</button>
   <button class="opt mi" id="bVoice">🗣️ קוֹל הַדִּבּוּב</button>
+  <button class="opt mi" id="bMed">🏅 הַמְּדַלְיוֹת שֶׁלִּי</button>
+  <button class="opt mi" id="bMath">🔢 הַחֶשְׁבּוֹן שֶׁלָּמַדְנוּ</button>
   <button class="opt mi" id="bNik">🔤 הַנִּקּוּד שֶׁלָּמַדְנוּ</button>
   <button class="opt mi" id="bWho">👥 הַחְלָפַת שַׂחְקָן</button>
   <div style="font-size:14px;color:#4A5080;line-height:1.5">⭐ כּוֹכָבִים פּוֹתְחִים צְבָעִים וּמְקַשְּׁטִים אֶת הַבַּיִת · 💡 אוֹרוֹת מְמַלְּאִים אֶת הַשֶּׁמֶשׁ<br>🔒 חֲפָצִים וּדְמֻיּוֹת נִפְתָּחִים כְּשֶׁמְּנַצְּחִים בּוֹסִים</div>
@@ -693,7 +699,7 @@ async function makeChar(o){const g=await load(`c/${o.char}.json`);const root=SU.
 
 /* ---------- state + input ---------- */
 let me=null,profile=null,mode='load',run=false,vy=0,onGround=true,curD=null;
-let yaw=0,pitch=.42,dist=9,yawT=0;
+let yaw=0,pitch=.48,dist=13,yawT=0;
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')doJump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 const joy={x:0,y:0,id:null,ox:0,oy:0};const J=$('joy'),KN=$('knob');const camP=new Map();let pinch=0;
 function joyHome(){J.style.left=Math.max(90,innerWidth*.16)+'px';J.style.top=(innerHeight-Math.max(110,innerHeight*.17))+'px';J.classList.remove('act');KN.style.transform=''}
@@ -758,7 +764,7 @@ function drawVoices(){const L=$('voiceList');L.innerHTML='';const vs=heVoices();
  $('rateOpts').innerHTML='';[[.8,'אִטִּי'],[1,'רָגִיל'],[1.15,'מָהִיר']].forEach(([r,n])=>{const b=document.createElement('button');b.className='opt'+(RATEK===r?' sel':'');b.textContent=n;b.onclick=()=>{RATEK=r;localStorage.setItem('lumi_rate',r);drawVoices();speakLocal(SAMPLE,1.5,.9)};$('rateOpts').appendChild(b)});
  $('pitchOpts').innerHTML='';[[.85,'נָמוּךְ'],[1,'רָגִיל'],[1.15,'גָּבוֹהַּ']].forEach(([r,n])=>{const b=document.createElement('button');b.className='opt'+(PITCHK===r?' sel':'');b.textContent=n;b.onclick=()=>{PITCHK=r;localStorage.setItem('lumi_pitch',r);drawVoices();speakLocal(SAMPLE,1.5,.9)};$('pitchOpts').appendChild(b)});
  $('voiceNote').textContent='אֵלֶּה הַקּוֹלוֹת שֶׁמֻּתְקָנִים בַּטֶּלֶפוֹן. כְּדֵי לְקַבֵּל עוֹד: הַגְדָּרוֹת ← נְגִישׁוּת ← פֶּלֶט טֶקְסְט לְדִבּוּר ← מָנוֹעַ Google ← הַגְדָּרוֹת ← הַתְקָנַת נְתוּנֵי קוֹל ← עִבְרִית.'}
-$('bAlbum').onclick=()=>{$('menuM').classList.remove('on');openAlbum()};$('bNik').onclick=()=>{$('menuM').classList.remove('on');openNik()};
+$('bAlbum').onclick=()=>{$('menuM').classList.remove('on');openAlbum2()};$('bMed').onclick=()=>{$('menuM').classList.remove('on');openMedals()};$('bMath').onclick=()=>{$('menuM').classList.remove('on');openMath()};$('bNik').onclick=()=>{$('menuM').classList.remove('on');openNik()};
 $('bVoice').onclick=()=>{$('menuM').classList.remove('on');mode='menu';pickVoice();drawVoices();$('voiceM').classList.add('on');setTimeout(drawVoices,600)};
 $('voiceX').onclick=()=>{$('voiceM').classList.remove('on');mode='world'};
 $('mini').onclick=$('bMap').onclick=()=>{closeMenu();if(mode!=='world')return;drawBig();$('mapM').classList.add('on');mode='map'};
@@ -772,11 +778,12 @@ function teleport(d){const[x,z]=entry(d);me.g.position.set(x,0,z);const dx=d.x-x
 
 /* ---------- creator ---------- */
 let draft=null;
-function opts(items,cur,cb,lock){const d=document.createElement('div');d.className='opts';d.innerHTML=items.map(([v,t])=>{const L=lock&&!lock(v)&&String(v)!==String(cur);return`<button class="opt ${String(v)===String(cur)?'sel':''}" data-v="${v}" ${L?'disabled style="opacity:.45"':''}>${t}${L?' 🔒':''}</button>`}).join('');d.querySelectorAll('button').forEach(b=>b.onclick=()=>{cb(b.dataset.v);renderCr(true)});return d}
+function opts(items,cur,cb,lock,lockTxt){const d=document.createElement('div');d.className='opts';d.innerHTML=items.map(([v,t])=>{const L=lock&&!lock(v)&&String(v)!==String(cur);return`<button class="opt ${String(v)===String(cur)?'sel':''}" data-v="${v}" ${L?'data-l="1" style="opacity:.55"':''}>${t}${L?(lockTxt?lockTxt(v):' 🔒'):''}</button>`}).join('');
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const say=b.textContent.replace(/[^\u0590-\u05FF0-9 ]/g,' ').trim();if(b.dataset.l){boing();const c=COLORS.find(x=>x[1]===b.dataset.v);speak(c?`צָרִיךְ ${c[0]} כּוֹכָבִים. ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ${starsEarned()}`:'נִפְתָּח כְּשֶׁמְּנַצְּחִים אֶת הַבּוֹס',1.35);return}if(say)speak(say,1.4);cb(b.dataset.v);renderCr(true)});return d}
 function fld(title,el){const f=document.createElement('div');f.className='fld';f.innerHTML=`<span>${title}</span>`;f.appendChild(el);return f}
 let rebuildT=0;
-async function renderCr(rebuild){const b=$('crBody');b.innerHTML='';b.appendChild(fld('אני',opts([['F','בַּת'],['M','בֵּן']],draft.g,v=>{if(v!==draft.g){draft.g=v;const L=v==='M'?CH_M:CH_F;if(!L.includes(draft.char)){const t=CH_PAIR[draft.char];draft.char=unlocked(t)?t:L.find(unlocked)}}})));b.appendChild(fld('גיל',opts([['5','5'],['6','6'],['7','7+']],draft.age,v=>draft.age=v)));b.appendChild(fld('דמות',opts(CHARS.filter(c=>(draft.g==='M'?CH_M:CH_F).includes(c[0])),draft.char,v=>draft.char=v,unlocked)));b.appendChild(fld('צֶבַע בְּגָדִים (⭐ נִפְתָּח בְּכוֹכָבִים)',opts(COLORS.map(c=>[c[1],(gotStars.size>=c[0]?'':`⭐${c[0]} `)+c[2]]),draft.tint||'#ffffff',v=>draft.tint=v,colorOK)));b.appendChild(fld('מה מחזיקים ביד (🔒 נפתח כשמנצחים בוסים)',opts(ITEMS,draft.item,v=>draft.item=v,unlocked)));
- $('crCombo').textContent=`פתוחים: ${CHARS.filter(c=>unlocked(c[0])).length} דמויות · ${ITEMS.filter(c=>unlocked(c[0])).length} חפצים · ${COLORS.filter(c=>colorOK(c[1])).length} צבעים. את השאר מרוויחים במשימות ובכוכבים!`;
+async function renderCr(rebuild){const b=$('crBody');b.innerHTML='';b.appendChild(fld('אני',opts([['F','בַּת'],['M','בֵּן']],draft.g,v=>{if(v!==draft.g){draft.g=v;const L=v==='M'?CH_M:CH_F;if(!L.includes(draft.char)){const t=CH_PAIR[draft.char];draft.char=unlocked(t)?t:L.find(unlocked)}}})));b.appendChild(fld('גיל',opts([['5','5'],['6','6'],['7','7+']],draft.age,v=>draft.age=v)));b.appendChild(fld('דְּמוּת',opts(CHARS.filter(c=>(draft.g==='M'?CH_M:CH_F).includes(c[0])),draft.char,v=>draft.char=v,unlocked,v=>{const a=Object.keys(REWARD).find(k=>REWARD[k][1]===v);return a?` 🔒 ${DM[a].name}`:' 🔒'})));{const nx=COLORS.find(c=>!colorOK(c[1]));b.appendChild(fld(`צֶבַע בְּגָדִים · ⭐ ${starsEarned()}${nx?` · עוֹד ${nx[0]-starsEarned()} לַצֶּבַע הַבָּא`:''}`,opts(COLORS.map(c=>[c[1],`<span class="sw" style="background:${c[1]}"></span>${c[2]}`]),draft.tint||'#ffffff',v=>draft.tint=v,colorOK,v=>` 🔒⭐${COLORS.find(c=>c[1]===v)[0]}`)))}b.appendChild(fld('מָה מַחְזִיקִים בַּיָּד · 🔒 = מְנַצְּחִים אֶת הַבּוֹס בָּאֵזוֹר',opts(ITEMS,draft.item,v=>draft.item=v,unlocked,v=>{const a=Object.keys(REWARD).find(k=>REWARD[k][1]===v);return a?` 🔒 ${DM[a].name}`:' 🔒'})));
+ $('crCombo').textContent=`⭐ ${starsEarned()} כּוֹכָבִים · 🔒 אֶת הַשְּׁאָר מַרְוִיחִים בְּכוֹכָבִים וּבְנִצָּחוֹן עַל בּוֹסִים`;
  if(rebuild){const t=++rebuildT;const c=await makeChar(draft);if(t!==rebuildT)return;setPlayer(c)}}
 function setPlayer(c){const pos=me?me.g.position.clone():new THREE.Vector3(0,0,16);const ry=me?me.g.rotation.y:Math.PI;if(me)scene.remove(me.g);me=c;me.g.position.copy(pos);me.g.rotation.y=ry;scene.add(me.g)}
 function showWorldUI(on){$('hud').style.display=on?'flex':'none';$('sunM').style.display=on?'flex':'none';J.style.display=on?'block':'none';$('jumpB').style.display=$('runB').style.display=on?'block':'none';if(on)joyHome()}
@@ -784,7 +791,7 @@ function openCr(){mode='creator';draft=Object.assign({char:'Mage',item:'none',g:
 $('crDone').onclick=()=>{if(!profile){P.skill=0;saveP()}profile={char:draft.char,item:draft.item,tint:draft.tint||'#ffffff',g:draft.g||'F',age:draft.age||'6',nick:$('nick').value.trim()||'שחקן'};store.set('lumi_profile',profile);$('hudName').textContent=profile.nick;$('cr').classList.remove('on');enterWorld()};
 $('bDress').onclick=()=>{closeMenu();if(mode==='world')openCr()};
 $('bMus').onclick=()=>{musToggle();$('bMus').textContent=MUS.on?'🎵 מוּזִיקָה: פּוֹעֶלֶת':'🔇 מוּזִיקָה: כְּבוּיָה'};
-function enterWorld(){mode='world';showWorldUI(true);yaw=me.g.rotation.y-Math.PI;me.rig.play('cheer');setTimeout(()=>me&&me.rig.k==='cheer'&&me.rig.play('idle'),1700);
+function enterWorld(){dayStreak();mode='world';showWorldUI(true);yaw=me.g.rotation.y-Math.PI;me.rig.play('cheer');setTimeout(()=>me&&me.rig.k==='cheer'&&me.rig.play('idle'),1700);
  if(!store.get('lumi_hint',0)&&store.get('lumi_cine1',0)){hintOn=true;$('hint').style.display='block';store.set('lumi_hint',1);setTimeout(hideHint,9000)}
  const nk=profile.nick;setTimeout(async()=>{if(mode!=='world')return;
   if(!store.get('lumi_cine1',0)){await playIntro();if(!store.get('lumi_intro',0)){store.set('lumi_intro',1);await talk(LUMI,[`נַתְחִיל אֵצֶל סָבְתָא צִפִּי. הַחֵץ הַצָּהֹב מַרְאֶה אֶת הַדֶּרֶךְ.`,'כְּשֶׁמַּגִּיעִים לְמִישֶׁהוּ, לוֹחֲצִים עַל הַכַּפְתּוֹר הַיָּרֹק כְּדֵי לְדַבֵּר.','כׇּל מְשִׂימָה שֶׁמְּנַצְּחִים שׁוֹלַחַת אוֹר לַשֶּׁמֶשׁ!'])}}
@@ -888,13 +895,13 @@ function fresh(pool,key){const k=x=>key(x);let c=pool.filter(x=>!RECENT.includes
 function wordsFor(d){const base=WORDS.filter(w=>w[2]<=Math.max(1,d)&&w[2]>=Math.max(1,d-1));if(allNik())return base;let a=base.filter(w=>nikOK(w[0]));if(a.length>=12)return a;a=WORDS.filter(w=>nikOK(w[0]));return a.length?a:[...WORDS].sort((x,y)=>nikMiss(x[0])-nikMiss(y[0])).slice(0,20)}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 // what each age has actually learned (gan / 1st grade / 2nd grade)
-const AL=()=>({5:{n:10,op:5,st:[1],down:false},6:{n:20,op:10,st:[1,2],down:true},7:{n:100,op:20,st:[1,2,5,10],down:true}})[AGE()];
+const AL=()=>{const m=MS();return{n:m.n,op:m.op,st:m.st,down:m.sub}};
 const stepsFor=d=>{const S=AL().st;return d<=1?[1]:d===2?S.slice(0,AGE()<=6?1:2):S};
 const downOK=d=>AL().down&&d>=(AGE()<=6?3:2)&&Math.random()<.35;
 const HEBW=/[ְ-ׇא-ת'"]+/g;
 function qNikOK(q){if(allNik())return true;const parts=[q.text||'',...(q.opts||[]).filter(o=>o.heb).map(o=>o.lab)];for(const t of parts)for(const w of(t.match(HEBW)||[]))if(/[ְ-ׇ]/.test(w)&&!nikOK(w))return false;return true}
 function genOK(type,d){for(let i=0;i<40;i++){try{const q=gen(type,d);if(qNikOK(q))return q}catch(e){}}const alt=['count','cmp','add','listen'].find(t=>ALLOWED().includes(t))||'count';return gen(alt,d)}
-function gen(type,d){const nOpt=d>=3?4:3;
+function gen(type,d){const nOpt=d>=3?4:3;{const g2=genMath2(type,d,nOpt);if(g2)return g2}
  if(type==='listen'){const pool=picOnly(wordsFor(d));const t=fresh(pool,w=>w[0]);const opts=shuf([t,...distinct(t,shuf(pool),nOpt-1)]);
   return{say:`אֵיפֹה ${t[0]}?`,again:t[0],head:'🔊 הַקְשִׁיבוּ וּבַחֲרוּ',pic:'',text:'',opts:opts.map(w=>({lab:w[1],v:w[0],big:true})),ans:t[0],w:t[0],after:t[0]}}
  if(type==='word'){const pool=picOnly(wordsFor(d));const t=fresh(pool,w=>w[0]);const same=pool.filter(w=>w!==t&&bare(w[0])[0]===bare(t[0])[0]);const opts=shuf([t,...distinct(t,[...shuf(same),...shuf(pool)],nOpt-1)]);
@@ -909,7 +916,7 @@ function gen(type,d){const nOpt=d>=3?4:3;
   return{say:`אֵיפֹה ${t}?`,again:t,head:'🔊 אֵיזוֹ הֲבָרָה שְׁמַעְתֶּם?',pic:'',text:'',opts:shuf(op).map(x=>({lab:x,v:x,heb:true,big:true})),ans:t,after:t}}
  if(type==='count'){const mx=Math.min(d<=1?5:d===2?10:12,AGE()===5?10:12);const n=1+Math.floor(Math.random()*mx);const e=fresh(COUNTE,x=>'c'+x);const c=new Set([n]);let gc=0;while(c.size<nOpt&&gc++<200){const k=n+Math.floor(Math.random()*7)-3;if(k>0&&k<=mx+3)c.add(k)}
   return{say:'כַּמָּה יֵשׁ כָּאן?',head:'סִפְרוּ',pic:e.repeat(n),small:n>6,text:'',opts:shuf([...c]).map(k=>({lab:String(k),v:k,big:true})),ans:n,after:n<=10?NUMW[n]:String(n)}}
- if(type==='miss'){const mx=Math.min(d<=1?5:d===2?10:20,AL().op);const minus=d>=2&&Math.random()<.4;let a,b,c;if(!minus){c=2+Math.floor(Math.random()*(mx-1));a=1+Math.floor(Math.random()*(c-1));b=c-a}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1));c=a-b}
+ if(type==='miss'){const mx=Math.min(d<=1?5:d===2?10:AL().op,AL().op);const minus=d>=2&&MS().sub&&Math.random()<.4;let a,b,c;if(!minus){c=2+Math.floor(Math.random()*(mx-1));a=1+Math.floor(Math.random()*(c-1));b=c-a}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1));c=a-b}
   const o=new Set([b]);let g=0;while(o.size<nOpt&&g++<50){const k=b+Math.floor(Math.random()*7)-3;if(k>=0&&k<=mx)o.add(k)}
   return{say:minus?`${a} פָּחוֹת כַּמָּה שָׁוֶוה ${c}?`:`${a} וְעוֹד כַּמָּה שָׁוֶוה ${c}?`,head:'🔎 אֵיזֶה מִסְפָּר חָסֵר?',pic:'',text:`${a} ${minus?'−':'+'} ? = ${c}`,ltr:true,opts:shuf([...o]).map(k=>({lab:String(k),v:k,big:true})),ans:b,after:`${a} ${minus?'פָּחוֹת':'וְעוֹד'} ${b} שָׁוֶוה ${c}`}}
  if(type==='seq'){const mx=Math.min(d<=1?10:d===2?20:60,AL().n);let st=rnd(stepsFor(d));if(st*5>mx)st=1;const down=downOK(d);let a0=down?st*4+Math.floor(Math.random()*Math.max(1,mx-st*4)):Math.floor(Math.random()*Math.max(1,mx-st*4));const sq=[0,1,2,3].map(i=>down?a0-i*st:a0+i*st);const ans=down?a0-4*st:a0+4*st;
@@ -924,7 +931,7 @@ function gen(type,d){const nOpt=d>=3?4:3;
  if(type==='shape'){const S=[['הָעִגּוּל','🔴'],['הָרִבּוּעַ','🟦'],['הַמְּשֻׁלָּשׁ','🔺'],['הַכּוֹכָב','⭐'],['הַלֵּב','💜'],['הַמְּעֻיָּן','🔶']];const t=rnd(S);const opts=shuf([t,...shuf(S.filter(x=>x!==t)).slice(0,nOpt-1)]);
   return{say:`אֵיפֹה ${t[0]}?`,again:t[0],head:'🔊 אֵיזוֹ צוּרָה?',pic:'',text:'',opts:opts.map(x=>({lab:x[1],v:x[0],big:true})),ans:t[0],after:t[0]}}
  if(type==='story'){const it=rnd(STORY_IT);const g=rnd(['F','M']);const N=rnd(NAMES[g]);const F=g==='F';const mx=Math.min(d<=2?10:20,AL().op);const ed=it[3];
-  const kind=rnd(ed?['add','add2','sub','eat']:['add','add2','sub']);let a,b;if(kind==='add'||kind==='add2'){a=2+Math.floor(Math.random()*Math.min(9,mx-3));b=2+Math.floor(Math.random()*Math.min(9,mx-a-1))}else{a=4+Math.floor(Math.random()*Math.min(7,mx-3));b=2+Math.floor(Math.random()*(a-3))}
+  const kind=rnd(!MS().sub?['add','add2']:ed?['add','add2','sub','eat']:['add','add2','sub']);let a,b;if(kind==='add'||kind==='add2'){a=2+Math.floor(Math.random()*Math.min(9,mx-3));b=2+Math.floor(Math.random()*Math.min(9,mx-a-1))}else{a=4+Math.floor(Math.random()*Math.min(7,mx-3));b=2+Math.floor(Math.random()*(a-3))}
   const r=kind==='add'||kind==='add2'?a+b:a-b;const nn=(k,noun)=>{const L=it[2]==='f'?NF:NM;return k===2?(it[2]==='f'?'שְׁתֵּי':'שְׁנֵי'):L[k]};const na=k=>(it[2]==='f'?NF:NM)[k]||String(k);
   const T={add:[`לְ${N} יֵשׁ ${a} ${it[0]}.`,`${N} ${F?'קִבְּלָה':'קִבֵּל'} עוֹד ${b}.`,`כַּמָּה ${it[0]} יֵשׁ לְ${N} עַכְשָׁיו?`],add2:[`בַּגַּן יֵשׁ ${a} ${it[0]}.`,`${N} ${F?'הֵבִיאָה':'הֵבִיא'} עוֹד ${b}.`,`כַּמָּה ${it[0]} יֵשׁ בַּגַּן?`],sub:[`לְ${N} הָיוּ ${a} ${it[0]}.`,`${N} ${F?'נָתְנָה':'נָתַן'} ${b} לְחָבֵר.`,`כַּמָּה ${it[0]} נִשְׁאֲרוּ?`],eat:[`עַל הַשֻּׁלְחָן הָיוּ ${a} ${it[0]}.`,`${N} ${F?'אָכְלָה':'אָכַל'} ${b}.`,`כַּמָּה ${it[0]} נִשְׁאֲרוּ?`]}[kind];
   const sp=T.join(' ').replace(`${a} ${it[0]}`,`${a<=10?nn(a):a} ${it[0]}`).replace(new RegExp(`(עוֹד|נָתַן|נָתְנָה|אָכַל|אָכְלָה) ${b}`),(m,v)=>`${v} ${na(b)}`);
@@ -935,7 +942,7 @@ function gen(type,d){const nOpt=d>=3?4:3;
   const e=fresh(COUNTE,x=>'c'+x);const side=n=>num?`<span class="cn">${n}</span>`:Array(n).fill(`<span>${e}</span>`).join('');
   const ans=a>b?'L':a<b?'R':'E';
   return{say:'בְּאֵיזֶה צַד יֵשׁ יוֹתֵר?',head:'⚖️ מָה יוֹתֵר גָּדוֹל?',pic:'',cmp:`<div class="cmp"><div>${side(a)}</div><b></b><div>${side(b)}</div></div>`,text:'',ltrOpts:true,opts:[{lab:'⬅️ שְׂמֹאל',v:'L'},{lab:'= שָׁוֶוה',v:'E'},{lab:'יָמִין ➡️',v:'R'}],ans,after:ans==='E'?`שָׁוֶוה! ${a} וְ${b}`:`${Math.max(a,b)} יוֹתֵר מִ${Math.min(a,b)}`}}
- if(type==='add'){const mx=Math.min(d<=1?5:d===2?10:20,AL().op);let a,b,op=d>=2&&Math.random()<.45?'-':'+';
+ if(type==='add'){const mx=Math.min(d<=1?5:d===2?10:AL().op,AL().op);let a,b,op=d>=2&&MS().sub&&Math.random()<.45?'-':'+';
   if(op==='+'){a=1+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(mx-a))}else{a=2+Math.floor(Math.random()*(mx-1));b=1+Math.floor(Math.random()*(a-1))}
   const r=op==='+'?a+b:a-b;const c=new Set([r]);let gc=0;while(c.size<nOpt&&gc++<200){const k=r+Math.floor(Math.random()*7)-3;if(k>=0)c.add(k)}const e=fresh(COUNTE,x=>'c'+x);
   return{say:`${a} ${op==='+'?'וְעוֹד':'פָּחוֹת'} ${b}`,head:'חֶשְׁבּוֹן',pic:mx<=10?`${e.repeat(a)} ${op==='+'?'➕':'➖'} ${e.repeat(b)}`:'',small:true,text:`${a} ${op} ${b} = ?`,ltr:true,opts:shuf([...c]).map(k=>({lab:String(k),v:k,big:true})),ans:r,after:String(r),explain:`${a} ${op==='+'?'וְעוֹד':'פָּחוֹת'} ${b} זֶה ${r}`}}
@@ -974,7 +981,7 @@ const isOpen=id=>P.round>1||ORDER.indexOf(id)===0||isFreed(ORDER[ORDER.indexOf(i
 const unlocked=k=>!LOCKED_START.has(k)||P.unl.includes(k);
 const AGE=()=>Math.max(5,Math.min(7,+(profile&&profile.age||6)));
 const AGE_T={5:['listen','count','letter','syll','add','cmp','shape'],6:['listen','count','letter','last','syll','blend','msyl','plur','word','add','cmp','miss','seq','gap','numw','story','shape','sent','read'],7:['listen','count','letter','last','syll','blend','msyl','plur','word','add','cmp','miss','seq','gap','numw','story','sent','read']};
-const MATH=['count','add','cmp','miss','seq','gap','numw','story','shape'];
+const MATH=['count','add','cmp','miss','seq','gap','tens','bond','sign','clock','money','numw','story','shape'];
 const diffNow=()=>{const a=AGE();const base={5:1,6:1.4,7:2.1}[a],cap={5:2,6:3,7:3}[a];return Math.max(1,Math.min(cap,Math.round(base+P.skill+(P.round-1)*.5)))};
 const DIFFN=['','קַל ⭐','בֵּינוֹנִי ⭐⭐','קָשֶׁה ⭐⭐⭐'];
 const objective=()=>ORDER.find(id=>isOpen(id)&&!isFreed(id));
@@ -1035,7 +1042,7 @@ async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;cons
       $('gFb').textContent='';await speak(q.after,1.1);skip.dataset.done=1;skip.textContent='👍 קָרָאתִי בְּקוֹל';tries=0;continue}
      if(!SR){$('gFb').textContent='בַּמַּכְשִׁיר הַזֶּה אֵין מִיקְרוֹפוֹן. קִרְאוּ בְּקוֹל וְלַחֲצוּ "קָרָאתִי"';continue}
      mic.classList.add('good');mic.textContent='👂';$('gFb').textContent='מַקְשִׁיבִים...';const r=await listenOnce();mic.classList.remove('good');mic.textContent='🎤';if(!alive())return;
-     if(r.alts&&heardOK(r.alts,q.ans)){ok=true;chime();celebrate(mic,true);albumAdd(q.w);$('gPic').textContent=q.reveal||'';ray(mic);const pr=rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
+     if(r.alts&&heardOK(r.alts,q.ans)){ok=true;chime();celebrate(mic,true);bump('ok');bump('mic');albumAdd(q.w);$('gPic').textContent=q.reveal||'';ray(mic);const pr=rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
      if(r.err&&r.err!=='nomatch'&&r.err!=='no-speech'){$('gFb').textContent='הַמִּיקְרוֹפוֹן לֹא זָמִין. אֶפְשָׁר לְהַקְשִׁיב וְלַחֲזֹר';skip.textContent='👍 קָרָאתִי בְּקוֹל';if(r.err==='not-allowed'||r.err==='service-not-allowed'||r.err==='none'||r.err==='start'){ok=true;break}continue}
      if(r.alts){mist++;hearts--;showH();oops();if(boss){$('gCloud').classList.add('laugh');setTimeout(()=>$('gCloud').classList.remove('laugh'),700)}
       if(hearts<=0){boing();$('gFb').textContent='';$('gQ').style.display='none';$('gOpts').style.display='none';$('gFail').classList.add('on');speak('אוֹי! הֶעָנָן נִצַּח הַפַּעַם. זֶה בְּסֵדֶר לִטְעוֹת, מְנַסִּים שׁוּב?',1.4);
@@ -1047,7 +1054,7 @@ async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;cons
    speak(q.say,1.25);let tries=0;
    while(true){const k=await new Promise(r=>[...box.children].forEach((x,j)=>{if(!x.disabled)x.onclick=()=>r(j)}));if(!alive())return;
     const o=q.opts[k],b=box.children[k];[...box.children].forEach(x=>x.onclick=null);
-    if(String(o.v)===String(q.ans)){b.classList.add('good');chime();celebrate(b,!tries);albumAdd(q.w);if(!tries)weakMark(q.wk,false);ray(b);const pr=tries?'נָכוֹן!':rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
+    if(String(o.v)===String(q.ans)){b.classList.add('good');chime();celebrate(b,!tries);bump('ok');if(type==='letter'||type==='last')bump('let');albumAdd(q.w);if(!tries)weakMark(q.wk,false);ray(b);const pr=tries?'נָכוֹן!':rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
     mist++;if(!tries)weakMark(q.wk,true);tries++;qT.n++;oops();b.classList.add('bad');b.disabled=true;boing();hearts--;showH();
     if(hearts<=0){$('gFb').textContent='';$('gQ').style.display='none';$('gOpts').style.display='none';$('gFail').classList.add('on');speak('אוֹי! הֶעָנָן נִצַּח הַפַּעַם. זֶה בְּסֵדֶר לִטְעוֹת, מְנַסִּים שׁוּב?',1.4);
      const ch=await new Promise(r=>{$('gRetry').onclick=()=>r('retry');$('gLater').onclick=()=>r('later')});res({done:false,retry:ch==='retry'});return}
@@ -1056,7 +1063,7 @@ async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;cons
     $('gFb').textContent=boss?'אַפְּצִ\'י! 🤧 נַסּוּ שׁוּב':rnd(['כִּמְעַט! נַסּוּ שׁוּב','לֹא נוֹרָא, עוֹד פַּעַם']);if(q.hint)speak(q.hint,1.2)}
    await wait(350)}
   res({done:true})});
- gRes=null;$('game').classList.remove('on');musMood('world');stopSpeech();mode='world';saveP();if(ALB_NEW){const k=ALB_NEW;ALB_NEW=0;setTimeout(()=>toast(`📒 +${k} ${k>1?'מַדְבֵּקוֹת חֲדָשׁוֹת':'מַדְבֵּקָה חֲדָשָׁה'} בָּאַלְבּוּם!`,2800),400)}
+ gRes=null;$('game').classList.remove('on');musMood('world');stopSpeech();mode='world';saveP();setTimeout(checkMedals,1500);if(ALB_NEW){const k=ALB_NEW;ALB_NEW=0;setTimeout(()=>toast(`📒 +${k} ${k>1?'מַדְבֵּקוֹת חֲדָשׁוֹת':'מַדְבֵּקָה חֲדָשָׁה'} בָּאַלְבּוּם!`,2800),400)}
  if(result.done){const perfect=mist===0;P.skill=Math.max(-1,Math.min(1.2,P.skill+(perfect?.25:mist>=4?-.3:.05)));saveP()}
  return{done:result.done,retry:!!result.retry,mist}}
 function ray(from){const r=from.getBoundingClientRect(),t=$('gSun').getBoundingClientRect();const e=document.createElement('div');e.className='ray';e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height/2)+'px';document.body.appendChild(e);requestAnimationFrame(()=>{e.style.transform=`translate(${t.left+t.width/2-(r.left+r.width/2)}px,${t.top+t.height/2-(r.top+r.height/2)}px) scale(.6)`;e.style.opacity='.2'});setTimeout(()=>{e.remove();$('gSun').animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:300})},720)}
@@ -1089,7 +1096,7 @@ function walkPeople(dt){const pp=me&&me.g.position;for(const p of PEOPLE){const 
 
 /* ---------- interaction: talk button + tap ---------- */
 let nearI=null;
-function findNear(p){let best=null,bd=4.6;for(const q of PEOPLE){if(q.leaving)continue;const d=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z);if(d<bd){bd=d;best=q}}
+function findNear(p){let best=null,bd=4.6;for(const q of PEOPLE){if(q.leaving||q.kind==='parade')continue;const d=Math.hypot(q.g.position.x-p.x,q.g.position.z-p.z);if(d<bd){bd=d;best=q}}
  const id=curD&&curD.id;if(id&&P.a[id]&&P.a[id].m>=MPB&&!isFreed(id)&&Math.hypot(p.x-DM[id].x,p.z-DM[id].z)<9)return{kind:'boss',area:id};if(!best&&P.home.seen){const bi=nearBed(p);if(bi>=0)return{kind:'bed',i:bi};if(inYard(p))return{kind:'home'}}if(!best&&nearPond(p))return{kind:'fish'};return best}
 function updTalkBtn(p){nearI=mode==='world'?findNear(p):null;const b=$('talkB');if(!nearI){b.style.display='none';return}b.style.display='block';
  const nm=nearI.def?nearI.def.name.split(' ').slice(-1)[0]:'';b.textContent=nearI.kind==='boss'?'⚡ לְהִלָּחֵם':nearI.kind==='home'?'🛠️ הַבַּיִת שֶׁלִּי':nearI.kind==='bed'?BEDLAB[bedState(nearI.i)]:nearI.kind==='fish'?'🎣 לָדוּג':nearI.kind==='quest'?'💬 '+nm:nearI.kind==='lost'?'🤝 '+nm:nearI.job?(nearI.job.st==='back'?'🎁 לְהַחְזִיר':'💬 '+nm):'👋 שָׁלוֹם'}
@@ -1109,7 +1116,7 @@ cv.addEventListener('pointerup',e=>{if(mode!=='deco')return;const s0=tapS[e.poin
 cv.addEventListener('pointerup',e=>{if(mode!=='world'||!me)return;const s0=tapS[e.pointerId];if(!s0||Math.hypot(e.clientX-s0[0],e.clientY-s0[1])>10||performance.now()-s0[2]>500)return;
  const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),cam);
  if(PET&&P.home.pet){const ps=new THREE.Sphere(PET.g.position.clone().setY(.7),1.1);if(r.ray.intersectsSphere(ps)){openPet();return}}
- for(const p of PEOPLE){if(p.leaving)continue;const pos=p.g.position;const s=new THREE.Sphere(new THREE.Vector3(pos.x,1.3,pos.z),1.4);if(r.ray.intersectsSphere(s)&&Math.hypot(pos.x-me.g.position.x,pos.z-me.g.position.z)<9){interact(p);return}}});
+ for(const p of PEOPLE){if(p.leaving||p.kind==='parade')continue;const pos=p.g.position;const s=new THREE.Sphere(new THREE.Vector3(pos.x,1.3,pos.z),1.4);if(r.ray.intersectsSphere(s)&&Math.hypot(pos.x-me.g.position.x,pos.z-me.g.position.z)<9){interact(p);return}}});
 
 /* ---------- mission card ---------- */
 function showMission(n){const id=n.area,th=n.def.theme,d=diffNow();mode='card';const m=P.a[id].m,fr=isFreed(id);
@@ -1135,6 +1142,7 @@ async function bossFight(id){mode='talk';await talk(LUMI,[`זֶה ${QUESTS[id].b
 async function freeArea(id){P.a[id].f=true;P.lights+=3;let rw=REWARD[id];if(!P.unl.includes(rw[1]))P.unl.push(rw[1]);else{P.lights+=5;rw=null}updLights();saveP();
  GRUMP[id].userData.low=false;addRainbow(DM[id]);if(RAINB[id])RAINB[id].visible=true;me.rig.play('cheer');barriers();
  await cloudClip(id,4,[`${G('נִצַּחְתָּ','נִצַּחְתְּ')}! הֶעָנָן נִזְכַּר בְּכׇל הַמִּלִּים שֶׁלּוֹ.`,'הוּא כְּבָר לֹא רוֹטֵן. עַכְשָׁיו הוּא עֲנַן־חָבֵר שֶׁמַּשְׁקֶה אֶת הַפְּרָחִים!']);
+ mode='talk';try{await parade(id)}catch(e){}mode='world';checkMedals();
  if(rw)toast(`🎁 ${G('קִבַּלְתָּ','קִבַּלְתְּ')}: ${rw[2]}! בּוֹחֲרִים אוֹתוֹ בִּכְפְתּוֹר הַחֻלְצָה`,5200);
  const nx=objective();
  if(nx){if(!QN[nx])spawnQuest(nx,true);if(P.round===1)await talk(LUMI,['הַשַּׁעַר הַקָּסוּם שֶׁל אֵזוֹר חָדָשׁ נִפְתַּח!','בּוֹאוּ נְגַלֶּה אוֹתוֹ. הַחֵץ הַצָּהֹב יַרְאֶה אֶת הַדֶּרֶךְ.'])}
@@ -1181,7 +1189,8 @@ const nikMiss=w=>{const L=learned();let k=0;for(const m of marksOf(w))if(!L.incl
 const nikOK=w=>nikMiss(w)===0;
 const sentsOK=()=>allNik()?SENTS:SENTS.filter(s=>nikOK(s[0]));
 const sylVows=()=>VOW.filter(v=>learned().includes(v[2]));
-const ALLOWED=()=>AGE_T[AGE()].filter(t=>(t!=='sent'||sentsOK().length>=4)&&(t!=='numw'||allNik()||NUMW.slice(0,6).every(w=>nikOK(w)))&&(t!=='story'||allNik())&&(t!=='plur'||allNik()||WORDS.some((w,i)=>w[3]&&nikOK(w[0])&&i&&nikOK(WORDS[i-1][0])))&&(t!=='syll'||new Set(sylVows().map(v=>v[1])).size>=2));
+const MX2=['tens','bond','sign','clock','money'];const mathOn=t=>{const m=MS();return t==='bond'?m.op>=10&&AGE()>=6:!!m[t]};
+const ALLOWED=()=>[...AGE_T[AGE()].filter(t=>!MX2.includes(t)),...MX2.filter(mathOn)].filter(t=>(t!=='sent'||sentsOK().length>=4)&&(t!=='numw'||allNik()||NUMW.slice(0,6).every(w=>nikOK(w)))&&(t!=='story'||allNik())&&(t!=='plur'||allNik()||WORDS.some((w,i)=>w[3]&&nikOK(w[0])&&i&&nikOK(WORDS[i-1][0])))&&(t!=='syll'||new Set(sylVows().map(v=>v[1])).size>=2));
 function openNik(){mode='menu';const sel=new Set(learned());
  const draw=()=>{const L=[...sel];const save=P.nik;P.nik=L;const nw=WORDS.filter(w=>nikOK(w[0])).length,ns=sentsOK().length;P.nik=save;
   $('qcard').innerHTML=`<h2>🔤 הַנִּקּוּד שֶׁלָּמַדְנוּ</h2><div style="font-size:15px;color:#4A5080;line-height:1.5">סַמְּנוּ מָה הַיְּלָדִים כְּבָר לָמְדוּ.<br>הַמִּלִּים וְהַמִּשְׁפָּטִים בַּמִּשְׂחָק יִהְיוּ רַק עִם הַנִּקּוּד הַזֶּה.</div><div id="nkL" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%"></div><div style="font-size:15px;font-weight:700;color:#1D2150">📚 ${nw} מִלִּים · ${ns} מִשְׁפָּטִים${nw<8?' · מְעַט מִלִּים, נַשְׁלִים מִלִּים קְרוֹבוֹת':''}</div><button class="go" id="nkOk">✓ שְׁמִירָה</button>`;
@@ -1271,7 +1280,7 @@ async function finishJob(n,j){clearJobObj(j);const i=JOBS.indexOf(j);if(i>=0)JOB
  let lines;if(j.kid){const kp=j.kidP;kp.rig.play('cheer');lines=[`${j.kid.name}! אֵיזֶה מַזָּל! 🤗`,`${profile.nick}, ${G('קָרָאתָ','קָרָאת')} אֶת כׇּל הָרְמָזִים! תּוֹדָה!`,`הִנֵּה ${k} כּוֹכָבִים בִּשְׁבִיל${G('ְךָ','ֵךְ')} ⭐`];kp.follow=false;kp.job=null;kp.kind='amb';kp.home=[n.g.position.x,n.g.position.z];kp.rad=6;kp.waitT=4}
  else{const it=j.item;lines=[`הַ${it[0]} שֶׁלִּי! ${it[1]}`,j.kind==='hunt'?`${G('קָרָאתָ','קָרָאת')} אֶת כׇּל הָרְמָזִים! אֵיזֶה ${G('קוֹרֵא','קוֹרֵאת')}!`:`תּוֹדָה ${profile.nick}!`,`הִנֵּה ${k} כּוֹכָבִים בִּשְׁבִיל${G('ְךָ','ֵךְ')} ⭐`]}
  await talk(n.def,lines);addStars(k);if(j.kind==='hunt'&&Math.random()<.5){const s=addSpecial();if(s)toast(`✨ מַדְבֵּקָה מְיֻחֶדֶת לָאַלְבּוּם: ${s[1]} ${s[0]}`,3500)}
- n.job=null;n.stay=false;n.rig.play('idle');jobT=Math.min(jobT,30);updObjective()}
+ n.job=null;n.stay=false;n.rig.play('idle');jobT=Math.min(jobT,30);if(j.kind==='hunt')bump('hunt');saveP();checkMedals();updObjective()}
 function checkJobs(p,dt){if(maxJobs()>0){jobT-=dt;if(jobT<=0){jobT=40+Math.random()*30;if(JOBS.length<maxJobs())spawnJob()}}
  for(const j of JOBS){if(j.beam&&j.st==='back'){const g=j.who.g.position;j.beam.position.set(g.x,30,g.z)}
   if(j.st!=='go'||j.busy)continue;
@@ -1391,7 +1400,7 @@ function startRain(){const pool=picOnly(wordsFor(diffNow())).filter(w=>!/['׳ ]/
  rainBanner(true,`<span style="font-size:34px">${t[1]}</span><span>🌧️ גֶּשֶׁם אוֹתִיּוֹת!<br><small>תִּפְסוּ אֶת הָאוֹת הָרִאשׁוֹנָה · 🔊</small></span><b id="rainN">0/3</b>`);
  chime();speak(`גֶּשֶׁם אוֹתִיּוֹת! ${RAIN.say}`,1.35)}
 function endRain(){if(!RAIN)return;for(const d of RAIN.drops)if(d.sp){scene.remove(d.sp);d.sp.material.dispose()}const g=RAIN.got;RAIN=null;rainBanner(false);
- if(g){me.rig.play('cheer');setTimeout(()=>me.rig.k==='cheer'&&me.rig.play('idle'),1800);addStars(g);speak(g>=3?'כׇּל הַכָּבוֹד! תְּפַסְתֶּם אֶת כֻּלָּן!':'יָפֶה מְאוֹד!',1.4)}}
+ if(g){bump('rain',g);saveP();setTimeout(checkMedals,2500);me.rig.play('cheer');setTimeout(()=>me.rig.k==='cheer'&&me.rig.play('idle'),1800);addStars(g);speak(g>=3?'כׇּל הַכָּבוֹד! תְּפַסְתֶּם אֶת כֻּלָּן!':'יָפֶה מְאוֹד!',1.4)}}
 function rainUpd(dt,p){if(!RAIN){if(mode==='world'&&P.lights>=1&&!inYard(p)&&!JOBS.some(j=>j.busy)){rainT-=dt;if(rainT<=0){rainT=210+Math.random()*120;startRain()}}return}
  if(mode==='world')RAIN.t-=dt;for(const d of RAIN.drops){if(!d.sp)continue;const s=d.sp.position;if(s.y>.95)s.y=Math.max(.95,s.y-dt*3);else s.y=.95+Math.sin(performance.now()/250+s.x)*.08;
   if(mode==='world'&&Math.hypot(s.x-p.x,s.z-p.z)<1.6&&s.y-p.y<2.4){scene.remove(d.sp);d.sp.material.dispose();d.sp=null;
@@ -1417,7 +1426,7 @@ function openFishing(){if(mode!=='world')return;mode='game';musMood('game');let 
  const loop=()=>{if(!alive)return;const now=performance.now()/1000;for(const o of fishes){if(o.el.classList.contains('caught'))continue;o.x+=o.v*0.016;if(o.x>96){o.x=96;o.v=-Math.abs(o.v)}if(o.x<0){o.x=0;o.v=Math.abs(o.v)}o.el.style.left=o.x+'%';o.el.style.top=(o.y+Math.sin(now*1.5+o.ph)*2.5)+'%';o.el.firstChild.style.transform=o.v>0?'scaleX(-1)':'';
    if(o.gone&&!o.el.classList.contains('caught')&&(o.x<=0||o.x>=96)){o.el.remove();o.gone='x'}}fishes=fishes.filter(o=>o.gone!=='x');raf=requestAnimationFrame(loop)};
  const close=()=>{alive=false;cancelAnimationFrame(raf);f.classList.remove('on');stopSpeech();musMood('world');mode='world'};
- const finish=async()=>{alive=false;cancelAnimationFrame(raf);fanfare();P.fish=(P.fish||0)+6;saveP();$('fsFb').textContent=`🎉 ${G('תָּפַסְתָּ','תָּפַסְתְּ')} 6 דָּגִים!`;await speak(`יֵשׁ! ${G('תָּפַסְתָּ','תָּפַסְתְּ')} שִׁשָּׁה דָּגִים!`,1.4);f.classList.remove('on');musMood('world');mode='world';addStars(2);me.rig.play('cheer');setTimeout(()=>me.rig.k==='cheer'&&me.rig.play('idle'),1800)};
+ const finish=async()=>{alive=false;cancelAnimationFrame(raf);fanfare();P.fish=(P.fish||0)+6;saveP();$('fsFb').textContent=`🎉 ${G('תָּפַסְתָּ','תָּפַסְתְּ')} 6 דָּגִים!`;await speak(`יֵשׁ! ${G('תָּפַסְתָּ','תָּפַסְתְּ')} שִׁשָּׁה דָּגִים!`,1.4);f.classList.remove('on');musMood('world');mode='world';addStars(2);setTimeout(checkMedals,2500);me.rig.play('cheer');setTimeout(()=>me.rig.k==='cheer'&&me.rig.play('idle'),1800)};
  $('fsX').onclick=close;$('fsSay').onclick=()=>task&&speak(task.say,1.3);next();loop()}
 
 /* ---------- yard: move decorations freely ---------- */
@@ -1464,7 +1473,7 @@ async function bedAct(i){P.home.beds=P.home.beds||[];const st=bedState(i);const 
    let tries=0;for(const o of opts){const bt=document.createElement('button');bt.className='gopt big';bt.textContent=o[1];bt.onclick=()=>{if(o===C){chime();confetti(bt,false);setTimeout(()=>r(true),500)}else{boing();bt.disabled=true;bt.style.opacity=.4;if(++tries>=2){speak(C[0],1.2)}}};$('wtG').appendChild(bt)}$('qm').classList.add('on')});
   $('qm').classList.remove('on');mode='world';if(ok){b.w=true;b.t=Date.now();saveP();me.rig.play('pick');setTimeout(()=>me.rig.play('idle'),1100);speak(b.st>=2?'הִשְׁקֵינוּ! עוֹד מְעַט אֶפְשָׁר לִקְטֹף':'הִשְׁקֵינוּ! עַכְשָׁיו מְחַכִּים שֶׁיִּגְדַּל',1.4);toast('💧 '+(b.st>=2?'עוֹד מְעַט קוֹטְפִים!':'גָּדֵל… נַחֲזֹר עוֹד רֶבַע שָׁעָה'),3000)}return}
  if(st==='wait'||st==='grow'){const m=Math.max(1,Math.ceil((GROW-(Date.now()-b.t))/60000));toast(`⏳ הַ${CROPS[b.c][0]} גָּדֵל… עוֹד ${m} דַּקּוֹת`,2600);speak('עוֹד קְצָת, זֶה גָּדֵל',1.4);return}
- if(st==='ripe'){const C=CROPS[b.c];P.home.beds[i]={c:null};P.harvest=(P.harvest||0)+1;saveP();drawBeds();me.rig.play('cheer');setTimeout(()=>me.rig.play('idle'),1800);fanfare();speak(`קָטַפְנוּ ${C[0]}! כׇּל הַכָּבוֹד!`,1.4);addStars(3);if(PET)setTimeout(()=>petSay('יַאמִּי! 😋'),1500)}}
+ if(st==='ripe'){const C=CROPS[b.c];P.home.beds[i]={c:null};P.harvest=(P.harvest||0)+1;saveP();drawBeds();me.rig.play('cheer');setTimeout(()=>me.rig.play('idle'),1800);fanfare();speak(`קָטַפְנוּ ${C[0]}! כׇּל הַכָּבוֹד!`,1.4);addStars(3);setTimeout(checkMedals,2500);if(PET)setTimeout(()=>petSay('יַאמִּי! 😋'),1500)}}
 
 /* ---------- pet: grows in stages, likes to be fed by counting ---------- */
 const petStage=()=>{const f=(P.home.pet&&P.home.pet.fed)||0;return f>=15?2:f>=5?1:0};
@@ -1480,7 +1489,7 @@ async function openPet(){if(!P.home.pet)return;mode='card';const pd=P.home.pet,T
   const draw=()=>{$('fdPlate').textContent=food.repeat(cnt)};speak(`${pd.n} רוֹצֶה ${n}. ${G('תֵּן','תְּנִי')} לוֹ בְּדִיּוּק ${n}`,1.35);
   $('fdAdd').onclick=()=>{if(cnt<20){cnt++;draw();chime()}};$('fdMinus').onclick=()=>{if(cnt>0){cnt--;draw()}};
   $('fdOk').onclick=()=>{if(cnt===n)r(true);else{boing();speak(cnt<n?`חָסֵר. ${G('סְפֹר','סִפְרִי')} שׁוּב, ${n}`:`יוֹתֵר מִדַּי. צָרִיךְ ${n}`,1.3)}}});
- const before=petStage();pd.fed=(pd.fed||0)+1;pd.today++;saveP();confetti($('fdOk'),false);$('qm').classList.remove('on');mode='world';spawnPet();PET.hop=1.2;petSay('יַאמִּי! 😋');
+ const before=petStage();pd.fed=(pd.fed||0)+1;pd.today++;saveP();setTimeout(checkMedals,2500);confetti($('fdOk'),false);$('qm').classList.remove('on');mode='world';spawnPet();PET.hop=1.2;petSay('יַאמִּי! 😋');
  if(petStage()>before){fanfare();setTimeout(()=>talk({name:pd.n,pitch:1.75},[`וָואוּ! גָּדַלְתִּי! עַכְשָׁיו אֲנִי ${PSTN[petStage()]}!`,petStage()===2?'יֵשׁ לִי כֶּתֶר וּכְנָפַיִם! 👑':'יֵשׁ לִי צָעִיף חָדָשׁ! 🧣']),900)}}
 function petGear(b,st,col){if(st<1)return;const sc=new THREE.Mesh(new THREE.TorusGeometry(.3,.07,8,20),new THREE.MeshStandardMaterial({color:0xFF5DA2,roughness:.6}));sc.rotation.x=Math.PI/2;sc.position.set(0,.68,.18);b.add(sc);
  if(st<2)return;const gold=new THREE.MeshStandardMaterial({color:0xFFD23F,metalness:.4,roughness:.3,emissive:0x664400,emissiveIntensity:.3});const cr=new THREE.Mesh(new THREE.CylinderGeometry(.14,.17,.13,8,1,true),gold);cr.position.set(0,1.3,.26);b.add(cr);
@@ -1493,6 +1502,68 @@ function arena(box,kind){box.classList.add('arena',kind);const kids=[...box.chil
  let last=performance.now();const loop=t=>{if(!box.isConnected||!box.classList.contains('arena')||!kids[0].isConnected)return;const dt=Math.min(.05,(t-last)/1000);last=t;
   for(const o of st){if(o.el.classList.contains('good'))continue;if(kind==='bub'){o.y-=o.v*dt;if(o.y<-18){o.y=105}o.x=Math.max(0,Math.min(MX,o.x+Math.sin(t/600+o.ph)*.15))}else{o.x+=o.v*dt;if(o.x>MX){o.x=MX;o.v=-Math.abs(o.v)}if(o.x<0){o.x=0;o.v=Math.abs(o.v)}}
    o.el.style.left=o.x+'%';o.el.style.top=o.y+'%'}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+
+/* ---------- maths the child has learned (parent setting, defaults by age) ---------- */
+const MDEF={5:{n:10,op:5,sub:false,st:[1],tens:false,sign:false,clock:false,money:false},6:{n:20,op:10,sub:true,st:[1,2],tens:true,sign:false,clock:false,money:false},7:{n:100,op:20,sub:true,st:[1,2,5,10],tens:true,sign:true,clock:true,money:true}};
+const MS=()=>Object.assign({},MDEF[AGE()],P&&P.mset||{});
+function openMath(){mode='menu';const m=MS();const row=(t,html)=>`<div style="width:100%;text-align:start"><b style="font-size:16px">${t}</b><div class="opts" style="margin-top:6px">${html}</div></div>`;
+ const pick=(k,vals,lab)=>vals.map(v=>`<button class="opt ${m[k]===v?'sel':''}" data-k="${k}" data-v="${v}">${lab?lab(v):v}</button>`).join('');
+ const tog=(k,lab)=>`<button class="opt ${m[k]?'sel':''}" data-t="${k}">${m[k]?'✅':'⬜'} ${lab}</button>`;
+ const stp=[1,2,5,10].map(v=>`<button class="opt ${m.st.includes(v)?'sel':''}" data-s="${v}">${m.st.includes(v)?'✅':'⬜'} ${v}</button>`).join('');
+ $('qcard').innerHTML=`<h2>🔢 הַחֶשְׁבּוֹן שֶׁלָּמַדְנוּ</h2><div style="font-size:14px;color:#4A5080">סַמְּנוּ מָה כְּבָר לָמְדוּ. הַתַּרְגִּילִים יִהְיוּ רַק בַּתְּחוּם הַזֶּה.</div><div style="display:flex;flex-direction:column;gap:10px;width:100%;max-height:58vh;overflow-y:auto">
+  ${row('מִסְפָּרִים עַד',pick('n',[10,20,100]))}${row('חִבּוּר וְחִסּוּר עַד',pick('op',[5,10,20,100]))}${row('סוּגֵי תַּרְגִּילִים',tog('sub','חִסּוּר')+tog('tens','עֲשָׂרוֹת וַאֲחָדוֹת')+tog('sign','סִימָנִים &lt; &gt; =')+tog('clock','שָׁעוֹן')+tog('money','כֶּסֶף'))}${row('סְפִירָה בִּקְפִיצוֹת שֶׁל',stp)}</div>
+  <div style="display:flex;gap:8px"><button class="opt" id="msReset">↺ לְפִי הַגִּיל</button><button class="go" id="msOk">✓ שְׁמִירָה</button></div>`;
+ $('qcard').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{P.mset=Object.assign({},P.mset,{[b.dataset.k]:+b.dataset.v});openMath()});
+ $('qcard').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{P.mset=Object.assign({},P.mset,{[b.dataset.t]:!m[b.dataset.t]});openMath()});
+ $('qcard').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const v=+b.dataset.s;let s=m.st.includes(v)?m.st.filter(x=>x!==v):[...m.st,v].sort((a,b)=>a-b);if(!s.length)s=[1];P.mset=Object.assign({},P.mset,{st:s});openMath()});
+ $('msReset').onclick=()=>{P.mset=null;openMath()};$('msOk').onclick=()=>{saveP();$('qm').classList.remove('on');mode='world';toast('🔢 נִשְׁמַר! הַתַּרְגִּילִים יַתְאִימוּ',2400)};$('qm').classList.add('on')}
+
+/* new maths games (age gated by MS()) */
+function svgClock(h,m){const a=(h%12+m/60)*30,b=m*6;const hand=(ang,len,w,c)=>{const r=(ang-90)*Math.PI/180;return`<line x1="60" y1="60" x2="${60+Math.cos(r)*len}" y2="${60+Math.sin(r)*len}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+ let t='';for(let i=1;i<=12;i++){const r=(i*30-90)*Math.PI/180;t+=`<text x="${60+Math.cos(r)*44}" y="${64+Math.sin(r)*44}" font-size="13" font-weight="800" text-anchor="middle" fill="#1D2150">${i}</text>`}
+ return`<svg viewBox="0 0 120 120" width="150" height="150"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#FF8A00" stroke-width="6"/>${t}${hand(a,28,6,'#1D2150')}${hand(b,42,4,'#FF5DA2')}<circle cx="60" cy="60" r="4" fill="#1D2150"/></svg>`}
+const COINS=[[1,'#E8C766'],[2,'#D9D9D9'],[5,'#D9D9D9'],[10,'#E8C766']];
+const coinH=v=>`<span class="coin" style="background:${COINS.find(c=>c[0]===v)[1]}">${v}</span>`;
+function genMath2(type,d,nOpt){const m=MS();const opts3=(ans,lo,hi,step=1)=>{const o=new Set([ans]);let g=0;while(o.size<nOpt&&g++<80){const k=ans+(Math.floor(Math.random()*7)-3)*step;if(k>=lo&&k<=hi&&k!==ans)o.add(k)}return shuf([...o])};
+ if(type==='tens'){const mx=Math.min(m.n,d<=1?20:d===2?50:99);const n=10+Math.floor(Math.random()*(mx-9));const t=Math.floor(n/10),u=n%10;
+  const pic=`<div class="tens">${'<span class="ten">🔟</span>'.repeat(t)}${'<span class="one">🔹</span>'.repeat(u)}</div>`;
+  return{say:`כַּמָּה זֶה? ${t} עֲשָׂרוֹת וְעוֹד ${u}`,head:'🔟 עֲשָׂרוֹת וַאֲחָדוֹת',pic:'',cmp:pic,text:'',opts:opts3(n,10,99).map(k=>({lab:String(k),v:k,big:true})),ans:n,after:String(n),explain:`${t} עֲשָׂרוֹת וְ${u} אֲחָדוֹת זֶה ${n}`}}
+ if(type==='bond'){const T=d>=3&&m.op>=20?rnd([10,10,20]):10;const a=T===10?1+Math.floor(Math.random()*9):2+Math.floor(Math.random()*17);const ans=T-a;
+  return{say:`כַּמָּה חָסֵר כְּדֵי לְהַגִּיעַ לְ${T}?`,head:`🎯 מַשְׁלִימִים לְ${T}`,pic:'',cmp:T===10?`<div class="tframe">${Array.from({length:10},(_,i)=>`<i class="${i<a?'f':''}"></i>`).join('')}</div>`:'',text:`${a} + ? = ${T}`,ltr:true,opts:opts3(ans,0,T).map(k=>({lab:String(k),v:k,big:true})),ans,after:`${a} וְעוֹד ${ans} זֶה ${T}`}}
+ if(type==='sign'){const mx=Math.min(m.n,d<=1?10:d===2?20:100);let a=Math.floor(Math.random()*mx)+1,b=Math.random()<.2?a:Math.floor(Math.random()*mx)+1;const ans=a>b?'>':a<b?'<':'=';
+  return{say:'אֵיזֶה סִימָן מַתְאִים?',head:'⚖️ גָּדוֹל, קָטָן אוֹ שָׁוֶוה',pic:'',text:`${a}  ?  ${b}`,ltr:true,ltrOpts:true,opts:['<','=','>'].map(x=>({lab:x,v:x,big:true})),ans,after:`${a} ${ans==='>'?'גָּדוֹל מִ':ans==='<'?'קָטָן מִ':'שָׁוֶוה לְ'}${b}`}}
+ if(type==='clock'){const h=1+Math.floor(Math.random()*12),half=d>=2&&Math.random()<.5;const lab=(H,M)=>`${H}:${M?'30':'00'}`;const ans=lab(h,half);const o=new Set([ans]);while(o.size<nOpt){const H=1+Math.floor(Math.random()*12),M=d>=2&&Math.random()<.5;o.add(lab(H,M))}
+  return{say:'מָה הַשָּׁעָה?',head:'🕒 מָה הַשָּׁעָה?',pic:'',cmp:`<div style="display:flex;justify-content:center">${svgClock(h,half?30:0)}</div>`,text:'',ltrOpts:true,opts:shuf([...o]).map(x=>({lab:x,v:x,big:true})),ans,after:half?`${h} וָחֵצִי`:`${h} בְּדִיּוּק`}}
+ if(type==='money'){const mx=Math.min(m.op,d<=1?10:d===2?20:50);let cs=[],sum=0,g=0;while(g++<40){const c=rnd(COINS.filter(c=>c[0]<=mx-sum))[0];if(!c)break;cs.push(c);sum+=c;if(cs.length>=(d<=1?3:5)||Math.random()<.25)break}
+  cs.sort((a,b)=>b-a);return{say:'כַּמָּה שְׁקָלִים יֵשׁ?',head:'🪙 כַּמָּה כֶּסֶף?',pic:'',cmp:`<div class="coins">${cs.map(coinH).join('')}</div>`,text:'',opts:opts3(sum,1,mx+5).map(k=>({lab:k+' ₪',v:k,big:true})),ans:sum,after:`${sum} שְׁקָלִים`}}
+ return null}
+
+/* ---------- medals ---------- */
+const MEDALS=[['ok100','✅','100 תְּשׁוּבוֹת','ok',100],['ok500','🏆','500 תְּשׁוּבוֹת','ok',500],['let50','🔤','50 אוֹתִיּוֹת','let',50],['mic20','🎤','קוֹרְאִים בְּקוֹל','mic',20],['fish30','🎣','דַּיָּגִים','fish',30],['hunt5','📜','בַּלָּשֵׁי רְמָזִים','hunt',5],['harv5','🥕','גַּנָּנִים','harv',5],['feed15','🐾','חָבֵר טוֹב','feed',15],['alb100','📒','אַסְפָנִים','alb',100],['day3','🔥','3 יָמִים בָּרֶצֶף','streak',3],['day7','🌟','7 יָמִים בָּרֶצֶף','streak',7],['free3','☀️','3 אֵזוֹרִים','free',3],['free9','👑','כׇּל הַכְּפָר','free',9],['rain10','🌧️','תּוֹפְסֵי אוֹתִיּוֹת','rain',10]];
+function stat(k){const s=P.st||{};return k==='fish'?P.fish||0:k==='harv'?P.harvest||0:k==='feed'?(P.home.pet&&P.home.pet.fed)||0:k==='alb'?P.album.length:k==='free'?ORDER.filter(isFreed).length:k==='streak'?(P.streak||0):s[k]||0}
+const bump=(k,n=1)=>{P.st=P.st||{};P.st[k]=(P.st[k]||0)+n};
+function dayStreak(){const t=today();if(P.lastDay===t)return;const y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');P.streak=P.lastDay===y?(P.streak||0)+1:1;P.lastDay=t;saveP()}
+let medT=0;function checkMedals(){P.med=P.med||[];for(const[id,e,n,k,g]of MEDALS){if(P.med.includes(id)||stat(k)<g)continue;P.med.push(id);saveP();setTimeout(()=>{fanfare();toast(`🏅 מְדַלְיָה חֲדָשָׁה: ${e} ${n}!  ⭐ +5`,4200);speak(`מְדַלְיָה חֲדָשָׁה! ${n}`,1.4);addStars(5)},(medT++)*1800+600)}medT=0}
+function openMedals(){mode='menu';P.med=P.med||[];$('qcard').innerHTML=`<h2>🏅 הַמְּדַלְיוֹת שֶׁלִּי</h2><div style="font-size:15px;color:#4A5080">${P.med.length} / ${MEDALS.length} · 🔥 ${P.streak||1} ${(P.streak||1)>1?'יָמִים':'יוֹם'} בָּרֶצֶף</div><div id="mdG" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;max-height:58vh;overflow-y:auto"></div><button class="go" id="mdX">חֲזָרָה</button>`;
+ for(const[id,e,n,k,g]of MEDALS){const have=P.med.includes(id),c=Math.min(g,stat(k));const d=document.createElement('div');d.style.cssText=`border-radius:16px;padding:8px;background:${have?'#FFF1B8':'#EEF0F8'};border:3px solid ${have?'#FFC93C':'#E6E8F5'};display:flex;flex-direction:column;align-items:center;gap:3px`;
+  d.innerHTML=`<span style="font-size:34px;${have?'':'filter:grayscale(1);opacity:.45'}">${e}</span><b style="font-size:14px">${n}</b><div style="width:100%;height:8px;background:#fff;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(c/g*100)}%;background:${have?'#FFC93C':'#3DBE6E'}"></i></div><span style="font-size:12px;color:#4A5080">${c} / ${g}</span>`;$('mdG').appendChild(d)}
+ $('mdX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('qm').classList.add('on')}
+
+/* ---------- parade when an area is freed ---------- */
+async function parade(id){const p=me.g.position.clone();const n=7;const walkers=[];for(let i=0;i<n;i++){const def=randPerson(id);const pr=await makePerson(def,p.x+8,p.z,'parade',null);pr.uid=++UID;pr.ang=i/n*Math.PI*2;const fl=emojiSprite(rnd(['🚩','🎈','🎉','⭐','🌈']),1.1);fl.position.y=3.1;pr.g.add(fl);walkers.push(pr)}
+ fanfare();musMood('happy');toast('🎉 מִצְעָד לִכְבוֹדְכֶם!',3500);speak(`מִצְעָד לִכְבוֹד ${profile.nick}!`,1.4);me.rig.play('cheer');const t0=performance.now();
+ await new Promise(r=>{const f=()=>{const t=(performance.now()-t0)/1000;for(const w of walkers){const a=w.ang+t*.45,R=6.5;w.g.position.set(p.x+Math.cos(a)*R,0,p.z+Math.sin(a)*R);w.g.rotation.y=-a;w.rig.play(Math.sin(t*2+w.ang*3)>.6?'cheer':'walk')}if(t<16&&mode!=='load')requestAnimationFrame(f);else r()};f()});
+ for(const w of walkers)removePerson(w);musMood('world')}
+
+/* ---------- album: own stickers first, then the next ones to find ---------- */
+function openAlbum2(){mode='menu';const seen=P.albSeen||0;const newN=Math.max(0,P.album.length-seen);P.albSeen=P.album.length;saveP();const W=new Map(WORDS.map(w=>[w[0],w]));
+ const mine=[...P.album].reverse().map(w=>W.get(w)).filter(Boolean),next=WORDS.filter(w=>w[4]&&!P.album.includes(w[0])).slice(0,5);
+ $('qcard').innerHTML=`<h2>📒 הָאַלְבּוּם שֶׁלִּי</h2><div style="font-size:16px;color:#4A5080">${P.album.length} מִלִּים · ✨ ${P.spec.length} מְיֻחָדוֹת${newN?` · <b style="color:#FF5A1F">${newN} חֲדָשׁוֹת!</b>`:''}</div><div id="alG" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-height:56vh;overflow-y:auto;padding:4px"></div><button class="go" id="alX">חֲזָרָה</button>`;
+ const g=$('alG');const cell=(e,w,kind,isNew)=>{const b=document.createElement('button');b.style.cssText=`border-radius:14px;background:${kind==='sp'?'#FFF1B8':kind==='next'?'#EEF0F8':'#fff'};border:2px solid ${isNew?'#FF5A1F':kind==='sp'?'#FFC93C':'#E6E8F5'};min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;position:relative;${isNew?'box-shadow:0 0 10px #FFB000':''}`;
+  b.innerHTML=kind==='next'?`<span style="font-size:26px;filter:grayscale(1) brightness(.2);opacity:.35">${e}</span><span style="font-size:11px;color:#4A5080">בַּדֶּרֶךְ…</span>`:`<span style="font-size:28px">${e}</span><span style="font-size:12px;font-weight:700">${w}</span>${isNew?'<span style="position:absolute;top:-6px;left:-4px;font-size:14px">✨</span>':''}`;if(kind!=='next')b.onclick=()=>speak(w,1.3);g.appendChild(b)};
+ for(const s of SPECIAL)if(P.spec.includes(s[0]))cell(s[1],s[0],'sp');mine.forEach((w,i)=>cell(w[1],w[0],'w',i<newN));next.forEach(w=>cell(w[1],'', 'next'));
+ const more=document.createElement('div');more.style.cssText='grid-column:1/-1;font-size:14px;color:#4A5080;padding:6px';more.textContent=`וְעוֹד ${WORDS.length-P.album.length} מִלִּים וּ-${SPECIAL.length-P.spec.length} מַדְבֵּקוֹת מְיֻחָדוֹת לְגַלּוֹת!`;g.appendChild(more);
+ $('alX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('qm').classList.add('on')}
 
 /* ---------- dynamic weather + day/night ---------- */
 const WX={type:'clear',next:70,rain:0,snow:0,wind:0,cloud:0,storm:0,flash:0,thunderT:5};
@@ -1604,7 +1675,7 @@ function tick(){const dt=Math.min(.05,clk.getDelta()),t=clk.elapsedTime;frame++;
   if(mode==='creator'){me.g.rotation.y+=dt*.6;const p=me.g.position;cam.position.set(p.x,p.y+2.2,p.z+9.5);cam.lookAt(p.x,p.y-.9,p.z)}
   else if(mode==='cine'){if(CINE)CINE.upd();cam.position.copy(CPOS);cam.lookAt(CLOOK)}
   else if(mode==='deco'){cam.position.set(HOME.x,22,HOME.z-15);cam.lookAt(HOME.x,0,HOME.z+.5)}
-  else{const p=me.g.position;tgt.set(p.x,p.y+1.7,p.z);const cp=Math.cos(pitch);cam.position.set(tgt.x+Math.sin(yaw)*cp*dist,tgt.y+Math.sin(pitch)*dist,tgt.z+Math.cos(yaw)*cp*dist);if(cam.position.y<.8)cam.position.y=.8;cam.lookAt(tgt)}
+  else{const p=me.g.position;tgt.set(p.x,p.y+2.9,p.z);const cp=Math.cos(pitch);cam.position.set(tgt.x+Math.sin(yaw)*cp*dist,tgt.y+Math.sin(pitch)*dist,tgt.z+Math.cos(yaw)*cp*dist);if(cam.position.y<.8)cam.position.y=.8;cam.lookAt(tgt)}
   sun.position.set(me.g.position.x+30,50,me.g.position.z+20);sun.target.position.copy(me.g.position);me.rig.mixer.update(dt)}
  walkPeople(dt);
  for(const n of PEOPLE){const v=me&&me.g.position,np=n.g.position;const dd=v?Math.hypot(v.x-np.x,v.z-np.z):999;n.g.visible=dd<95||n.follow;if(dd<60)n.rig.mixer.update(dt);
@@ -1630,6 +1701,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="47fc8312";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="a9a96fd6";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
