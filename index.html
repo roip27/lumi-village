@@ -123,11 +123,12 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
 #gOpts.arena .gopt{position:absolute;min-width:92px;min-height:92px;transform:translate(-0%,0)}#gOpts.arena.bub .gopt{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#E6F7FF 45%,#9FDCFF 100%);border:3px solid #fff}
 #gOpts.arena.tgt .gopt{border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#FF5A5A 31% 45%,#fff 46% 60%,#FF5A5A 61%);color:#1D2150;text-shadow:0 0 6px #fff,0 0 6px #fff}
 #decoBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:9;display:none;flex-direction:column;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:24px;padding:12px 16px;box-shadow:0 6px 0 rgba(29,33,80,.2);width:min(420px,92vw);text-align:center;font:700 17px 'Noto Sans Hebrew',sans-serif;color:#1D2150}
+.clIns{font:800 19px 'Noto Sans Hebrew',sans-serif;color:#fff;background:#FF8A00;border-radius:16px;padding:6px 14px;box-shadow:0 4px 0 #C25E00;animation:insPop .6s ease;text-align:center}@keyframes insPop{0%{transform:scale(.5)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 16:17</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 16:34</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -1163,7 +1164,7 @@ function updObjective(){const id=objective();objPos=null;const e=$('hudGoal');
  if(id){const a=P.a[id];if(a.m>=MPB){objPos=[DM[id].x,DM[id].z,9];e.textContent=`⚡ ${QUESTS[id].boss}`}else if(QN[id]){const g=QN[id].g.position;objPos=[g.x,g.z,H*2.25];e.textContent=`🎯 ${QN[id].def.name}`}else e.textContent='🎯 …'}
  else e.textContent='🎯 —';
  if(!P.home.seen&&P.lights>=1){objPos=[HOME.x,HOME.z-3,4];e.textContent='🏠 הַבַּיִת שֶׁלִּי'}
- const act=JOBS.filter(j=>j.st!=='offer');if(act.length){const j=act[act.length-1];e.textContent=(j.st==='back'?`🎁 ${j.who.def.name}`:j.kind==='hunt'?`📜 רֶמֶז ${j.si+1}/${j.steps.length}`:`🔎 ${j.item[1]}`)+(act.length>1?` · +${act.length-1}`:'')}}
+ const act=JOBS.filter(j=>j.st!=='offer');if(act.length){const j=act[act.length-1];e.textContent=(j.st==='back'?`🎁 ${j.who.def.name}`:j.kind==='hunt'?`📖 קִרְאוּ אֶת הָרֶמֶז ${j.si+1}/${j.steps.length}`:`🔎 ${j.item[1]}`)+(act.length>1?` · +${act.length-1}`:'')}}
 
 const EMT={};function emojiSprite(e,s){let t=EMT[e];if(!t){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.font='190px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,128,140);t=EMT[e]=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace}const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.set(s,s,1);return sp}
 function dropObj(o){if(!o)return;scene.remove(o);o.traverse(m=>{if(m.material&&m.material!==beam.material){m.material.dispose()}if(m.isMesh&&m.userData.ownGeo)m.geometry.dispose()})}
@@ -1251,8 +1252,9 @@ async function jobShow(j){clearJobObj(j);if(j.st==='go'){
  if(j.st==='back'){j.beam=beam.clone();j.beam.material=beam.material.clone();j.beam.material.color.set(0xFFD23F);scene.add(j.beam)}}
 async function freeScreen(){let g=0;while((mode!=='world'||$('qm').classList.contains('on')||$('dlg').classList.contains('on'))&&g++<600)await wait(250)}
 async function showClue(j,found){if(found)await freeScreen();mode='card';joy.id=null;joy.x=joy.y=0;joyHome();const s=j.steps[j.si];
- $('qcard').innerHTML=`<div style="font-size:15px;color:#4A5080;font-weight:700">📜 ${found?'מְצָאתֶם רֶמֶז!':'הָרֶמֶז'} · ${j.si+1} / ${j.steps.length}</div><div style="font-size:clamp(26px,8vw,36px);font-weight:700;line-height:1.55;white-space:pre-line;background:#FFF6DA;border:3px dashed #E4C27A;border-radius:20px;padding:14px 12px;width:100%;color:#1D2150">${s.text}</div><div style="display:flex;gap:10px"><button class="opt" id="clHelp" style="display:none">🔊 עֶזְרָה</button><button class="go" id="clOk">✓ הֵבַנְתִּי</button></div>`;
- $('qm').classList.add('on');if(found)speak('מְצָאתֶם רֶמֶז! קִרְאוּ אוֹתוֹ',1.4);
+ const hasTxt=/[א-ת]/.test(s.text);const ins=hasTxt?'📖 קִרְאוּ אֶת הָרֶמֶז כְּדֵי לָדַעַת לְאָן לָלֶכֶת!':'👀 הַתְּמוּנָה מַרְאָה לְאָן לָלֶכֶת!';
+ $('qcard').innerHTML=`<div style="font-size:15px;color:#4A5080;font-weight:700">📜 ${found?'מְצָאתֶם רֶמֶז!':'הָרֶמֶז'} · ${j.si+1} / ${j.steps.length}</div><div class="clIns">${ins}</div><div style="font-size:clamp(26px,8vw,36px);font-weight:700;line-height:1.55;white-space:pre-line;background:#FFF6DA;border:3px dashed #E4C27A;border-radius:20px;padding:14px 12px;width:100%;color:#1D2150">${s.text}</div><div style="display:flex;gap:10px"><button class="opt" id="clHelp" style="display:none">🔊 עֶזְרָה</button><button class="go" id="clOk">✓ ${hasTxt?'קָרָאתִי, יוֹצְאִים!':'הֵבַנְתִּי, יוֹצְאִים!'}</button></div>`;
+ $('qm').classList.add('on');speak((found?'מְצָאתֶם רֶמֶז! ':'')+(hasTxt?'קִרְאוּ אֶת הָרֶמֶז כְּדֵי לָדַעַת לְאָן לָלֶכֶת':'הַתְּמוּנָה מַרְאָה לְאָן לָלֶכֶת'),1.4);
  const h=$('clHelp');h.onclick=()=>speak(s.text.replace(/\n/g,'. '),1.25);const ht=setTimeout(()=>{if(h.isConnected)h.style.display=''},AGE()<=6||!allNik()?0:6000);
  return new Promise(r=>{$('clOk').onclick=()=>{clearTimeout(ht);$('qm').classList.remove('on');mode='world';r()}})}
 async function jobInteract(n){const j=n.job,nk=profile.nick;n.rig.play('wave');
@@ -1628,6 +1630,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="9ebc9dee";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="47fc8312";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
