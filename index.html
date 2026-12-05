@@ -88,7 +88,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:var(--ink)}
 .gopt.big{font-size:clamp(40px,11vw,58px)}.gopt.heb{font-family:'Noto Sans Hebrew',sans-serif;font-weight:800;font-size:clamp(26px,7vw,38px)}.gopt.heb.big{font-size:clamp(40px,11vw,56px)}
 .gopt.good{background:#BDF5CF;box-shadow:0 6px 0 #3DBE6E}.gopt.bad{background:#FFD0D8;opacity:.6;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-#gFb{font-family:'Noto Sans Hebrew',sans-serif;font-weight:800;font-size:24px;min-height:34px;color:#fff;text-shadow:0 2px 0 rgba(29,33,80,.5)}
+#gFb{font-family:'Noto Sans Hebrew',sans-serif;font-weight:800;font-size:24px;min-height:34px;color:#1D2150}#gFb:not(:empty){background:rgba(255,255,255,.92);border-radius:18px;padding:4px 16px;box-shadow:0 3px 0 rgba(29,33,80,.15)}
 .qrow{display:flex;align-items:center;gap:8px;min-height:42px}.qrow.done{background:#E3F8EA;border-color:#3DBE6E}.qrow.cur{border-color:var(--pink);background:#FFE3F0}.qrow.boss{background:#EDEBFF;border-color:#8B5CF6}
 #sunM{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;display:none;flex-direction:column;align-items:center;pointer-events:none}
 #sunC{width:50px;height:50px}#sunL{background:rgba(255,255,255,.92);border-radius:12px;padding:1px 10px;font-family:'Noto Sans Hebrew',sans-serif;font-size:13px;margin-top:-4px;box-shadow:0 3px 0 rgba(29,33,80,.15)}
@@ -104,7 +104,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:var(--ink)}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 14:30</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 15:04</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -997,14 +997,14 @@ async function runGame(id,cfg){gameUI();const boss=!!cfg.boss;const N=cfg.n;cons
    if(q.read){box.className='n1';const mic=document.createElement('button');mic.className='gopt big';mic.textContent='🎤';mic.setAttribute('aria-label','להקריא');const skip=document.createElement('button');skip.className='gopt';skip.style.fontSize='20px';skip.textContent=SR?'עוֹד לֹא, תַּקְרִיאוּ לִי':'👍 קָרָאתִי בְּקוֹל';box.append(mic,skip);
     speak(q.say,1.25);let tries=0,ok=false;
     while(!ok){const act=await new Promise(r=>{mic.onclick=()=>r('mic');skip.onclick=()=>r('skip')});if(!alive())return;
-     if(act==='skip'){if(!SR){ok=true;chime();albumAdd(q.w);$('gPic').textContent=q.reveal||'';ray(skip);$('gFb').textContent='כׇּל הַכָּבוֹד!';await speak(`כׇּל הַכָּבוֹד! ${q.after}`,1.3);if(boss)hit();break}
-      $('gFb').textContent='';await speak(q.after,1.1);tries=0;continue}
+     if(act==='skip'){if(!SR||skip.dataset.done){ok=true;chime();albumAdd(q.w);$('gPic').textContent=q.reveal||'';ray(skip);$('gFb').textContent='כׇּל הַכָּבוֹד!';await speak(`כׇּל הַכָּבוֹד! ${q.after}`,1.3);if(boss)hit();break}
+      $('gFb').textContent='';await speak(q.after,1.1);skip.dataset.done=1;skip.textContent='👍 קָרָאתִי בְּקוֹל';tries=0;continue}
      if(!SR){$('gFb').textContent='בַּמַּכְשִׁיר הַזֶּה אֵין מִיקְרוֹפוֹן. קִרְאוּ בְּקוֹל וְלַחֲצוּ "קָרָאתִי"';continue}
      mic.classList.add('good');mic.textContent='👂';$('gFb').textContent='מַקְשִׁיבִים...';const r=await listenOnce();mic.classList.remove('good');mic.textContent='🎤';if(!alive())return;
      if(r.alts&&heardOK(r.alts,q.ans)){ok=true;chime();albumAdd(q.w);$('gPic').textContent=q.reveal||'';ray(mic);const pr=rnd(PRAISE());$('gFb').textContent=pr;if(boss)hit();await speak(`${pr} ${q.after}`,1.3);break}
      if(r.err&&r.err!=='nomatch'&&r.err!=='no-speech'){$('gFb').textContent='הַמִּיקְרוֹפוֹן לֹא זָמִין. אֶפְשָׁר לְהַקְשִׁיב וְלַחֲזֹר';skip.textContent='👍 קָרָאתִי בְּקוֹל';if(r.err==='not-allowed'||r.err==='service-not-allowed'||r.err==='none'||r.err==='start'){ok=true;break}continue}
      tries++;$('gFb').textContent=tries>=2?'בּוֹאוּ נַקְשִׁיב יַחַד וְנַחֲזֹר':`כִּמְעַט! ${r.alts?'שָׁמַעְתִּי: '+r.alts[0]:'לֹא שָׁמַעְתִּי'}. עוֹד פַּעַם?`;boing();
-     if(tries>=2){await speak(q.after,1.0);tries=0}}
+     if(tries>=2){await speak(q.after,1.0);skip.dataset.done=1;skip.textContent='👍 קָרָאתִי בְּקוֹל';tries=0}}
     await wait(350);continue}
    q.opts.forEach(o=>{const b=document.createElement('button');b.className='gopt'+(o.heb?' heb':'')+(o.big?' big':'');b.textContent=o.lab;box.appendChild(b)});
    speak(q.say,1.25);let tries=0;
@@ -1455,6 +1455,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="84e28caf";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="30fae6bf";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
