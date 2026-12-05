@@ -128,11 +128,22 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
 .tframe{display:grid;grid-template-columns:repeat(5,40px);gap:4px;justify-content:center}.tframe i{display:block;height:40px;border:3px solid #4A5080;border-radius:8px;background:#fff}.tframe i.f{background:radial-gradient(circle,#FF5DA2 0 45%,#fff 47%)}
 .coins{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.coin{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;font:900 24px sans-serif;color:#5A4500;border:4px solid rgba(0,0,0,.15);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
 .sw{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #1D2150;vertical-align:-3px;margin-inline-end:4px}
+.av{display:inline-grid;place-items:center;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 0 rgba(29,33,80,.2);flex:none}
+.fcard{display:flex;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:8px 10px;border:2px solid #E6E8F5}.fst{font-size:13px;color:#4A5080}.fwrap{display:flex;flex-direction:column;gap:4px}
+.mycode{display:flex;align-items:center;gap:8px;font-size:16px;color:#4A5080}.mycode b{font-size:30px;letter-spacing:5px;color:#1D2150;background:#FFF1B8;border-radius:12px;padding:2px 10px}
+#mp{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(max(10px,env(safe-area-inset-top)) + 6px) 12px 16px;background:linear-gradient(#FFE9A8,#FFC9E3);overflow-y:auto}#mp.on{display:flex}
+.mptop{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:560px;font:800 18px 'Noto Sans Hebrew',sans-serif;color:#1D2150}.mpx{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px}
+.mpc{display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;border-radius:26px;padding:18px;width:100%;max-width:520px;box-shadow:0 6px 0 rgba(29,33,80,.15);font-family:'Noto Sans Hebrew',sans-serif;color:#1D2150}
+.rcode{font:900 56px sans-serif;letter-spacing:10px;color:#1D2150;background:#FFF1B8;border-radius:18px;padding:0 18px}
+.mpbar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;max-width:560px}.mpp{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.85);border-radius:16px;padding:6px 10px;font:700 13px 'Noto Sans Hebrew',sans-serif;color:#1D2150;min-width:74px}.mpp.me{border:3px solid #3DBE6E}.mpp.row{flex-direction:row;gap:10px;width:100%;justify-content:flex-start;font-size:17px}
+.mpq{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:26px;padding:14px;width:100%;max-width:560px;box-shadow:0 6px 0 rgba(29,33,80,.15)}.mpsay{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;background:#FFD23F;font-size:22px}
+.mphd{font:700 16px 'Noto Sans Hebrew',sans-serif;color:#4A5080}.mppic{font-size:clamp(40px,12vw,64px);line-height:1.2;text-align:center}.mptx{font:800 clamp(26px,8vw,40px) 'Noto Sans Hebrew',sans-serif;color:#1D2150;white-space:pre-line;text-align:center}
+.mpopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;width:100%;max-width:560px}.mpfb{min-height:30px;font:800 20px 'Noto Sans Hebrew',sans-serif;color:#1D2150}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 16:49</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 05.12 18:52</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -154,6 +165,7 @@ i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-
   <button class="opt mi" id="bMus">🎵 מוּזִיקָה: פּוֹעֶלֶת</button>
   <button class="opt mi" id="bFilm">🎬 סִרְטוֹן הַפְּתִיחָה</button>
   <button class="opt mi" id="bVoice">🗣️ קוֹל הַדִּבּוּב</button>
+  <button class="opt mi" id="bFriends">👫 חֲבֵרִים וּמִשְׂחָק יַחַד</button>
   <button class="opt mi" id="bMed">🏅 הַמְּדַלְיוֹת שֶׁלִּי</button>
   <button class="opt mi" id="bMath">🔢 הַחֶשְׁבּוֹן שֶׁלָּמַדְנוּ</button>
   <button class="opt mi" id="bNik">🔤 הַנִּקּוּד שֶׁלָּמַדְנוּ</button>
@@ -764,7 +776,7 @@ function drawVoices(){const L=$('voiceList');L.innerHTML='';const vs=heVoices();
  $('rateOpts').innerHTML='';[[.8,'אִטִּי'],[1,'רָגִיל'],[1.15,'מָהִיר']].forEach(([r,n])=>{const b=document.createElement('button');b.className='opt'+(RATEK===r?' sel':'');b.textContent=n;b.onclick=()=>{RATEK=r;localStorage.setItem('lumi_rate',r);drawVoices();speakLocal(SAMPLE,1.5,.9)};$('rateOpts').appendChild(b)});
  $('pitchOpts').innerHTML='';[[.85,'נָמוּךְ'],[1,'רָגִיל'],[1.15,'גָּבוֹהַּ']].forEach(([r,n])=>{const b=document.createElement('button');b.className='opt'+(PITCHK===r?' sel':'');b.textContent=n;b.onclick=()=>{PITCHK=r;localStorage.setItem('lumi_pitch',r);drawVoices();speakLocal(SAMPLE,1.5,.9)};$('pitchOpts').appendChild(b)});
  $('voiceNote').textContent='אֵלֶּה הַקּוֹלוֹת שֶׁמֻּתְקָנִים בַּטֶּלֶפוֹן. כְּדֵי לְקַבֵּל עוֹד: הַגְדָּרוֹת ← נְגִישׁוּת ← פֶּלֶט טֶקְסְט לְדִבּוּר ← מָנוֹעַ Google ← הַגְדָּרוֹת ← הַתְקָנַת נְתוּנֵי קוֹל ← עִבְרִית.'}
-$('bAlbum').onclick=()=>{$('menuM').classList.remove('on');openAlbum2()};$('bMed').onclick=()=>{$('menuM').classList.remove('on');openMedals()};$('bMath').onclick=()=>{$('menuM').classList.remove('on');openMath()};$('bNik').onclick=()=>{$('menuM').classList.remove('on');openNik()};
+$('bAlbum').onclick=()=>{$('menuM').classList.remove('on');openAlbum2()};$('bFriends').onclick=()=>{$('menuM').classList.remove('on');openFriends()};$('bMed').onclick=()=>{$('menuM').classList.remove('on');openMedals()};$('bMath').onclick=()=>{$('menuM').classList.remove('on');openMath()};$('bNik').onclick=()=>{$('menuM').classList.remove('on');openNik()};
 $('bVoice').onclick=()=>{$('menuM').classList.remove('on');mode='menu';pickVoice();drawVoices();$('voiceM').classList.add('on');setTimeout(drawVoices,600)};
 $('voiceX').onclick=()=>{$('voiceM').classList.remove('on');mode='world'};
 $('mini').onclick=$('bMap').onclick=()=>{closeMenu();if(mode!=='world')return;drawBig();$('mapM').classList.add('on');mode='map'};
@@ -791,7 +803,7 @@ function openCr(){mode='creator';draft=Object.assign({char:'Mage',item:'none',g:
 $('crDone').onclick=()=>{if(!profile){P.skill=0;saveP()}profile={char:draft.char,item:draft.item,tint:draft.tint||'#ffffff',g:draft.g||'F',age:draft.age||'6',nick:$('nick').value.trim()||'שחקן'};store.set('lumi_profile',profile);$('hudName').textContent=profile.nick;$('cr').classList.remove('on');enterWorld()};
 $('bDress').onclick=()=>{closeMenu();if(mode==='world')openCr()};
 $('bMus').onclick=()=>{musToggle();$('bMus').textContent=MUS.on?'🎵 מוּזִיקָה: פּוֹעֶלֶת':'🔇 מוּזִיקָה: כְּבוּיָה'};
-function enterWorld(){dayStreak();mode='world';showWorldUI(true);yaw=me.g.rotation.y-Math.PI;me.rig.play('cheer');setTimeout(()=>me&&me.rig.k==='cheer'&&me.rig.play('idle'),1700);
+function enterWorld(){dayStreak();setTimeout(()=>publish(true),6000);if(!window.__pubI)window.__pubI=setInterval(()=>publish(false),180000);mode='world';showWorldUI(true);yaw=me.g.rotation.y-Math.PI;me.rig.play('cheer');setTimeout(()=>me&&me.rig.k==='cheer'&&me.rig.play('idle'),1700);
  if(!store.get('lumi_hint',0)&&store.get('lumi_cine1',0)){hintOn=true;$('hint').style.display='block';store.set('lumi_hint',1);setTimeout(hideHint,9000)}
  const nk=profile.nick;setTimeout(async()=>{if(mode!=='world')return;
   if(!store.get('lumi_cine1',0)){await playIntro();if(!store.get('lumi_intro',0)){store.set('lumi_intro',1);await talk(LUMI,[`נַתְחִיל אֵצֶל סָבְתָא צִפִּי. הַחֵץ הַצָּהֹב מַרְאֶה אֶת הַדֶּרֶךְ.`,'כְּשֶׁמַּגִּיעִים לְמִישֶׁהוּ, לוֹחֲצִים עַל הַכַּפְתּוֹר הַיָּרֹק כְּדֵי לְדַבֵּר.','כׇּל מְשִׂימָה שֶׁמְּנַצְּחִים שׁוֹלַחַת אוֹר לַשֶּׁמֶשׁ!'])}}
@@ -1539,7 +1551,7 @@ function genMath2(type,d,nOpt){const m=MS();const opts3=(ans,lo,hi,step=1)=>{con
  return null}
 
 /* ---------- medals ---------- */
-const MEDALS=[['ok100','✅','100 תְּשׁוּבוֹת','ok',100],['ok500','🏆','500 תְּשׁוּבוֹת','ok',500],['let50','🔤','50 אוֹתִיּוֹת','let',50],['mic20','🎤','קוֹרְאִים בְּקוֹל','mic',20],['fish30','🎣','דַּיָּגִים','fish',30],['hunt5','📜','בַּלָּשֵׁי רְמָזִים','hunt',5],['harv5','🥕','גַּנָּנִים','harv',5],['feed15','🐾','חָבֵר טוֹב','feed',15],['alb100','📒','אַסְפָנִים','alb',100],['day3','🔥','3 יָמִים בָּרֶצֶף','streak',3],['day7','🌟','7 יָמִים בָּרֶצֶף','streak',7],['free3','☀️','3 אֵזוֹרִים','free',3],['free9','👑','כׇּל הַכְּפָר','free',9],['rain10','🌧️','תּוֹפְסֵי אוֹתִיּוֹת','rain',10]];
+const MEDALS=[['ok100','✅','100 תְּשׁוּבוֹת','ok',100],['ok500','🏆','500 תְּשׁוּבוֹת','ok',500],['let50','🔤','50 אוֹתִיּוֹת','let',50],['mic20','🎤','קוֹרְאִים בְּקוֹל','mic',20],['fish30','🎣','דַּיָּגִים','fish',30],['hunt5','📜','בַּלָּשֵׁי רְמָזִים','hunt',5],['harv5','🥕','גַּנָּנִים','harv',5],['feed15','🐾','חָבֵר טוֹב','feed',15],['alb100','📒','אַסְפָנִים','alb',100],['day3','🔥','3 יָמִים בָּרֶצֶף','streak',3],['day7','🌟','7 יָמִים בָּרֶצֶף','streak',7],['free3','☀️','3 אֵזוֹרִים','free',3],['free9','👑','כׇּל הַכְּפָר','free',9],['rain10','🌧️','תּוֹפְסֵי אוֹתִיּוֹת','rain',10],['team3','👫','מְשַׂחֲקִים יַחַד','team',3]];
 function stat(k){const s=P.st||{};return k==='fish'?P.fish||0:k==='harv'?P.harvest||0:k==='feed'?(P.home.pet&&P.home.pet.fed)||0:k==='alb'?P.album.length:k==='free'?ORDER.filter(isFreed).length:k==='streak'?(P.streak||0):s[k]||0}
 const bump=(k,n=1)=>{P.st=P.st||{};P.st[k]=(P.st[k]||0)+n};
 function dayStreak(){const t=today();if(P.lastDay===t)return;const y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');P.streak=P.lastDay===y?(P.streak||0)+1:1;P.lastDay=t;saveP()}
@@ -1564,6 +1576,89 @@ function openAlbum2(){mode='menu';const seen=P.albSeen||0;const newN=Math.max(0,
  for(const s of SPECIAL)if(P.spec.includes(s[0]))cell(s[1],s[0],'sp');mine.forEach((w,i)=>cell(w[1],w[0],'w',i<newN));next.forEach(w=>cell(w[1],'', 'next'));
  const more=document.createElement('div');more.style.cssText='grid-column:1/-1;font-size:14px;color:#4A5080;padding:6px';more.textContent=`וְעוֹד ${WORDS.length-P.album.length} מִלִּים וּ-${SPECIAL.length-P.spec.length} מַדְבֵּקוֹת מְיֻחָדוֹת לְגַלּוֹת!`;g.appendChild(more);
  $('alX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('qm').classList.add('on')}
+
+/* ---------- friends & playing together (Firebase) ---------- */
+const FBCFG={apiKey:"AIzaSyDQXDRxwF6LHn6JLHoJTGJXLiDdyW-9BzY",authDomain:"lumi-villages.firebaseapp.com",projectId:"lumi-villages",storageBucket:"lumi-villages.firebasestorage.app",messagingSenderId:"735468202079",appId:"1:735468202079:web:62ebdfbcf14685acc793ea"};
+let FB=null,FBP=null;
+async function fb(){if(FB)return FB;if(window.__FBMOCK)return FB=window.__FBMOCK;if(FBP)return FBP;
+ FBP=(async()=>{const V='https://www.gstatic.com/firebasejs/10.12.2/';const[A,U,F]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-auth.js'),import(V+'firebase-firestore.js')]);
+  const app=A.initializeApp(FBCFG);const auth=U.getAuth(app);const cr=await U.signInAnonymously(auth);const db=F.getFirestore(app);
+  FB={uid:cr.user.uid,
+   get:async(c,id)=>{const s=await F.getDoc(F.doc(db,c,id));return s.exists()?s.data():null},
+   set:(c,id,d,merge=true)=>F.setDoc(F.doc(db,c,id),d,{merge}),
+   upd:(c,id,d)=>F.updateDoc(F.doc(db,c,id),d),
+   del:(c,id)=>F.deleteDoc(F.doc(db,c,id)),
+   delField:()=>F.deleteField(),
+   watch:(c,id,cb)=>F.onSnapshot(F.doc(db,c,id),s=>cb(s.exists()?s.data():null),()=>{})};return FB})().catch(e=>{FBP=null;throw e});return FBP}
+const CH_E={Knight:'🤺',Barbarian:'🪓',Ranger:'🏹',Mage:'🧙‍♀️',Rogue:'🗡️',Rogue_Hooded:'🥷'};
+const SHOPE=id=>(SHOP.find(s=>s.id===id)||{}).e||'';
+const numCode=n=>{let s='';for(let i=0;i<n;i++)s+=Math.floor(Math.random()*10);if(s[0]==='0')s='1'+s.slice(1);return s};
+const myCode=()=>P.code||(P.code=numCode(6),saveP(),P.code);
+function profDoc(f){const pd=P.home.pet;return{uid:f.uid,code:myCode(),nick:profile.nick,g:profile.g||'F',char:profile.char,tint:profile.tint||'#ffffff',age:AGE(),lights:P.lights||0,stars:starsEarned(),freed:ORDER.filter(isFreed).length,medals:(P.med||[]).length,album:P.album.length,
+ items:P.home.items.slice(),pet:pd?{t:pd.t,c:pd.c,n:pd.n,st:petStage()}:null,t:Date.now()}}
+let pubT=0,invUnsub=null,lastInv=Date.now();
+async function publish(force){if(!profile||!P)return;if(!force&&Date.now()-pubT<60000)return;pubT=Date.now();
+ try{const f=await fb();try{await f.set('players',myCode(),profDoc(f))}catch(e){if(String(e&&e.code).includes('permission')){P.code=numCode(6);saveP();await f.set('players',P.code,profDoc(f))}else throw e}
+  if(!invUnsub)invUnsub=f.watch('players',myCode(),d=>{const v=d&&d.invite;if(v&&v.t>lastInv&&Date.now()-v.t<180000){lastInv=v.t;onInvite(v)}})}catch(e){}}
+async function onInvite(v){await freeScreen();mode='card';chime();speak(`${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} לְשַׂחֵק!`,1.4);
+ const ok=await new Promise(r=>{$('qcard').innerHTML=`<div style="font-size:60px">🎮</div><h2>${v.from} ${v.g==='M'?'מַזְמִין':'מַזְמִינָה'} ${G('אוֹתְךָ','אוֹתָךְ')} לְשַׂחֵק!</h2><button class="go" id="ivY">✓ מִצְטָרְפִים</button><button class="opt" id="ivN">לֹא עַכְשָׁיו</button>`;$('qm').classList.add('on');$('ivY').onclick=()=>r(true);$('ivN').onclick=()=>r(false)});
+ $('qm').classList.remove('on');mode='world';if(ok)joinRoom(v.room)}
+const avatarH=(d,sz=40)=>`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.62)}px;background:${d.tint&&d.tint!=='#ffffff'?d.tint:'#EEF0F8'}">${CH_E[d.char]||'🙂'}</span>`;
+function friendCard(d){const pe=d.pet?(PETT[d.pet.t]||{}).e:'';return`<div class="fcard">${avatarH(d,54)}<div style="flex:1;text-align:start"><b style="font-size:18px">${d.nick}</b><div class="fst">💡 ${d.lights} · ⭐ ${d.stars} · ☀️ ${d.freed}/9 · 🏅 ${d.medals} · 📒 ${d.album}</div>${pe?`<div class="fst">${pe} ${d.pet.n} · ${PSTN[d.pet.st]||''}</div>`:''}${d.items&&d.items.length?`<div class="fst" style="font-size:18px">🏡 ${d.items.map(SHOPE).join(' ')}</div>`:''}</div></div>`}
+async function openFriends(){mode='menu';P.friends=P.friends||[];
+ const draw=async(msg)=>{$('qcard').innerHTML=`<h2>👫 הַחֲבֵרִים שֶׁלִּי</h2><div class="mycode">הַקּוֹד שֶׁלִּי: <b>${myCode()}</b><button class="opt" id="frShare" style="min-height:40px;padding:4px 12px">📤</button></div>
+  <div style="display:flex;gap:6px;width:100%"><input id="frIn" inputmode="numeric" maxlength="6" placeholder="קוֹד שֶׁל חָבֵר" style="flex:1;font-size:22px;padding:8px 12px;border-radius:14px;border:3px solid #E6E8F5;text-align:center;letter-spacing:4px"><button class="go" id="frAdd" style="padding:8px 14px">➕</button></div>
+  <div id="frMsg" style="font-size:14px;color:#FF5A1F;min-height:18px">${msg||''}</div><div id="frL" style="display:flex;flex-direction:column;gap:8px;width:100%;max-height:44vh;overflow-y:auto">${P.friends.length?'<div style="color:#4A5080">טוֹעֲנִים… ⏳</div>':'<div style="color:#4A5080;font-size:15px">עוֹד אֵין חֲבֵרִים. מְבַקְּשִׁים מֵחָבֵר אֶת הַקּוֹד שֶׁלּוֹ וּמוֹסִיפִים אוֹתוֹ כָּאן!</div>'}</div>
+  <div style="display:flex;gap:8px"><button class="go" id="frPlay">🎮 מְשַׂחֲקִים יַחַד</button><button class="opt" id="frX">חֲזָרָה</button></div>`;$('qm').classList.add('on');
+  $('frX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('frPlay').onclick=()=>{$('qm').classList.remove('on');openPlayTogether()};
+  $('frShare').onclick=()=>{const t=`הַקּוֹד שֶׁלִּי בַּכְּפָר שֶׁל לוּמִי: ${myCode()}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(myCode());toast('📋 הַקּוֹד הוֹעֲתַק',1800)}catch(e){}}};
+  $('frAdd').onclick=async()=>{const c=$('frIn').value.replace(/\D/g,'');if(c.length!==6){$('frMsg').textContent='הַקּוֹד צָרִיךְ 6 סְפָרוֹת';return}if(c===myCode()){$('frMsg').textContent='זֶה הַקּוֹד שֶׁלְּךָ 🙂';return}
+   try{const f=await fb();const d=await f.get('players',c);if(!d){$('frMsg').textContent='לֹא מָצָאנוּ חָבֵר עִם הַקּוֹד הַזֶּה';boing();return}if(!P.friends.includes(c))P.friends.push(c);saveP();chime();speak(`${d.g==='M'?'חָבֵר חָדָשׁ':'חֲבֵרָה חֲדָשָׁה'}: ${d.nick}!`,1.4);draw()}catch(e){$('frMsg').textContent='אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע'}};
+  if(!P.friends.length)return;try{const f=await fb();publish(true);const docs=await Promise.all(P.friends.map(c=>f.get('players',c).catch(()=>null)));const L=$('frL');if(!L)return;L.innerHTML='';
+   docs.forEach((d,i)=>{const c=P.friends[i];const w=document.createElement('div');w.className='fwrap';if(!d){w.innerHTML=`<div class="fcard">❔ ${c}</div>`}else{w.innerHTML=friendCard(d)+`<div style="display:flex;gap:6px;justify-content:flex-end"><button class="opt fInv" style="min-height:40px;padding:4px 12px">🎮 לְהַזְמִין</button><button class="opt fDel" style="min-height:40px;padding:4px 10px">🗑️</button></div>`;
+    w.querySelector('.fInv').onclick=async()=>{$('qm').classList.remove('on');const rc=await createRoom();if(rc)try{await f.upd('players',c,{invite:{room:rc,from:profile.nick,g:profile.g||'F',t:Date.now()}});toast(`📨 הַהַזְמָנָה נִשְׁלְחָה לְ${d.nick}`,2500)}catch(e){}}}
+    const del=w.querySelector('.fDel');if(del)del.onclick=()=>{if(del.dataset.s){P.friends=P.friends.filter(x=>x!==c);saveP();draw()}else{del.dataset.s=1;del.textContent='לִמְחֹק?'}};L.appendChild(w)})}catch(e){const L=$('frL');if(L)L.innerHTML='<div style="color:#FF5A1F">אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע</div>'}};
+ draw()}
+/* rooms */
+let ROOM=null;const MPR=8,MPT=20000;
+function openPlayTogether(){mode='menu';$('qcard').innerHTML=`<div style="font-size:54px">🎮</div><h2>מְשַׂחֲקִים יַחַד</h2><div style="font-size:15px;color:#4A5080">כׇּל אֶחָד מְשַׂחֵק מֵהַמַּכְשִׁיר שֶׁלּוֹ, עִם שְׁאֵלוֹת שֶׁמַּתְאִימוֹת לוֹ</div>
+ <button class="go" id="ptNew">✨ פּוֹתְחִים חֶדֶר</button><div style="display:flex;gap:6px;width:100%"><input id="ptIn" inputmode="numeric" maxlength="4" placeholder="קוֹד חֶדֶר" style="flex:1;font-size:22px;padding:8px;border-radius:14px;border:3px solid #E6E8F5;text-align:center;letter-spacing:6px"><button class="opt" id="ptJoin">🔑 מִצְטָרְפִים</button></div><div id="ptMsg" style="color:#FF5A1F;min-height:18px;font-size:14px"></div><button class="opt" id="ptX">חֲזָרָה</button>`;$('qm').classList.add('on');
+ $('ptX').onclick=()=>{$('qm').classList.remove('on');mode='world'};$('ptNew').onclick=()=>{$('qm').classList.remove('on');createRoom()};
+ $('ptJoin').onclick=()=>{const c=$('ptIn').value.replace(/\D/g,'');if(c.length!==4){$('ptMsg').textContent='קוֹד הַחֶדֶר הוּא 4 סְפָרוֹת';return}$('qm').classList.remove('on');joinRoom(c)}}
+const meM=f=>({nick:profile.nick,g:profile.g||'F',char:profile.char,tint:profile.tint||'#ffffff',score:0,ans:0,ok:false,at:0,j:Date.now()});
+async function createRoom(){try{const f=await fb();let rc=numCode(4),g=0;while(g++<5&&await f.get('rooms',rc))rc=numCode(4);await f.set('rooms',rc,{host:f.uid,state:'lobby',round:0,rt:0,t:Date.now(),members:{[f.uid]:meM(f)}},false);enterRoom(rc);return rc}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2600);mode='world';return null}}
+async function joinRoom(rc){try{const f=await fb();const r=await f.get('rooms',rc);if(!r||r.state==='done'){toast('לֹא מָצָאנוּ חֶדֶר עִם הַקּוֹד הַזֶּה',2600);mode='world';return}if(r.state!=='lobby'){toast('הַמִּשְׂחָק בַּחֶדֶר כְּבָר הִתְחִיל',2600);mode='world';return}
+ await f.upd('rooms',rc,{[`members.${f.uid}`]:meM(f)});enterRoom(rc)}catch(e){toast('אֵין חִבּוּר לָאִינְטֶרְנֶט כָּרֶגַע 📶',2600);mode='world'}}
+async function enterRoom(rc){const f=await fb();mode='game';musMood('game');let el=$('mp');if(!el){el=document.createElement('div');el.id='mp';document.body.appendChild(el)}el.classList.add('on');
+ ROOM={rc,f,data:null,shown:0,q:null,unsub:null,tick:null,answered:0,ended:false};ROOM.unsub=f.watch('rooms',rc,d=>{if(!ROOM||ROOM.rc!==rc)return;ROOM.data=d;mpRender()});
+ ROOM.tick=setInterval(mpHost,1000)}
+function leaveRoom(){if(!ROOM)return;const{f,rc,data}=ROOM;try{ROOM.unsub&&ROOM.unsub()}catch(e){}clearInterval(ROOM.tick);
+ if(data&&data.state!=='done'){if(data.host===f.uid)f.upd('rooms',rc,{state:'done',closed:true}).catch(()=>{});else f.upd('rooms',rc,{[`members.${f.uid}`]:f.delField()}).catch(()=>{})}
+ ROOM=null;$('mp').classList.remove('on');stopSpeech();musMood('world');mode='world'}
+function mpPlayers(d){return Object.entries(d.members||{}).sort((a,b)=>a[1].j-b[1].j)}
+function mpBar(d){return`<div class="mpbar">${mpPlayers(d).map(([u,m])=>`<div class="mpp ${u===ROOM.f.uid?'me':''}">${avatarH(m,38)}<b>${m.nick}</b><span>⭐ ${m.score}${d.state==='play'?(m.ans===d.round?' ✅':' ⏳'):''}</span></div>`).join('')}</div>`}
+function mpRender(){if(!ROOM)return;const d=ROOM.data,el=$('mp'),f=ROOM.f;
+ if(!d||d.closed){el.innerHTML=`<div class="mpc"><h2>הַחֶדֶר נִסְגַּר 👋</h2><button class="go" id="mpX">חֲזָרָה לַכְּפָר</button></div>`;$('mpX').onclick=leaveRoom;return}
+ if(!d.members||!d.members[f.uid]){el.innerHTML=`<div class="mpc"><h2>יָצָאתָ מֵהַחֶדֶר</h2><button class="go" id="mpX">חֲזָרָה</button></div>`;$('mpX').onclick=leaveRoom;return}
+ const host=d.host===f.uid,n=mpPlayers(d).length;
+ if(d.state==='lobby'){el.innerHTML=`<div class="mptop"><button id="mpX" class="mpx">✕</button><b>🎮 מְשַׂחֲקִים יַחַד</b><span></span></div><div class="mpc"><div style="font-size:16px;color:#4A5080">קוֹד הַחֶדֶר</div><div class="rcode">${ROOM.rc}</div><div style="font-size:15px;color:#4A5080">חֲבֵרִים מִצְטָרְפִים עִם הַקּוֹד הַזֶּה</div>${mpBar(d)}
+   ${host?(n>=2?'<button class="go" id="mpGo">▶ מַתְחִילִים!</button>':'<div style="color:#4A5080">מְחַכִּים לַחֲבֵרִים… ⏳</div>'):'<div style="color:#4A5080">מְחַכִּים שֶׁהַמְּאָרֵחַ יַתְחִיל… ⏳</div>'}</div>`;
+  $('mpX').onclick=leaveRoom;if($('mpGo'))$('mpGo').onclick=()=>f.upd('rooms',ROOM.rc,{state:'play',round:1,rt:Date.now()});return}
+ if(d.state==='play'){if(ROOM.shown!==d.round){ROOM.shown=d.round;const TT=ALLOWED().filter(t=>!['read','story','sent'].includes(t));ROOM.q=genOK(rnd(TT),diffNow());ROOM.answered=0;mpQuestion();speak(ROOM.q.say,1.3)}
+  const b=$('mpBarW');if(b)b.innerHTML=mpBar(d);return}
+ if(d.state==='done'&&!ROOM.ended){ROOM.ended=true;const L=mpPlayers(d).sort((a,b)=>b[1].score-a[1].score);const rank=L.findIndex(([u])=>u===f.uid);const medal=['🥇','🥈','🥉'];
+  el.innerHTML=`<div class="mpc"><div style="font-size:60px">🏆</div><h2>כׇּל הַכָּבוֹד לְכֻלָּם!</h2>${L.map(([u,m],i)=>`<div class="mpp row ${u===f.uid?'me':''}"><span style="font-size:30px">${medal[i]||'⭐'}</span>${avatarH(m,40)}<b>${m.nick}</b><span>⭐ ${m.score}</span></div>`).join('')}<button class="go" id="mpX">חֲזָרָה לַכְּפָר</button></div>`;
+  fanfare();confetti($('mpX'),true);const k=rank===0?4:2;setTimeout(()=>addStars(k),800);bump('team');saveP();$('mpX').onclick=leaveRoom}}
+function mpQuestion(){const q=ROOM.q,el=$('mp'),d=ROOM.data;el.innerHTML=`<div class="mptop"><button id="mpX" class="mpx">✕</button><b>שְׁאֵלָה ${d.round} / ${MPR}</b><span id="mpTm"></span></div><div id="mpBarW">${mpBar(d)}</div>
+  <div class="mpq"><button id="mpSay" class="mpsay">🔊</button><div class="mphd">${q.head||''}</div><div class="mppic">${q.cmp||q.pic||''}</div>${q.text?`<div class="mptx" ${q.ltr?'dir="ltr"':''}>${q.text}</div>`:''}</div><div class="mpopts" ${q.ltrOpts?'dir="ltr"':''}></div><div id="mpFb" class="mpfb"></div>`;
+ $('mpX').onclick=leaveRoom;$('mpSay').onclick=()=>speak(q.again||q.say,1.3);const box=el.querySelector('.mpopts');
+ q.opts.forEach(o=>{const b=document.createElement('button');b.className='gopt'+(o.heb?' heb':'')+(o.big?' big':'');b.textContent=o.lab;b.onclick=async()=>{if(ROOM.answered===d.round)return;ROOM.answered=d.round;const ok=String(o.v)===String(q.ans);
+  box.querySelectorAll('button').forEach(x=>{x.disabled=true;if(String(x.textContent)===String((q.opts.find(y=>String(y.v)===String(q.ans))||{}).lab))x.classList.add('good')});if(ok){chime();confetti(b,false);$('mpFb').textContent=rnd(PRAISE());bump('ok')}else{b.classList.add('bad');boing();$('mpFb').textContent='לֹא נוֹרָא! מְחַכִּים לַשְּׁאֵלָה הַבָּאָה'}
+  try{await ROOM.f.upd('rooms',ROOM.rc,{[`members.${ROOM.f.uid}.ans`]:d.round,[`members.${ROOM.f.uid}.ok`]:ok,[`members.${ROOM.f.uid}.at`]:Date.now()})}catch(e){}};box.appendChild(b)})}
+async function mpHost(){if(!ROOM||!ROOM.data)return;const d=ROOM.data,f=ROOM.f;const tm=$('mpTm');if(tm&&d.state==='play')tm.textContent='⏱️ '+Math.max(0,Math.ceil((MPT-(Date.now()-d.rt))/1000));
+ if(d.host!==f.uid||d.state!=='play'||ROOM.busy)return;const M=mpPlayers(d);const all=M.every(([u,m])=>m.ans===d.round);if(!all&&Date.now()-d.rt<MPT)return;ROOM.busy=true;
+ const right=M.filter(([u,m])=>m.ans===d.round&&m.ok).sort((a,b)=>a[1].at-b[1].at);const up={};right.forEach(([u,m],i)=>{up[`members.${u}.score`]=(m.score||0)+(i===0?2:1)});
+ if(d.round>=MPR)up.state='done';else{up.round=d.round+1;up.rt=Date.now()+1500}try{await new Promise(r=>setTimeout(r,1400));await f.upd('rooms',ROOM.rc,up)}catch(e){}ROOM&&(ROOM.busy=false)}
 
 /* ---------- dynamic weather + day/night ---------- */
 const WX={type:'clear',next:70,rain:0,snow:0,wind:0,cloud:0,storm:0,flash:0,thunderT:5};
@@ -1701,6 +1796,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="a9a96fd6";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="d1ac3ed2";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
