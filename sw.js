@@ -5,6 +5,6 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 const timeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
  const page=e.request.mode==='navigate'||u.pathname.endsWith('.html')||u.pathname.endsWith('/');
- if(u.pathname.endsWith('sw.js'))return;
- if(page){e.respondWith((async()=>{const c=await caches.open(PAGE);try{const r=await timeout(fetch(e.request,{cache:'no-cache'}),5000);if(r.ok)c.put('./',r.clone());return r}catch(x){return(await c.match('./'))||(await caches.match(e.request,{ignoreSearch:true}))||Response.error()}})());return}
+ if(u.pathname.endsWith('sw.js')||u.pathname.endsWith('version.json'))return;
+ if(page){e.respondWith((async()=>{const c=await caches.open(PAGE);try{const r=await timeout(fetch(e.request,{cache:'no-cache'}),9000);if(r.ok)c.put('./',r.clone());return r}catch(x){return(await c.match('./'))||(await caches.match(e.request,{ignoreSearch:true}))||Response.error()}})());return}
  e.respondWith(caches.open(ASSET).then(c=>c.match(e.request,{ignoreSearch:true}).then(hit=>{const net=fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r});if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net})))});
