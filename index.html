@@ -112,7 +112,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:var(--ink)}
 i.cf{position:fixed;width:11px;height:15px;border-radius:3px;z-index:60;pointer-events:none;transition:transform .9s cubic-bezier(.2,.7,.4,1),opacity .9s ease-in}
 #rainB{position:fixed;top:calc(env(safe-area-inset-top) + 118px);left:50%;transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:10px;background:rgba(255,255,255,.95);border:4px solid #9EE7FF;border-radius:22px;padding:6px 14px;font:800 17px 'Noto Sans Hebrew',sans-serif;color:#1D2150;box-shadow:0 5px 0 rgba(29,33,80,.2);text-align:center}#rainB small{font-weight:600;font-size:13px}#rainB b{font-size:20px;color:#3DBE6E}
 #fish{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(max(10px,env(safe-area-inset-top)) + 8px) 12px 16px;background:linear-gradient(#BFEAFF 0,#BFEAFF 26%,#3FA9E8 26%,#1E6FB8 100%)}#fish.on{display:flex}
-#fish .ftop,#race .ftop,#kit .ftop,#pho .ftop{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:560px;font:800 20px 'Noto Sans Hebrew',sans-serif;color:#1D2150}#fish .ftop button,#race .ftop button,#kit .ftop button,#pho .ftop button{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px}
+#fish .ftop,#race .ftop,#kit .ftop,#pho .ftop,#mini2 .ftop{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:560px;font:800 20px 'Noto Sans Hebrew',sans-serif;color:#1D2150}#fish .ftop button,#race .ftop button,#kit .ftop button,#pho .ftop button,#mini2 .ftop button{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px}
 #fsQ{display:flex;align-items:center;gap:10px;background:#fff;border-radius:24px;padding:6px 16px;font-size:44px;box-shadow:0 5px 0 rgba(29,33,80,.2)}#fsQ button{font-size:26px;background:#FFD23F;border-radius:50%;width:48px;height:48px}
 #fsW{position:relative;flex:1;width:100%;max-width:560px;overflow:hidden;border-radius:26px}
 #fsHook{position:absolute;top:-6px;left:50%;font-size:30px;transform:translateX(-50%)}
@@ -179,11 +179,47 @@ body.phmode>*:not(#pho):not(#qm):not(#toast):not(#c){visibility:hidden!important
 #ptrs{position:fixed;inset:0;pointer-events:none;z-index:14}
 .ptr{position:absolute;transform:translate(-50%,-50%);display:none;align-items:center;gap:4px;background:rgba(255,255,255,.95);border:3px solid #4FB8FF;border-radius:20px;padding:2px 10px 2px 4px;font:700 13px 'Noto Sans Hebrew',sans-serif;color:#1D2150;box-shadow:0 3px 0 rgba(29,33,80,.2);white-space:nowrap}
 .ptr .pa{font-style:normal;font-size:20px;display:inline-block;line-height:1}.ptr .pe{font-size:20px}.ptr.on{transform:translate(-50%,-140%)}
+
+#mini2{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;gap:8px;padding:calc(max(10px,env(safe-area-inset-top)) + 8px) 12px 14px;overflow-y:auto}#mini2.on{display:flex}
+#mgBody{position:relative;flex:1;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#mgFb{min-height:30px;font:800 20px 'Noto Sans Hebrew',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(29,33,80,.5);text-align:center}
+.mgq{width:100%}.mgT{font:800 22px 'Noto Sans Hebrew',sans-serif;color:#1D2150;background:rgba(255,255,255,.9);border-radius:18px;padding:6px 16px;text-align:center}
+.mgOpts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%}
+.mgB{min-width:86px;min-height:76px;padding:6px 12px;border-radius:20px;background:#fff;border:4px solid #fff;font:800 30px 'Noto Sans Hebrew',sans-serif;color:#1D2150;box-shadow:0 6px 0 rgba(29,33,80,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .15s}
+.mgB.heb{font-size:28px}.mgB.big{font-size:44px}.mgB.small{min-height:48px;min-width:56px;font-size:20px}
+.mgB.ok,.mgCard.ok{background:#3DBE6E!important;color:#fff;border-color:#fff}.mgB.no{background:#FF8A8A!important;opacity:.6}.mgB.hint{animation:mgPulse .8s infinite}@keyframes mgPulse{50%{transform:scale(1.1);box-shadow:0 0 0 6px #FFD23F}}
+.mgLocks{font-size:40px;letter-spacing:6px}.mgHuge{font-size:96px;line-height:1}.pop{animation:ktB .5s 3}
+.keys .mgB{background:#FFF3B0;border-color:#E0B000}
+.targets .mgB{width:104px;height:104px;border-radius:50%;background:radial-gradient(#fff 0 22%,#E5383B 23% 42%,#fff 43% 60%,#E5383B 61% 78%,#fff 79%);text-shadow:0 0 6px #fff,0 0 6px #fff;animation:mgSway 2.4s ease-in-out infinite alternate;position:relative}
+@keyframes mgSway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}.mgArrow{position:absolute;font-size:34px;top:-10px;right:-10px;font-style:normal}
+.mgShop{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:22px;padding:10px 26px;box-shadow:0 5px 0 rgba(29,33,80,.2)}.mgTag{font:900 34px 'Noto Sans Hebrew',sans-serif;color:#E5383B;background:#FFF3B0;border-radius:12px;padding:0 14px}
+.mgPurse{min-height:56px;width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;background:rgba(255,255,255,.6);border-radius:18px;padding:6px;font:700 15px 'Noto Sans Hebrew',sans-serif}
+.coin{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:radial-gradient(#FFE58A,#D9A400);border:3px solid #B8860B;font:900 20px 'Noto Sans Hebrew',sans-serif;color:#5A3D00}.coin.c10{width:52px;height:52px;background:radial-gradient(#F2F2F2,#B9BDC6);border-color:#8A8FA0;color:#333}.coin.c5{background:radial-gradient(#EFEFEF,#C0C4CC);border-color:#8A8FA0;color:#333}
+.coins .mgB{min-width:0;min-height:0;padding:0;width:68px;height:68px;border-radius:50%}.mgRow{display:flex;gap:12px;align-items:center}
+.mgEnv{display:flex;align-items:center;gap:10px;background:#fff;border-radius:20px;padding:6px 18px;font-size:56px;box-shadow:0 5px 0 rgba(29,33,80,.2);transition:transform .5s,opacity .5s}.mgEnv.fly{transform:translateY(120px) scale(.4);opacity:0}.mgEnv .mgSay{font-size:26px;background:none}
+.box .bx{font-size:36px}.nest{min-width:130px;min-height:96px;border-radius:50% 50% 46% 46%;background:#C98B4E!important;border-color:#8A5A2B!important}.eg{font-size:22px;line-height:1.1;max-width:120px;display:flex;flex-wrap:wrap;justify-content:center}
+.mgNum{color:#E5383B;font-size:30px}.mgBigSay{font-size:64px;width:120px;height:120px;border-radius:50%;background:#fff;box-shadow:0 6px 0 rgba(29,33,80,.25)}
+.mgSeq{display:flex;gap:8px;align-items:center}.pad{display:inline-flex;align-items:center;justify-content:center;width:64px;height:52px;border-radius:50%;background:#3DBE6E;color:#fff;font:900 24px 'Noto Sans Hebrew',sans-serif;box-shadow:0 4px 0 #1F7A42}.pad.q{background:#9BE1B0}
+.pads .mgB{border-radius:50%;background:#3DBE6E;color:#fff;border-color:#9BE1B0;width:96px;height:80px}
+.mgPond{position:relative;width:100%;height:42vh;max-height:330px;border-radius:50%/40%;background:radial-gradient(#7FD0FF,#2F86C8);box-shadow:inset 0 -10px 0 rgba(0,0,0,.12)}.duck{position:absolute;font-size:36px;animation:mgBob 2s ease-in-out infinite}@keyframes mgBob{50%{transform:translateY(-6px) rotate(-6deg)}}
+.mgCards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.mgCard{position:relative;aspect-ratio:3/4;border-radius:14px;background:#fff;font:800 28px 'Noto Sans Hebrew',sans-serif;color:#1D2150;box-shadow:0 4px 0 rgba(0,0,0,.25);overflow:hidden}
+.mgCard .fr{display:none;word-break:break-all;font-size:24px;padding:2px}.mgCard .bk{font-size:34px}.mgCard.up .fr{display:block}.mgCard.up .bk{display:none}.mgCard.up{background:#FFF3B0}
+.mgOwl{font-size:80px;line-height:1;animation:mgBob 2.4s infinite}#mini2 .mgq .mptx{white-space:normal}
+.mgMix{display:flex;align-items:center;gap:8px;font:900 34px 'Noto Sans Hebrew',sans-serif;color:#fff}.flask{display:flex;flex-direction:column;align-items:center;gap:2px}.flask span{width:64px;height:76px;border-radius:12px 12px 32px 32px;border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:32px;background:rgba(255,255,255,.3)}.flask b{font-size:18px}
+.potion .dot{width:46px;height:46px;border-radius:50%;border:3px solid #1D2150}.potion{font-size:20px}
+.mgGhost{font:800 34px 'Noto Sans Hebrew',sans-serif;color:rgba(255,255,255,.55)}.mgSlots{display:flex;gap:8px}.slot{width:58px;height:66px;border-radius:14px;background:rgba(255,255,255,.25);border:3px dashed #fff;display:flex;align-items:center;justify-content:center;font:900 34px 'Noto Sans Hebrew',sans-serif;color:#1D2150}.slot.ok{background:#FFF3B0;border-style:solid}
+.tiles .mgB{min-width:70px;min-height:70px}.mgB.used{opacity:.25}.tile.no{animation:rcSh .4s}
+.mgTrack{display:flex;align-items:center;gap:4px;min-height:64px;width:100%;border-bottom:6px solid #5A3D20;padding:0 6px;font-size:44px;transition:transform 1.4s ease-in}.mgTrack.go{transform:translateX(120%)}.mgTrack .car{display:inline-flex;align-items:center;justify-content:center;min-width:50px;height:44px;border-radius:8px;background:#C0392B;color:#fff;font:900 20px 'Noto Sans Hebrew',sans-serif}
+.wag .mgB{background:#FFE3C2;border-color:#C0392B}
+.rocks .mgB{background:#9A8C7E;border-color:#6E6255;color:#fff;border-radius:40% 50% 45% 55%;min-width:100px;min-height:90px}.gem{font-size:50px}.mgGems{font-size:26px;color:#fff;font-weight:800}
+.balloons .mgB{width:96px;height:118px;border-radius:50% 50% 46% 46%/56% 56% 44% 44%;background:var(--bc)!important;border:none;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);animation:mgFloat 3s ease-in-out infinite;position:relative}.balloons .mgB::after{content:'';position:absolute;bottom:-26px;left:50%;width:2px;height:26px;background:#555}
+@keyframes mgFloat{50%{transform:translateY(-14px)}}.balloons .mgB.pop{animation:none;transform:scale(1.2);background:transparent!important}.balloons .mgB.pop::after{display:none}
+.mgDrums{display:grid;grid-template-columns:1fr 1fr;gap:16px}.drum{width:130px;height:110px;border-radius:50%/40%;background:var(--dc);color:#fff;font:900 40px 'Noto Sans Hebrew',sans-serif;border:6px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.3);transition:transform .1s}.drum.hit{transform:scale(1.12);filter:brightness(1.4)}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 06.12 17:26</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 06.12 19:22</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -367,6 +403,17 @@ const D=[
 const DM=Object.fromEntries(D.map(d=>[d.id,d]));
 const RW=200,LAKE={x:-135,z:0,r:33};const HOME={x:60,z:20};
 const STN=[{id:'race',x:42,z:-42,r:5,e:'🏎️',name:'מֵרוֹץ הַמְּכוֹנִיּוֹת',col:0x5A6178,roof:0xE5383B,info:'נוֹסְעִים דֶּרֶךְ הַשַּׁעַר עִם הַתְּשׁוּבָה הַנְּכוֹנָה'},{id:'kitchen',x:-44,z:32,r:5,e:'👵',name:'הַמִּטְבָּח שֶׁל סָבְתָא לֵאָה',col:0xF5D7A1,roof:0xFF8A00,info:'קוֹרְאִים מַתְכּוֹן, סוֹפְרִים וּמְבַשְּׁלִים פִּנּוּק לַחַיָּה'},{id:'photo',x:26,z:46,r:4.5,e:'📸',name:'תָּא הַצִּילּוּם',col:0xFFC6E0,roof:0xB66BFF,info:''},{id:'hide',x:-50,z:-14,r:4.5,e:'🙈',name:'מַחְבּוֹאִים',col:0xBFE8A6,roof:0x2FA35E,info:'מוֹצְאִים אֶת מִי שֶׁהִתְחַבֵּא. חַם זֶה קָרוֹב!'}];
+{const AG={castle:[['chest','🗝️','חֲדַר הָאוֹצָר','עוֹנִים נָכוֹן וּפוֹתְחִים אֶת הַמַּנְעוּלִים'],['archery','🏹','מִטְוַח הַחִצִּים','קוֹלְעִים לַמַּטָּרָה הַנְּכוֹנָה']],
+ town:[['shop','🛒','הַמַּכֹּלֶת','מְשַׁלְּמִים בְּדִיּוּק כַּמָּה שֶׁצָּרִיךְ'],['mail','📮','סְנִיף הַדֹּאַר','שׁוֹלְחִים כָּל מִכְתָּב לַתֵּבָה הַנְּכוֹנָה']],
+ farm:[['eggs','🥚','לוּל הַבֵּיצִים','מוֹצְאִים אֶת הַקֵּן עִם מִסְפַּר הַבֵּיצִים הַנָּכוֹן'],['animals','🐄','מִי עוֹשֶׂה מָה?','שׁוֹמְעִים קוֹל וּמְנַחֲשִׁים אֶת הַחַיָּה']],
+ lake:[['frog','🐸','קְפִיצוֹת הַצְּפַרְדֵּעַ','קוֹפְצִים לָעָלֶה עִם הַמִּסְפָּר הַבָּא'],['ducks','🦆','סְפִירַת בַּרְוָזִים','סוֹפְרִים אֶת הַבַּרְוָזִים בָּאֲגַם']],
+ forest:[['memory','🍄','זִכָּרוֹן בַּיַּעַר','מוֹצְאִים זוּגוֹת שֶׁל קְלָפִים'],['owl','🦉','חִידוֹת הַיַּנְשׁוּף','פּוֹתְרִים אֶת הַחִידוֹת שֶׁל הַיַּנְשׁוּף']],
+ magic:[['potion','🧪','שִׁקּוּי הַצְּבָעִים','מְעַרְבְּבִים צְבָעִים וְרוֹאִים מָה יוֹצֵא'],['spell','✨','לַחַשׁ הַקֶּסֶם','בּוֹנִים מִלָּה מֵאוֹתִיּוֹת']],
+ mine:[['train','🚂','רַכֶּבֶת הַמִּכְרֶה','מְסַדְּרִים אֶת הַקְּרוֹנוֹת לְפִי הַסֵּדֶר'],['dig','💎','חֲפִירַת יַהֲלוֹמִים','שׁוֹבְרִים אֶת הַסֶּלַע הַנָּכוֹן וּמוֹצְאִים אוֹצָר']],
+ fest:[['balloons','🎈','פִּיצוּץ בָּלוֹנִים','מְפוֹצְצִים אֶת הַבָּלוֹן הַנָּכוֹן'],['drums','🥁','הַתֻּפִּים','זוֹכְרִים אֶת הַקֶּצֶב וּמְתוֹפְפִים']]};
+ const ROOF={castle:0x4A5DA8,town:0x6B7085,farm:0xC0392B,lake:0x1F7FBF,forest:0x2F7D3E,magic:0x7B5CD6,mine:0x8A5A2B,fest:0xFF5DA2};
+ for(const d of D){const L=AG[d.id];if(!L)continue;const base=Math.atan2(-d.x,-d.z);const PL={chest:[9,1.25],archery:[9,1.25],shop:[12,1.25],mail:[12,1.25],eggs:[9,1.25],animals:[9,.65],frog:[18,1.1],ducks:[9,1.25],memory:[12,1.25],owl:[12,1.25],potion:[15,1.1],spell:[9,1.25],train:[9,1.25],dig:[9,.65],balloons:[9,.65],drums:[9,.65]};
+ L.forEach((g,i)=>{const pl=PL[g[0]]||[9,.95];const a=base+(i?1:-1)*pl[1],R=d.r+pl[0];STN.push({id:g[0],e:g[1],name:g[2],info:g[3],x:d.x+Math.sin(a)*R,z:d.z+Math.cos(a)*R,r:4.5,col:0xF3E9D2,roof:ROOF[d.id],area:d.id})})}}
 const G=(m,f)=>profile&&profile.g==='M'?m:f;
 const NPCS=[
  {char:'Mage',item:'wand',d:'village',dx:-9,dz:-6,name:'סָבְתָא צִפִּי',icon:'🧶',col:'#FFD23F',pitch:1.1,idle:'Idle_B',
@@ -1616,7 +1663,7 @@ function genMath2(type,d,nOpt){const m=MS();const opts3=(ans,lo,hi,step=1)=>{con
  return null}
 
 /* ---------- medals ---------- */
-const MEDALS=[['ok100','✅','100 תְּשׁוּבוֹת','ok',100],['ok500','🏆','500 תְּשׁוּבוֹת','ok',500],['let50','🔤','50 אוֹתִיּוֹת','let',50],['mic20','🎤','קוֹרְאִים בְּקוֹל','mic',20],['fish30','🎣','דַּיָּגִים','fish',30],['hunt5','📜','בַּלָּשֵׁי רְמָזִים','hunt',5],['harv5','🥕','גַּנָּנִים','harv',5],['feed15','🐾','חָבֵר טוֹב','feed',15],['alb100','📒','אַסְפָנִים','alb',100],['day3','🔥','3 יָמִים בָּרֶצֶף','streak',3],['day7','🌟','7 יָמִים בָּרֶצֶף','streak',7],['free3','☀️','3 אֵזוֹרִים','free',3],['free9','👑','כׇּל הַכְּפָר','free',9],['rain10','🌧️','תּוֹפְסֵי אוֹתִיּוֹת','rain',10],['team3','👫','מְשַׂחֲקִים יַחַד','team',3],['race5','🏎️','נַהֲגֵי מֵרוֹץ','race',5],['cook9','👵','שֶׁפִים קְטַנִּים','cook',9],['hide5','🙈','בַּלָּשִׁים','hide',5],['photo5','📸','צַלָּמִים','photo',5]];
+const MEDALS=[['ok100','✅','100 תְּשׁוּבוֹת','ok',100],['ok500','🏆','500 תְּשׁוּבוֹת','ok',500],['let50','🔤','50 אוֹתִיּוֹת','let',50],['mic20','🎤','קוֹרְאִים בְּקוֹל','mic',20],['fish30','🎣','דַּיָּגִים','fish',30],['hunt5','📜','בַּלָּשֵׁי רְמָזִים','hunt',5],['harv5','🥕','גַּנָּנִים','harv',5],['feed15','🐾','חָבֵר טוֹב','feed',15],['alb100','📒','אַסְפָנִים','alb',100],['day3','🔥','3 יָמִים בָּרֶצֶף','streak',3],['day7','🌟','7 יָמִים בָּרֶצֶף','streak',7],['free3','☀️','3 אֵזוֹרִים','free',3],['free9','👑','כׇּל הַכְּפָר','free',9],['rain10','🌧️','תּוֹפְסֵי אוֹתִיּוֹת','rain',10],['team3','👫','מְשַׂחֲקִים יַחַד','team',3],['race5','🏎️','נַהֲגֵי מֵרוֹץ','race',5],['cook9','👵','שֶׁפִים קְטַנִּים','cook',9],['hide5','🙈','בַּלָּשִׁים','hide',5],['photo5','📸','צַלָּמִים','photo',5],['mg8','🧭','מְגַלֵּי הַמִּשְׂחָקִים','mgames',8],['mg16','🗺️','כָּל הַמִּשְׂחָקִים בָּעוֹלָם','mgames',16]];
 function stat(k){const s=P.st||{};return k==='fish'?P.fish||0:k==='harv'?P.harvest||0:k==='feed'?(P.home.pet&&P.home.pet.fed)||0:k==='alb'?P.album.length:k==='free'?ORDER.filter(isFreed).length:k==='streak'?(P.streak||0):s[k]||0}
 const bump=(k,n=1)=>{P.st=P.st||{};P.st[k]=(P.st[k]||0)+n};
 function dayStreak(){const t=today();if(P.lastDay===t)return;const y=new Date(Date.now()-864e5).toLocaleDateString('en-CA');P.streak=P.lastDay===y?(P.streak||0)+1:1;P.lastDay=t;saveP()}
@@ -1830,7 +1877,7 @@ async function openStation(id){if(mode!=='world')return;if(id==='photo')return o
  const seed=1+Math.floor(Math.random()*2e9);
  if(how==='team'){walkEvent({type:'play',game:id,seed});mgSet({s:seed,g:id,n:0,done:false});toast(`📨 הִזְמַנּוּ אֶת הַחֲבֵרִים לְ${s.name}`,2600)}
  runStation(id,{seed,mp:how==='team'})}
-function runStation(id,o){if(id==='race')return openRace(o);if(id==='kitchen')return openKitchen(o);if(id==='hide')return startHide(o)}
+function runStation(id,o){if(MINIS[id])return miniGame(id,o);if(id==='race')return openRace(o);if(id==='kitchen')return openKitchen(o);if(id==='hide')return startHide(o)}
 async function playInvite(ev){const s=STN.find(x=>x.id===ev.game);if(!s)return;await freeScreen();mode='card';chime();const verb=ev.g==='M'?'מַזְמִין':'מַזְמִינָה';speak(`${ev.nick} ${verb} ${G('אוֹתְךָ','אוֹתָךְ')} לְ${s.name}!`,1.4);
  const ok=await new Promise(r=>{$('qcard').innerHTML=`<div style="font-size:54px">${s.e}</div><h2>${ev.nick} ${verb} ${G('אוֹתְךָ','אוֹתָךְ')} לְשַׂחֵק יַחַד!</h2><div style="font-size:18px;font-weight:700">${s.name}</div><button class="go" id="piY">▶ מְשַׂחֲקִים יַחַד</button><button class="opt" id="piN">לֹא עַכְשָׁיו</button>`;$('qm').classList.add('on');$('piY').onclick=()=>r(true);$('piN').onclick=()=>r(false);setTimeout(()=>r(false),60000)});
  $('qm').classList.remove('on');mode='world';if(!ok){walkEvent({type:'no',to:ev.by});return}walkEvent({type:'yes',to:ev.by});mgSet({s:ev.seed,g:ev.game,n:0,done:false});runStation(ev.game,{seed:ev.seed,mp:true})}
@@ -2024,6 +2071,124 @@ setInterval(()=>{if(!profile||!P||!me)return;const s=appSig();if(s===APPSIG)retu
  if(WALK){const m=walkMe(),k=`members.${WALK.f.uid}`;WALK.f.upd('rooms',WALK.rc,{[k+'.nick']:m.nick,[k+'.char']:m.char,[k+'.tint']:m.tint,[k+'.item']:m.item,[k+'.pet']:m.pet}).catch(()=>{})}},2500);
 const avSig=m=>JSON.stringify([m.nick,m.char,m.tint,m.item,m.pet?[m.pet.t,m.pet.c,m.pet.n,m.pet.st]:0]);
 
+/* ================= batch 4: two special mini-games in every area ================= */
+const MINIS={};
+const mq=()=>genOK(rnd(ALLOWED().filter(t=>t!=='read')),diffNow());
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function numOpts(ans,k,lo){const s=new Set([ans]);let g=0;while(s.size<k&&g++<80){const v=ans+ri(-3,3);if(v>=(lo??0))s.add(v)}return shuf([...s])}
+function miniGame(id,o){if(mode!=='world')return;const C=MINIS[id],s=STN.find(x=>x.id===id);mode='game';musMood('game');
+ let el=$('mini2');if(!el){el=document.createElement('div');el.id='mini2';document.body.appendChild(el)}el.style.background=C.bg;
+ el.innerHTML=`<div class="ftop"><button id="mgX" aria-label="יציאה">✕</button><b>${s.e} ${s.name}</b><span id="mgN"></span></div><div id="mgBody"></div><div id="mgFb"></div>`;el.classList.add('on');
+ let alive=true,score=0;const N=C.N||5;
+ const A={body:$('mgBody'),alive:()=>alive,
+  say:(t,p)=>alive?Promise.resolve(speak(t,p||1.35)):Promise.resolve(),
+  fb:(t,c)=>{const f=$('mgFb');if(f){f.textContent=t;f.className=c===true?'good':c===false?'bad':''}},
+  qHead:q=>`<div class="mpq mgq"><button class="mpsay mgSay" aria-label="השמעה">🔊</button><div class="mphd">${q.head||''}</div><div class="mppic">${q.cmp||q.pic||''}</div>${q.text?`<div class="mptx" ${q.ltr?'dir="ltr"':''}>${q.text}</div>`:''}</div>`,
+  sayBtn:t=>{for(const b of A.body.querySelectorAll('.mgSay'))b.onclick=()=>speak(t,1.3)},
+  pick:(els,isRight,onOk)=>new Promise(res=>{let tries=0,done=false;els.forEach(e=>e.addEventListener('click',()=>{if(done||!alive)return;
+   if(isRight(e)){done=true;e.classList.add('ok');chime();A.fb(rnd(PRAISE()),true);onOk&&onOk(e);res(tries===0?1:0)}
+   else{tries++;boing();e.classList.add('no');e.disabled=true;A.fb('כִּמְעַט! נְנַסֶּה שׁוּב',false);if(tries>=2){const r=els.find(isRight);r&&r.classList.add('hint')}}}))}),
+  ask:(q,opt={})=>{A.body.innerHTML=(opt.top||'')+A.qHead(q)+`<div class="mgOpts ${opt.cls||''}" ${q.ltrOpts?'dir="ltr"':''}>${q.opts.map((x,i)=>`<button class="mgB ${x.heb?'heb':''} ${x.big?'big':''}" data-i="${i}" style="${opt.style?opt.style(i):''}">${opt.pre?opt.pre(i):''}<span>${x.lab}</span></button>`).join('')}</div>`+(opt.bot||'');
+   A.say(q.say,1.3);A.sayBtn(q.again||q.say);const bs=[...A.body.querySelectorAll('.mgOpts .mgB')];return A.pick(bs,b=>String(q.opts[+b.dataset.i].v)===String(q.ans),opt.onOk)}};
+ const close=()=>{el.classList.remove('on');stopSpeech();musMood('world');mode='world'};
+ $('mgX').onclick=()=>{alive=false;close();if(o.mp)mgSet({s:o.seed,g:id,n:0,done:true,quit:true,sc:-1e9,txt:'🚪'})};
+ (async()=>{if(C.intro)await A.say(C.intro);
+  for(let i=0;i<N&&alive;i++){$('mgN').textContent=`${i+1}/${N}`;A.fb('');const data=seeded(((o.seed>>>0)%1e9)*7+i*131+1,()=>C.make(i,N));const r=await C.play(data,A,i,N);if(!alive)return;score+=r;if(o.mp)mgSet({s:o.seed,g:id,n:i+1,done:false});await wait(C.gap??900)}
+  if(!alive)return;alive=false;close();const st=score>=N*.85?3:score>=N*.5?2:1;fanfare();addStars(st);bump(id);P.mgSeen=P.mgSeen||[];if(!P.mgSeen.includes(id)){P.mgSeen.push(id);bump('mgames')}saveP();setTimeout(checkMedals,2500);
+  const txt=`✅ ${score}/${N}`;speak(`${G('סִיַּמְתָּ','סִיַּמְתְּ')}! ${score} מִתּוֹךְ ${N}`,1.4);
+  if(o.mp){const mine={s:o.seed,g:id,n:N,done:true,sc:score*100,txt};mgSet(mine);await mpBoard(o.seed,mine,`${s.e} ${s.name}`)}else toast(`${s.e} ${txt} · ⭐ +${st}`,3200)})()}
+
+/* 🏰 castle */
+MINIS.chest={N:4,bg:'linear-gradient(#8FB3FF,#4A5DA8)',intro:'כָּל תְּשׁוּבָה נְכוֹנָה פּוֹתַחַת מַנְעוּל אֶחָד שֶׁל תֵּבַת הָאוֹצָר',make:()=>({q:mq()}),
+ play:async(d,A,i,N)=>{const r=await A.ask(d.q,{top:`<div class="mgLocks">${'🔓'.repeat(i)}${'🔒'.repeat(N-i)}</div>`,cls:'keys',pre:()=>'🗝️ '});const L=A.body.querySelector('.mgLocks');if(L)L.textContent='🔓'.repeat(i+1)+'🔒'.repeat(N-i-1);
+  if(i===N-1){await wait(500);A.body.innerHTML=`<div class="mgHuge pop">💰</div><div class="mgT">${G('פָּתַחְתָּ','פָּתַחְתְּ')} אֶת הָאוֹצָר!</div>`;confetti(A.body,true)}return r}};
+MINIS.archery={N:6,bg:'linear-gradient(#BFE3FF,#7BC47F)',intro:'קוֹלְעִים לַמַּטָּרָה עִם הַתְּשׁוּבָה הַנְּכוֹנָה',make:()=>({q:mq()}),
+ play:(d,A)=>A.ask(d.q,{cls:'targets',style:i=>`animation-delay:-${i*.7}s`,onOk:e=>{const a=document.createElement('i');a.className='mgArrow';a.textContent='🏹';e.appendChild(a)}})};
+/* 🏙️ town */
+const SHOPI=[['לֶחֶם','🍞'],['חָלָב','🥛'],['תַּפּוּחַ','🍎'],['גְּבִינָה','🧀'],['גְּלִידָה','🍦'],['עוּגִיָּה','🍪'],['מִיץ','🧃'],['בָּנָנָה','🍌'],['סֻכָּרִיָּה','🍬'],['כַּדּוּר','⚽'],['עִפָּרוֹן','✏️'],['בָּלוֹן','🎈']];
+MINIS.shop={N:4,bg:'linear-gradient(#FFF1D6,#C4C6D6)',intro:'בַּמַּכֹּלֶת מְשַׁלְּמִים בְּדִיּוּק אֶת הַמְּחִיר',
+ make:()=>{const a=AGE();const mx=a===5?4:a===6?8:Math.min(20,Math.max(10,AL().n));return{it:rnd(SHOPI),p:ri(a===5?1:2,mx),coins:a===5?[1]:a===6?[1,2,5]:[1,2,5,10]}},
+ play:(d,A)=>new Promise(res=>{let paid=[],tries=0;const nm=txtOK(d.it[0])?d.it[0]:'';
+  A.body.innerHTML=`<div class="mgShop"><div class="mgHuge">${d.it[1]}</div>${nm?`<div class="mgT">${nm}</div>`:''}<div class="mgTag" dir="ltr">₪${d.p}</div></div><div class="mgPurse" id="mgPaid"></div><div class="mgOpts coins">${d.coins.map(c=>`<button class="mgB coin c${c}" data-c="${c}">${c}</button>`).join('')}</div><div class="mgRow"><button class="mgB small" id="mgUndo">↩️</button><button class="go" id="mgPay">💳 לְשַׁלֵּם</button></div>`;
+  const draw=()=>{$('mgPaid').innerHTML=paid.map(c=>`<span class="coin c${c}">${c}</span>`).join('')||'<span style="opacity:.5">🪙 שָׂמִים כָּאן מַטְבְּעוֹת</span>'};draw();
+  A.say(`${nm?nm+' עוֹלֶה':'זֶה עוֹלֶה'} ${d.p} שְׁקָלִים. ${G('שַׁלֵּם','שַׁלְּמִי')} בְּדִיּוּק!`,1.3);
+  for(const b of A.body.querySelectorAll('[data-c]'))b.onclick=()=>{if(paid.length<20){paid.push(+b.dataset.c);draw();tick3()}};$('mgUndo').onclick=()=>{paid.pop();draw()};
+  $('mgPay').onclick=()=>{const s=paid.reduce((a,b)=>a+b,0);if(s===d.p){chime();A.fb(`${rnd(PRAISE())} ${s} = ${d.p}`,true);res(tries===0?1:0)}else{tries++;boing();A.fb(s<d.p?`חָסֵר עוֹד ${d.p-s}`:`זֶה יוֹתֵר מִדַּי (${s})`,false)}}})};
+MINIS.mail={N:6,bg:'linear-gradient(#DDE8FF,#9EB6E8)',intro:'שׁוֹלְחִים כָּל מִכְתָּב לַתֵּבָה הַנְּכוֹנָה',
+ make:()=>{const f=fishTask();return{ans:f.ans,opts:shuf([f.ans,...shuf(f.wrong).slice(0,AGE()===5?2:3)]),pic:f.pic,say:f.say.replace(/^תִּפְסוּ אֶת הַדָּג( עִם)?/,(m,x)=>x?'שִׁלְחוּ אֶת הַמִּכְתָּב לַתֵּבָה עִם':'שִׁלְחוּ אֶת הַמִּכְתָּב לַתֵּבָה שֶׁל')}},
+ play:(d,A)=>{A.body.innerHTML=`<div class="mgEnv"><span>✉️</span><b>${d.pic}</b><button class="mgSay" aria-label="השמעה">🔊</button></div><div class="mgOpts boxes">${d.opts.map(x=>`<button class="mgB box" data-v="${x}"><span class="bx">📮</span><span>${x}</span></button>`).join('')}</div>`;A.say(d.say);A.sayBtn(d.say);
+  return A.pick([...A.body.querySelectorAll('.box')],b=>b.dataset.v===String(d.ans),()=>A.body.querySelector('.mgEnv').classList.add('fly'))}};
+/* 🌾 farm */
+MINIS.eggs={N:6,bg:'linear-gradient(#FFF6C8,#E8C66B)',make:()=>{const a=AGE(),mx=a===5?5:a===6?8:Math.min(12,AL().n);const n=ri(1,mx);const cs=numOpts(n,a===5?3:4,1);let lab=String(n);if(a>=7&&n>=3&&Math.random()<.4){const x=ri(1,n-1);lab=`${x}+${n-x}`}return{n,cs,lab}},
+ play:(d,A)=>{A.body.innerHTML=`<div class="mgT">🪺 אֵיפֹה הַקֵּן עִם <b class="mgNum" dir="ltr">${d.lab}</b> בֵּיצִים?</div><div class="mgOpts nests">${d.cs.map(c=>`<button class="mgB nest" data-c="${c}"><span class="eg">${'🥚'.repeat(c)}</span></button>`).join('')}</div>`;
+  A.say(`אֵיפֹה הַקֵּן עִם ${d.lab.includes('+')?d.lab.replace('+',' וְעוֹד '):d.lab} בֵּיצִים?`);return A.pick([...A.body.querySelectorAll('.nest')],b=>+b.dataset.c===d.n)}};
+const ANIM=[['פָּרָה','🐄','מוּ מוּ'],['כֶּבֶשׂ','🐑','מֶה מֶה'],['תַּרְנְגוֹל','🐓','קוּקוּרִיקוּ'],['כֶּלֶב','🐕','הַב הַב'],['חָתוּל','🐈','מְיָאוּ'],['בַּרְוָז','🦆','גָּע גָּע'],['חֲמוֹר','🫏','אִי-אָה, אִי-אָה'],['צְפַרְדֵּעַ','🐸','קְוָה קְוָה'],['סוּס','🐎','אִיהִיהִי'],['דְּבוֹרָה','🐝','בְּזְזְזְז'],['נָחָשׁ','🐍','סְסְסְסְס'],['יַנְשׁוּף','🦉','הוּ הוּ']];
+MINIS.animals={N:6,bg:'linear-gradient(#DFF5C8,#9BD46B)',intro:'שׁוֹמְעִים אֶת הַקּוֹל, וּמְנַחֲשִׁים מִי עוֹשֶׂה אוֹתוֹ',make:()=>{const t=rnd(ANIM);return{t,opts:shuf([t,...shuf(ANIM.filter(x=>x!==t)).slice(0,AGE()===5?2:3)])}},
+ play:(d,A)=>{const words=AGE()>=6&&d.opts.every(x=>txtOK(x[0]));const sp=()=>A.say(`${d.t[2]}! מִי עוֹשֶׂה ${d.t[2]}?`,1.25);
+  A.body.innerHTML=`<button class="mgBigSay mgSay" aria-label="השמעה">🔊</button><div class="mgT">מִי עוֹשֶׂה אֶת הַקּוֹל?</div><div class="mgOpts">${d.opts.map((x,i)=>`<button class="mgB ${words?'heb':'big'}" data-i="${i}">${words?x[0]:x[1]}</button>`).join('')}</div>`;
+  sp();A.body.querySelector('.mgSay').onclick=sp;return A.pick([...A.body.querySelectorAll('.mgOpts .mgB')],b=>d.opts[+b.dataset.i]===d.t,b=>{if(words)b.textContent=d.t[1]+' '+d.t[0]})}};
+/* 🎣 lake */
+MINIS.frog={N:5,bg:'linear-gradient(#BDE8FF,#3FA0D8)',intro:'הַצְּפַרְדֵּעַ קוֹפֶצֶת לָעָלֶה עִם הַמִּסְפָּר הַבָּא',
+ make:()=>{const a=AGE();let st,s0;if(a===5){st=1;s0=ri(1,3)}else if(a===6){st=rnd([1,1,2]);s0=st===2?2*ri(0,3):ri(1,8)}else{st=rnd([1,2,5,10,-1]);s0=st===10?10*ri(0,4):st===5?5*ri(0,3):st===-1?ri(6,15):ri(1,15)}
+  const sq=[s0,s0+st,s0+2*st],ans=s0+3*st;const s=new Set([ans]);for(const v of[ans+1,ans-1,ans+st,ans+2*st,ans-2,s0+2*st])if(v>=0&&s.size<(a===5?3:4))s.add(v);return{sq,ans,opts:shuf([...s])}},
+ play:(d,A)=>{A.body.innerHTML=`<div class="mgSeq" dir="ltr">${d.sq.map(n=>`<span class="pad done">${n}</span>`).join('')}<span class="pad q">🐸</span></div><div class="mgT">לְאֵיזֶה עָלֶה קוֹפְצִים?</div><div class="mgOpts pads" dir="ltr">${d.opts.map(n=>`<button class="mgB pad" data-v="${n}">${n}</button>`).join('')}</div>`;
+  A.say(`${d.sq.join(', ')}... וּמָה בָּא אַחַר כָּךְ?`,1.2);return A.pick([...A.body.querySelectorAll('.mgOpts .pad')],b=>+b.dataset.v===d.ans,b=>{b.textContent='🐸';const q=A.body.querySelector('.pad.q');q.textContent=d.ans})}};
+MINIS.ducks={N:5,bg:'linear-gradient(#CFF0FF,#5BB8E8)',make:()=>{const a=AGE();if(a>=7&&Math.random()<.5){const x=ri(2,6),y=ri(1,5);return{x,y,ans:x+y,two:1,opts:numOpts(x+y,4,1)}}const n=ri(a===5?2:3,a===5?5:a===6?9:14);return{x:n,y:0,ans:n,opts:numOpts(n,a===5?3:4,1)}},
+ play:(d,A)=>{const it=[...Array(d.x).fill('🦆'),...Array(d.y).fill('🐥')];const pos=it.map((e,i)=>`<span class="duck" style="left:${8+(i*37)%84}%;top:${12+((i*53)%70)}%;animation-delay:-${(i*.37)%2}s">${e}</span>`).join('');
+  A.body.innerHTML=`<div class="mgPond">${pos}</div><div class="mgT">${d.two?'כַּמָּה בַּרְוָזִים וְאֶפְרוֹחִים יֵשׁ בְּיַחַד?':'כַּמָּה בַּרְוָזִים יֵשׁ בָּאֲגַם?'}</div><div class="mgOpts" dir="ltr">${d.opts.map(n=>`<button class="mgB" data-v="${n}">${n}</button>`).join('')}</div>`;
+  A.say(d.two?'כַּמָּה בַּרְוָזִים וְאֶפְרוֹחִים יֵשׁ בְּיַחַד?':'כַּמָּה בַּרְוָזִים יֵשׁ בָּאֲגַם?');return A.pick([...A.body.querySelectorAll('.mgOpts .mgB')],b=>+b.dataset.v===d.ans)}};
+/* 🌲 forest */
+MINIS.memory={N:3,gap:700,bg:'linear-gradient(#CDEFC4,#2FA35E)',intro:'הוֹפְכִים שְׁנֵי קְלָפִים וּמְחַפְּשִׂים זוּגוֹת',
+ make:()=>{const a=AGE(),k=a===5?3:a===6?4:5;let pairs=[];const pool=picOnly(wordsFor(diffNow())).filter(w=>!w[0].includes(' '));
+  let kind='let';if(a>=6&&Math.random()<.6){const used=new Set();for(const w of shuf(pool)){const l=bare(w[0])[0];if(used.has(l))continue;used.add(l);pairs.push([l,w[1]]);if(pairs.length===k)break}}
+  if(pairs.length<k){kind='num';pairs=[];const used=new Set();while(pairs.length<k){const n=ri(1,a===5?5:6);if(used.has(n))continue;used.add(n);pairs.push([String(n),'●'.repeat(n)])}}
+  return{kind,cards:shuf(pairs.flatMap((p,i)=>[{f:p[0],i},{f:p[1],i}]))}},
+ play:(d,A,_,N)=>new Promise(res=>{let open=[],miss=0,left=d.cards.length/2,lock=false;
+  A.body.innerHTML=`<div class="mgT">מוֹצְאִים זוּגוֹת: ${d.kind==='let'?'אוֹת וּתְמוּנָה שֶׁמַּתְחִילָה בָּהּ':'מִסְפָּר וּנְקֻדּוֹת'}</div><div class="mgCards">${d.cards.map((c,j)=>`<button class="mgCard" data-j="${j}"><span class="fr">${c.f}</span><span class="bk">🍄</span></button>`).join('')}</div>`;
+  A.say('מוֹצְאִים זוּגוֹת שֶׁמַּתְאִימִים');
+  for(const b of A.body.querySelectorAll('.mgCard'))b.onclick=async()=>{if(lock||b.classList.contains('up')||!A.alive())return;b.classList.add('up');tick3();open.push(b);if(open.length<2)return;
+   const[x,y]=open;open=[];if(d.cards[+x.dataset.j].i===d.cards[+y.dataset.j].i){x.classList.add('ok');y.classList.add('ok');chime();left--;if(!left){A.fb(rnd(PRAISE()),true);res(miss<=d.cards.length/2?1:0)}}else{miss++;lock=true;await wait(850);x.classList.remove('up');y.classList.remove('up');lock=false}}})};
+const RIDDLES=[['אֲנִי צָהֹב וְאָרֹךְ, וְהַקּוֹף אוֹהֵב אוֹתִי','🍌'],['אֲנִי גָּר בַּבַּיִת וְעוֹשֶׂה מְיָאוּ','🐈'],['אֲנִי אָדֹם וְעָגֹל, וְגָדֵל עַל עֵץ','🍎'],['אֲנִי מֵאִיר בַּשָּׁמַיִם בַּלַּיְלָה','🌙'],['יֵשׁ לִי אַרְבָּעָה גַּלְגַּלִּים וַאֲנִי נוֹסַעַת בַּכְּבִישׁ','🚗'],['אֲנִי קַר וְלָבָן, וְיוֹרֵד בַּחֹרֶף','⛄'],['אֲנִי חַם וְצָהֹב, וּמֵאִיר בַּיּוֹם','☀️'],['יֵשׁ לִי כְּנָפַיִם, וַאֲנִי בּוֹנָה קֵן','🐦'],['אֲנִי שׂוֹחֶה בַּמַּיִם, וְאֵין לִי רַגְלַיִם','🐟'],['קוֹרְאִים בִּי סִפּוּרִים לִפְנֵי הַשֵּׁנָה','📖'],['אֲנִי עָגֹל, וּבוֹעֲטִים בִּי','⚽'],['אֲנִי גָּדוֹל וְאָפֹר, וְיֵשׁ לִי חֶדֶק','🐘'],['אֲנִי יוֹרֵד מֵהָעֲנָנִים, וְהַכֹּל נִהְיֶה רָטֹב','🌧️'],['אֲנִי מְצַלְצֵל וּמֵעִיר אוֹתְךָ בַּבֹּקֶר','⏰'],['אֲנִי כָּתֹם, וְהָאַרְנָב אוֹהֵב לֶאֱכֹל אוֹתִי','🥕'],['יֵשׁ לִי מַפְתֵּחַ, וְדֶלֶת, וְחַלּוֹנוֹת','🏠'],['אֲנִי לָבָן, וְיוֹצֵא מֵהַתַּרְנְגֹלֶת','🥚'],['בִּי כּוֹתְבִים וּמְצַיְּרִים','✏️']];
+MINIS.owl={N:5,bg:'linear-gradient(#3B5B3B,#1F3A2A)',intro:'הַיַּנְשׁוּף הֶחָכָם מְסַפֵּר חִידוֹת. מִי יִפְתֹּר?',make:()=>{const r=rnd(RIDDLES);return{r,opts:shuf([r[1],...shuf(RIDDLES.filter(x=>x!==r)).slice(0,AGE()===5?2:3).map(x=>x[1])])}},
+ play:(d,A)=>{const show=AGE()>=6&&txtOK(d.r[0]);A.body.innerHTML=`<div class="mgOwl">🦉</div><div class="mpq mgq"><button class="mpsay mgSay" aria-label="השמעה">🔊</button>${show?`<div class="mptx">${d.r[0]}</div>`:'<div class="mptx">🦉 הַקְשִׁיבוּ לַחִידָה</div>'}<div class="mphd">מִי אֲנִי?</div></div><div class="mgOpts">${d.opts.map(e=>`<button class="mgB big" data-v="${e}">${e}</button>`).join('')}</div>`;
+  const t=d.r[0]+'. מִי אֲנִי?';A.say(t,1.2);A.sayBtn(t);return A.pick([...A.body.querySelectorAll('.mgOpts .mgB')],b=>b.dataset.v===d.r[1])}};
+/* 🔮 magic forest */
+const COLS={red:['אָדֹם','#E5383B'],yellow:['צָהֹב','#FFD23F'],blue:['כָּחֹל','#2F6BFF'],white:['לָבָן','#FFFFFF'],black:['שָׁחֹר','#2B2B33'],orange:['כָּתֹם','#FF8A00'],purple:['סָגֹל','#8E44AD'],green:['יָרֹק','#2FA35E'],pink:['וָרֹד','#FF8FC6'],gray:['אָפֹר','#9AA0AE']};
+const MIX=[['red','yellow','orange'],['red','blue','purple'],['blue','yellow','green'],['red','white','pink'],['black','white','gray']];
+MINIS.potion={N:5,bg:'linear-gradient(#E3D5FF,#7B5CD6)',intro:'מְעַרְבְּבִים שְׁנֵי צְבָעִים בַּקְּדֵרָה. אֵיזֶה צֶבַע יוֹצֵא?',make:i=>{const m=shuf(MIX)[0];return{m,opts:shuf([m[2],...shuf(MIX.map(x=>x[2]).filter(c=>c!==m[2])).slice(0,AGE()===5?2:3)])}},
+ play:(d,A)=>{const nm=c=>txtOK(COLS[c][0])?COLS[c][0]:'';const fl=c=>`<div class="flask"><span style="background:${COLS[c][1]}"></span><b>${nm(c)}</b></div>`;
+  A.body.innerHTML=`<div class="mgMix">${fl(d.m[0])}<b>+</b>${fl(d.m[1])}<b>=</b><div class="flask q"><span>❓</span></div></div><div class="mgOpts">${d.opts.map(c=>`<button class="mgB potion" data-c="${c}"><span class="dot" style="background:${COLS[c][1]}"></span><span>${nm(c)}</span></button>`).join('')}</div>`;
+  A.say(`${COLS[d.m[0]][0]} וְ${COLS[d.m[1]][0]}. אֵיזֶה צֶבַע יוֹצֵא?`);return A.pick([...A.body.querySelectorAll('.potion')],b=>b.dataset.c===d.m[2],()=>{const q=A.body.querySelector('.flask.q span');q.textContent='';q.style.background=COLS[d.m[2]][1];A.say(`יָצָא ${COLS[d.m[2]][0]}!`)})}};
+const CL=w=>w.match(/[א-ת][֑-ׇ]*/g)||[];
+MINIS.spell={N:4,bg:'linear-gradient(#2B1B5A,#7B5CD6)',intro:'לַחַשׁ הַקֶּסֶם! בּוֹנִים אֶת הַמִּלָּה מֵהָאוֹתִיּוֹת',
+ make:()=>{const a=AGE(),mx=a===5?3:a===6?4:5;const pool=picOnly(wordsFor(diffNow())).filter(w=>!/\s/.test(w[0])&&CL(w[0]).length>=2&&CL(w[0]).length<=mx);const w=rnd(pool)||['אַבָּא','👨'];const cl=CL(w[0]);
+  const ex=shuf(pool.flatMap(x=>CL(x[0])).filter(c=>!cl.includes(c))).slice(0,2);return{w,cl,tiles:shuf([...cl,...ex])}},
+ play:(d,A)=>new Promise(res=>{let k=0,miss=0;const hintW=AGE()===5;
+  A.body.innerHTML=`<div class="mgHuge">${d.w[1]}</div>${hintW?`<div class="mgGhost">${d.w[0]}</div>`:''}<div class="mgSlots">${d.cl.map(()=>'<span class="slot"></span>').join('')}</div><div class="mgOpts tiles">${d.tiles.map((c,j)=>`<button class="mgB tile" data-j="${j}">${c}</button>`).join('')}</div><button class="mpsay mgSay" aria-label="השמעה">🔊</button>`;
+  const sp=()=>A.say(`בְּנוּ אֶת הַמִּלָּה: ${d.w[0]}`,1.1);sp();A.body.querySelector('.mgSay').onclick=sp;const slots=[...A.body.querySelectorAll('.slot')];
+  for(const b of A.body.querySelectorAll('.tile'))b.onclick=()=>{if(!A.alive()||b.disabled)return;const c=d.tiles[+b.dataset.j];if(c===d.cl[k]){slots[k].textContent=c;slots[k].classList.add('ok');b.disabled=true;b.classList.add('used');k++;tick3();if(k===d.cl.length){chime();A.fb('✨ '+rnd(PRAISE()),true);A.say(d.w[0],1.1);res(miss<=1?1:0)}}else{miss++;boing();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)}}})};
+/* ⛏️ mine */
+MINIS.train={N:4,bg:'linear-gradient(#D9C2A5,#8A6A4A)',intro:'מְחַבְּרִים אֶת הַקְּרוֹנוֹת לְפִי הַסֵּדֶר',
+ make:()=>{const a=AGE(),k=a===5?3:a===6?4:5,mx=a===5?5:a===6?12:Math.max(20,Math.min(50,AL().n));const s=new Set();while(s.size<k)s.add(ri(a===7&&mx>20?5:1,mx));const asc=a<7||Math.random()<.6;const ord=[...s].sort((x,y)=>asc?x-y:y-x);return{ord,asc,sh:shuf([...s])}},
+ play:(d,A)=>new Promise(res=>{let k=0,miss=0;A.body.innerHTML=`<div class="mgT">${d.asc?'מֵהַקָּטָן לַגָּדוֹל':'מֵהַגָּדוֹל לַקָּטָן'} ${d.asc?'⬆️':'⬇️'}</div><div class="mgTrack" dir="ltr"><span class="loco">🚂</span></div><div class="mgOpts wag" dir="ltr">${d.sh.map(n=>`<button class="mgB wagon" data-v="${n}">${n}</button>`).join('')}</div>`;
+  A.say(d.asc?'סַדְּרוּ אֶת הַקְּרוֹנוֹת מֵהַמִּסְפָּר הַקָּטָן לַגָּדוֹל':'סַדְּרוּ אֶת הַקְּרוֹנוֹת מֵהַמִּסְפָּר הַגָּדוֹל לַקָּטָן');const tr=A.body.querySelector('.mgTrack');
+  for(const b of A.body.querySelectorAll('.wagon'))b.onclick=()=>{if(!A.alive()||b.disabled)return;if(+b.dataset.v===d.ord[k]){k++;b.disabled=true;b.classList.add('used');const w=document.createElement('span');w.className='car';w.textContent=b.dataset.v;tr.appendChild(w);tick3();if(k===d.ord.length){chime();A.fb('🚂 טוּ טוּ! '+rnd(PRAISE()),true);tr.classList.add('go');res(miss?0:1)}}else{miss++;boing();A.fb(`לֹא, קֹדֶם ${d.asc?'מִסְפָּר קָטָן יוֹתֵר':'מִסְפָּר גָּדוֹל יוֹתֵר'}`,false)}}})};
+const GEMS=['💎','💍','👑','🔮','🪙','⭐'];
+MINIS.dig={N:6,bg:'linear-gradient(#7A6A5A,#3D3328)',intro:'שׁוֹבְרִים אֶת הַסֶּלַע עִם הַתְּשׁוּבָה הַנְּכוֹנָה, וּמוֹצְאִים אוֹצָר',make:()=>({q:mq(),g:rnd(GEMS)}),
+ play:(d,A)=>A.ask(d.q,{cls:'rocks',pre:()=>'',top:`<div class="mgGems">${'💎'.repeat(Math.min(P.gems||0,8))} <b>${P.gems||0}</b></div>`,onOk:e=>{e.innerHTML=`<span class="gem">${d.g}</span>`;P.gems=(P.gems||0)+1;saveP()}})};
+/* 🎪 festival plaza */
+MINIS.balloons={N:6,bg:'linear-gradient(#FFE0F0,#FF8FC6)',intro:'מְפוֹצְצִים אֶת הַבָּלוֹן עִם הַתְּשׁוּבָה הַנְּכוֹנָה',make:()=>({q:mq()}),
+ play:(d,A)=>A.ask(d.q,{cls:'balloons',style:i=>`--bc:${['#FF5DA2','#4FB8FF','#FFD23F','#3DBE6E'][i%4]};animation-delay:-${i*.9}s`,onOk:e=>{e.classList.add('pop');e.innerHTML='<span>💥</span>'}})};
+MINIS.drums={N:4,gap:600,bg:'linear-gradient(#FFD9A8,#FF8A00)',intro:'מַקְשִׁיבִים לַתֻּפִּים, וְחוֹזְרִים בְּדִיּוּק אֶחֲרֵיהֶם',
+ make:i=>{const a=AGE();const labs=a===5?['🐶','🐱','🐸','🐥']:shuf(['א','ב','ג','ד','ה','מ','ל','ש','ר','ת']).slice(0,4);const L=Math.min(6,(a===5?2:3)+i);return{labs,seq:Array.from({length:L},()=>ri(0,3))}},
+ play:(d,A)=>new Promise(async res=>{const F=[262,330,392,523],cols=['#E5383B','#2F6BFF','#2FA35E','#FFB000'];
+  A.body.innerHTML=`<div class="mgT">🥁 ${d.seq.length} מַכּוֹת</div><div class="mgDrums">${d.labs.map((l,j)=>`<button class="drum" data-j="${j}" style="--dc:${cols[j]}">${l}</button>`).join('')}</div><button class="mgB small" id="mgRep">🔁 שׁוּב</button>`;
+  const ds=[...A.body.querySelectorAll('.drum')];let busy=true,k=0,fails=0;
+  const hit=j=>{const b=ds[j];b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),300);try{AC=AC||new AudioContext();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=F[j];g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.36)}catch(e){}};
+  const show=async()=>{busy=true;A.fb('👂 מַקְשִׁיבִים…');await wait(500);for(const j of d.seq){if(!A.alive())return;hit(j);await wait(AGE()===5?850:700)}A.fb('🥁 עַכְשָׁו אַתֶּם!');k=0;busy=false};
+  $('mgRep').onclick=()=>{if(!busy)show()};await A.say('הַקְשִׁיבוּ לַתֻּפִּים',1.4);await show();
+  for(const b of ds)b.onclick=async()=>{if(busy||!A.alive())return;const j=+b.dataset.j;hit(j);if(j===d.seq[k]){k++;if(k===d.seq.length){busy=true;chime();A.fb(rnd(PRAISE()),true);res(fails?0:1)}}else{boing();fails++;if(fails>=2){busy=true;A.fb('נַמְשִׁיךְ לַקֶּצֶב הַבָּא',false);setTimeout(()=>res(0),900)}else{A.fb('אוּפְּס! שׁוֹמְעִים שׁוּב',false);await wait(700);show()}}}})};
+
 /* ---------- dynamic weather + day/night ---------- */
 const WX={type:'clear',next:70,rain:0,snow:0,wind:0,cloud:0,storm:0,flash:0,thunderT:5};
 const WT=[['clear',5],['cloudy',2],['rain',1.2],['snow',1.2],['wind',1.2]];
@@ -2102,7 +2267,7 @@ function weather(dt,t,p){
  draft=Object.assign({char:'Mage',item:'none',g:'F'},profile||{});const c=await makeChar(draft);setPlayer(c);for(const it of SHOP)if(P.home.items.includes(it.id))await placeItem(it,false);bedTick();drawBeds();spawnPet();
  updLights();updSun();for(const k of ORDER)if(isFreed(k))addRainbow(DM[k]);updObjective();$('hudGoal').onclick=()=>{if(mode==='world')openJobs()};
  $('load').style.display='none';if(profile){$('hudName').textContent=profile.nick;if(pickP.edit)openCr();else enterWorld()}else openCr();
- window.__g={startRain,get RAIN(){return RAIN},openStation,openRace,openKitchen,startHide,openPhoto,openGallery,genComp,get HIDE(){return HIDE},STN,get MEP(){return me&&me.g.position},get WORDS(){return WORDS},leave,QN,JOBS,spawnJob,openHome,openAlbum,openNik,adoptPet,get PET(){return PET},HOME,showClue,prepHunt,jobInteract,kidInteract,openJobs,sessionEnd,gen,scene,cam,THREE,get me(){return me},teleport:id=>teleport(DM[id]),setView(y,p,d){yaw=y;pitch=p;dist=d},R,PEOPLE,BAR,playIntro,cloudClip,cloudArrives,get P(){return P},WX,runGame,interact,get nearI(){return nearI}}
+ window.__g={miniGame,startRain,get RAIN(){return RAIN},openStation,openRace,openKitchen,startHide,openPhoto,openGallery,genComp,get HIDE(){return HIDE},STN,get MEP(){return me&&me.g.position},get WORDS(){return WORDS},leave,QN,JOBS,spawnJob,openHome,openAlbum,openNik,adoptPet,get PET(){return PET},HOME,showClue,prepHunt,jobInteract,kidInteract,openJobs,sessionEnd,gen,scene,cam,THREE,get me(){return me},teleport:id=>teleport(DM[id]),setView(y,p,d){yaw=y;pitch=p;dist=d},R,PEOPLE,BAR,playIntro,cloudClip,cloudArrives,get P(){return P},WX,runGame,interact,get nearI(){return nearI}}
 }catch(e){console.error(e);showErr(e.message)}})();
 
 /* ---------- loop ---------- */
@@ -2161,6 +2326,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="129d859a";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="5fb4d650";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
