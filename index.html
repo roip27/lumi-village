@@ -219,7 +219,7 @@ body.phmode>*:not(#pho):not(#qm):not(#toast):not(#c){visibility:hidden!important
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 09.12 12:42</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 09.12 13:04</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -1089,7 +1089,11 @@ const normHe=s=>bare(s).replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'�
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 function heardOK(alts,target){const t=normHe(target);for(const a of alts){const h=normHe(a);if(!h)continue;if(h===t||h.includes(t))return true;if(t.length>=3&&lev(h,t)<=1)return true;for(const w of bare(a).split(/\s+/)){const x=normHe(w);if(x===t||(t.length>=4&&lev(x,t)<=1))return true}}return false}
 function listenOnce(){return new Promise(res0=>{const res=v=>{musDuck(false);res0(v)};if(!SR)return res({err:'none'});try{stopSpeech();musDuck(true);const r=new SR();r.lang='he-IL';r.maxAlternatives=5;r.interimResults=false;let got=null;
- r.onresult=e=>{got=[...e.results[0]].map(x=>x.transcript)};r.onerror=e=>res({err:e.error||'err'});r.onend=()=>res(got?{alts:got}:{err:'nomatch'});r.start();setTimeout(()=>{try{r.stop()}catch(e){}},6000)}catch(e){res({err:'start'})}})}
+ let done=false,lastT=0,iv=0,t1=0,t2=0;const fin=v=>{if(done)return;done=true;clearTimeout(t1);clearTimeout(t2);clearInterval(iv);try{r.abort()}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}res(v)};
+ if(IOS)r.interimResults=true;try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+ r.onresult=e=>{const last=e.results[e.results.length-1];got=[...last].map(x=>x.transcript).filter(Boolean);lastT=Date.now();if(last.isFinal&&got.length)fin({alts:got})};
+ r.onerror=e=>fin(got?{alts:got}:{err:e.error||'err'});r.onend=()=>fin(got?{alts:got}:{err:'nomatch'});r.start();
+ iv=setInterval(()=>{if(got&&Date.now()-lastT>1300)fin({alts:got})},250);t1=setTimeout(()=>{try{r.stop()}catch(e){}},6000);t2=setTimeout(()=>fin(got?{alts:got}:{err:'nomatch'}),7500)}catch(e){res({err:'start'})}})}
 const ORDER=['village','farm','lake','forest','town','castle','magic','mine','fest'];
 const REWARD={village:['item','wand','שַׁרְבִיט קֶסֶם'],farm:['item','shield_round_color','מָגֵן צִבְעוֹנִי'],lake:['item','bow','קֶשֶׁת'],forest:['item','axe_1handed','גַּרְזֶן'],town:['item','spellbook_open','סֵפֶר קְסָמִים'],castle:['item','sword_1handed','חֶרֶב'],magic:['item','staff','מַטֵּה קְסָמִים'],mine:['char','Barbarian','דְּמוּת: לוֹחֵם'],fest:['char','Rogue_Hooded','דְּמוּת: נִינְג\'ָה']};
 const LOCKED_START=new Set(['wand','shield_round_color','bow','axe_1handed','spellbook_open','sword_1handed','staff','Barbarian','Rogue_Hooded']);
@@ -1294,11 +1298,12 @@ function wallPush(p){for(const id in BAR){const d=DM[id],R=d.r+6.6,dx=p.x-d.x,dz
 const marker=new THREE.Mesh(new THREE.ConeGeometry(.9,1.8,4),new THREE.MeshStandardMaterial({color:0xFFD23F,emissive:0xFFB000,emissiveIntensity:.8}));marker.rotation.x=Math.PI;
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,60,10,1,true),new THREE.MeshBasicMaterial({color:0x9EE7FF,transparent:true,opacity:.35,depthWrite:false,fog:false}));
 let objPos=null;
-function updObjective(){const id=objective();objPos=null;const e=$('hudGoal');
- if(id){const a=P.a[id];if(a.m>=MPB){objPos=[DM[id].x,DM[id].z,9];e.textContent=`⚡ ${QUESTS[id].boss}`}else if(QN[id]){const g=QN[id].g.position;objPos=[g.x,g.z,H*2.25];e.textContent=`🎯 ${QN[id].def.name}`}else e.textContent='🎯 …'}
+let OBJP=null;
+function updObjective(){const id=objective();objPos=null;OBJP=null;const e=$('hudGoal');
+ if(id){const a=P.a[id];if(a.m>=MPB){objPos=[DM[id].x,DM[id].z,9];e.textContent=`⚡ ${QUESTS[id].boss}`}else if(QN[id]){const g=QN[id].g.position;objPos=[g.x,g.z,H*2.25];OBJP={x:g.x,z:g.z,e:'🎯',n:QN[id].def.name};e.textContent=`🎯 ${QN[id].def.name}`}else e.textContent='🎯 …'}
  else e.textContent='🎯 —';
  if(!P.home.seen&&P.lights>=1){objPos=[HOME.x,HOME.z-3,4];e.textContent='🏠 הַבַּיִת שֶׁלִּי'}
- const act=JOBS.filter(j=>j.st!=='offer');if(act.length){const j=act[act.length-1];e.textContent=(j.st==='back'?`🎁 ${j.who.def.name}`:j.kind==='hunt'?`📖 קִרְאוּ אֶת הָרֶמֶז ${j.si+1}/${j.steps.length}`:`🔎 ${j.item[1]}`)+(act.length>1?` · +${act.length-1}`:'')}}
+ const act=JOBS.filter(j=>j.st!=='offer');{const bk=act.filter(j=>j.st==='back').pop();if(bk&&bk.who&&bk.who.g){const g=bk.who.g.position;OBJP={x:g.x,z:g.z,e:'🎁',n:bk.who.def.name}}}if(act.length){const j=act[act.length-1];e.textContent=(j.st==='back'?`🎁 ${j.who.def.name}`:j.kind==='hunt'?`📖 קִרְאוּ אֶת הָרֶמֶז ${j.si+1}/${j.steps.length}`:`🔎 ${j.item[1]}`)+(act.length>1?` · +${act.length-1}`:'')}}
 
 const EMT={};function emojiSprite(e,s){let t=EMT[e];if(!t){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.font='190px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,128,140);t=EMT[e]=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace}const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));sp.scale.set(s,s,1);return sp}
 function dropObj(o){if(!o)return;scene.remove(o);o.traverse(m=>{if(m.material&&m.material!==beam.material){m.material.dispose()}if(m.isMesh&&m.userData.ownGeo)m.geometry.dispose()})}
@@ -2061,6 +2066,7 @@ big.addEventListener('pointerup',e=>{if(mode!=='map')return;const r=big.getBound
 {const V=new THREE.Vector3();const box=document.createElement('div');box.id='ptrs';document.body.appendChild(box);const els={};
  const get=k=>{if(!els[k]){const e=document.createElement('div');e.className='ptr';e.innerHTML='<i class="pa">➤</i><span class="pe"></span><b></b>';box.appendChild(e);els[k]=e}return els[k]};
  FX.push(()=>{const keep=new Set();if(me&&mode==='world'){const p=me.g.position,W=innerWidth,Hh=innerHeight;const list=[];
+  if(OBJP)list.push({k:'obj',x:OBJP.x,z:OBJP.z,e:OBJP.e,n:OBJP.n,col:'#FFD23F',min:9});
   if(NAV)list.push({k:'nav',x:NAV.x,z:NAV.z,e:NAV.e,n:NAV.name,col:'#FFB000',min:NAV.r+2});
   if(WALK&&!HIDE)for(const u in WALK.av){const a=WALK.av[u];if(!a||a==='loading'||(NAV&&NAV.friend===u))continue;list.push({k:'f'+u,x:a.g.position.x,z:a.g.position.z,e:CH_E[a.def.char]||'🙂',n:a.def.name,col:'#4FB8FF',min:14})}
   for(const t of list){const d=Math.hypot(t.x-p.x,t.z-p.z);if(d<t.min)continue;V.set(t.x,1.6,t.z).project(cam);let sx=(V.x*.5+.5)*W,sy=(-V.y*.5+.5)*Hh;const behind=V.z>1;
@@ -2331,6 +2337,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="a79f2a68";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="fd9a3060";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
