@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5EC8FF"><link rel="icon" href="lumi-192.png"><link rel="apple-touch-icon" href="lumi-apple-180.png"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5EC8FF"><link rel="icon" href="lumi-192.png"><link rel="apple-touch-icon" href="lumi-apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="לומי">
 <title>הכפר של לומי - העולם הפתוח</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Hebrew:wght@600;800&display=swap">
 <style>
@@ -219,7 +219,7 @@ body.phmode>*:not(#pho):not(#qm):not(#toast):not(#c){visibility:hidden!important
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 06.12 19:22</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 09.12 12:42</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -293,22 +293,27 @@ async function cloudInit(){try{if(!window.claude||!claude.use)return;const db=aw
 const store={get(k,d){if(PKEYS.test(k)){const p=PID&&SAVE.players[PID];return p&&p.kv&&k in p.kv?p.kv[k]:d}try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
  set(k,v){if(PKEYS.test(k)){const p=PID&&SAVE.players[PID];if(!p)return;(p.kv=p.kv||{})[k]=v;persist();return}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let heVoice=null;const heVoices=()=>{try{return window.speechSynthesis.getVoices().filter(v=>/^(he|iw)/i.test(v.lang))}catch(e){return[]}};
-const pickVoice=()=>{try{const vs=heVoices(),want=localStorage.getItem('lumi_voice');heVoice=vs.find(v=>v.name===want)||vs.find(v=>!v.localService)||vs[0]||null}catch(e){}};
+const pickVoice=()=>{try{const vs=heVoices(),want=localStorage.getItem('lumi_voice');heVoice=vs.find(v=>v.name===want)||vs.find(v=>/enhanced|premium/i.test(v.voiceURI+' '+v.name))||vs.find(v=>!v.localService)||vs[0]||null}catch(e){}};
 let RATEK=+(localStorage.getItem('lumi_rate')||1),PITCHK=+(localStorage.getItem('lumi_pitch')||1);
 try{pickVoice();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 let TTS=null,ttsOK=false;
 /* computers without a Hebrew voice (Chrome on Windows/Mac): read through Google's online voice instead */
 let NETA=null,NETBAD=false,NETWARN=false;const T0=Date.now();
-function useNet(){if(NETBAD)return false;const want=localStorage.getItem('lumi_voice');if(want==='__net')return true;if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return true;let v=[];try{v=speechSynthesis.getVoices()}catch(e){}if(!v.length)return Date.now()-T0>2500;return!v.some(x=>/^(he|iw)/i.test(x.lang))}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let NETEL=null;const netEl=()=>{if(!NETEL){NETEL=new Audio();NETEL.preload='auto'}return NETEL};
+function unlockNet(){try{const a=netEl();a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+addEventListener('pointerdown',unlockNet,{once:true,capture:true});
+function useNet(){if(NETBAD)return false;const want=localStorage.getItem('lumi_voice');if(want==='__net')return true;if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return true;let v=[];try{v=speechSynthesis.getVoices()}catch(e){}
+ if(IOS&&!want&&!v.some(x=>/^(he|iw)/i.test(x.lang)&&/enhanced|premium/i.test(x.voiceURI+' '+x.name)))return true;if(!v.length)return Date.now()-T0>2500;return!v.some(x=>/^(he|iw)/i.test(x.lang))}
 function netChunks(t){const parts=t.replace(/\s+/g,' ').trim().split(/(?<=[.!?,:;׃])\s+/);const out=[];let cur='';for(const p of parts){if((cur+' '+p).length>180&&cur){out.push(cur);cur=p}else cur=cur?cur+' '+p:p}if(cur)out.push(cur);
  return out.flatMap(c=>{if(c.length<=190)return[c];const w=c.split(' '),o=[];let x='';for(const y of w){if((x+' '+y).length>180&&x){o.push(x);x=y}else x=x?x+' '+y:y}if(x)o.push(x);return o})}
 function speakNet(t,pitch,rate){musDuck(true);return new Promise(res=>{const ch=netChunks(t);let i=0,done=false;const fin=()=>{if(done)return;done=true;clearTimeout(guard);musDuck(false);res()};
  const guard=setTimeout(fin,4000+t.length*140);
- const next=()=>{if(done)return;if(i>=ch.length)return fin();const q=ch[i++];const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=iw&client=tw-ob&q='+encodeURIComponent(q));NETA=a;
+ const next=()=>{if(done)return;if(i>=ch.length)return fin();const q=ch[i++];const a=netEl();a.onended=null;a.onerror=null;a.src='https://translate.google.com/translate_tts?ie=UTF-8&tl=iw&client=tw-ob&q='+encodeURIComponent(q);NETA=a;
   try{a.playbackRate=Math.max(.7,Math.min(1.4,rate*RATEK*1.08))}catch(e){}a.onended=next;
   a.onerror=()=>{if(done)return;NETBAD=true;done=true;clearTimeout(guard);musDuck(false);if(!NETWARN){NETWARN=true;setTimeout(()=>{try{toast('🔇 אין קול עברי במחשב הזה — כדאי לפתוח את המשחק בדפדפן Edge',6000)}catch(e){}},300)}speakLocal(t,pitch,rate).then(res)};
   const pr=a.play();if(pr&&pr.catch)pr.catch(e=>{if(e&&e.name==='NotAllowedError'){fin()}else a.onerror()})};next()})}
-function stopSpeech(){try{if(NETA){NETA.onended=null;NETA.pause();NETA=null}}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function stopSpeech(){try{if(NETA){NETA.onended=null;NETA.onerror=null;NETA.pause();NETA=null}}catch(e){}try{TTS&&TTS.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function speak(t,pitch=1.2,rate=.9){if(TTS&&ttsOK){musDuck(true);const voice=pitch>=1.4?'airy':pitch>=1.15?'glassy':pitch<.95?'rounded':'buttery';
   return Promise.race([TTS.speak(t,{voice,language:'he',rate:Math.max(.8,Math.min(1.1,rate+.05))}).catch(e=>{if(e&&(e.code==='not_granted'||e.code==='rate_limited'||e.code==='unavailable'))ttsOK=e.code==='rate_limited';return'fail'}),new Promise(r=>setTimeout(r,2500+t.length*160))]).then(r=>{musDuck(false);if(r==='fail')return speakLocal(t,pitch,rate)})}
  if(useNet())return speakNet(t,pitch,rate);
@@ -2326,6 +2331,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="5fb4d650";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="a79f2a68";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
