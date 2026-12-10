@@ -219,7 +219,7 @@ body.phmode>*:not(#pho):not(#qm):not(#toast):not(#c){visibility:hidden!important
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 09.12 13:23</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 10.12 04:15</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -391,8 +391,8 @@ function prep(o,cast=true,recv=true){o.traverse(m=>{if(m.isMesh){m.castShadow=ca
 
 /* ---------- content lists (extend here) ---------- */
 const H=2.54,S=H/1.8;
-const CHARS=[['Knight','אַבִּיר'],['Mage','קוֹסֶמֶת'],['Barbarian','לוֹחֵם'],['Ranger','צַיָּד'],['Rogue','הַרְפַּתְקָנִית'],['Rogue_Hooded','נִינְג\'ָה']];
-const CH_M=['Knight','Ranger','Barbarian'],CH_F=['Mage','Rogue','Rogue_Hooded'],CH_PAIR={Knight:'Mage',Ranger:'Rogue',Barbarian:'Rogue_Hooded',Mage:'Knight',Rogue:'Ranger',Rogue_Hooded:'Barbarian'};
+const CHARS=[['Knight','אַבִּיר'],['Mage','קוֹסֶמֶת'],['Barbarian','לוֹחֵם'],['Ranger','צַיָּד'],['Rogue','הַרְפַּתְקָנִית'],['Rogue_Hooded','נִינְג\'ָה'],['Farmer','חַקְלַאי'],['Baker','אוֹפָה'],['Fisher','דַּיָּג'],['Teacher','מוֹרָה'],['Gardener','גַּנָּן'],['Explorer','חוֹקֶרֶת'],['Sailor','מַלָּח'],['Doctor','רוֹפְאָה'],['Painter','צַיָּר'],['Grandma','סָבְתָא'],['Wizard','קוֹסֵם'],['Princess','נְסִיכָה'],['Mailman','דַּוָּר'],['Police','שׁוֹטֶרֶת'],['Grandpa','סַבָּא'],['Musician','מוּזִיקָאִית'],['Builder','בַּנַּאי'],['Scientist','מַדְעָנִית'],['Clown','לֵיצָן'],['Witch','מְכַשֵּׁפָה טוֹבָה'],['Firefighter','כַּבַּאי'],['Astronaut','אַסְטְרוֹנָאוּטִית'],['Pirate','שׁוֹדֵד יָם'],['Hero','גִּבּוֹרַת עַל'],['Queen','מַלְכָּה'],['King','מֶלֶךְ']];
+const CH_M=['Knight','Ranger','Barbarian','Farmer','Fisher','Mailman','Gardener','Grandpa','Sailor','Builder','Painter','Clown','Firefighter','Pirate','Wizard','King'],CH_F=['Mage','Rogue','Rogue_Hooded','Baker','Teacher','Police','Explorer','Musician','Doctor','Scientist','Grandma','Witch','Astronaut','Hero','Queen','Princess'],ARCH_ST={Farmer:20,Baker:20,Fisher:40,Teacher:40,Mailman:60,Police:60,Gardener:80,Explorer:80,Grandpa:100,Musician:100,Sailor:125,Doctor:125,Builder:150,Scientist:150,Painter:180,Grandma:180,Clown:210,Witch:210,Firefighter:250,Astronaut:250,Pirate:300,Hero:300,Wizard:350,Queen:350,King:400,Princess:400},CH_PAIR={Knight:'Mage',Ranger:'Rogue',Barbarian:'Rogue_Hooded',Mage:'Knight',Rogue:'Ranger',Rogue_Hooded:'Barbarian'};
 const ITEMS=[['none','בלי'],['mug_full','כוס שוקו'],['wand','שרביט'],['staff','מטה קסמים'],['spellbook_open','ספר קסמים'],['shield_round_color','מגן'],['bow','קשת'],['sword_1handed','חרב'],['axe_1handed','גרזן']];
 const A={idle:'Idle_A',walk:'Walking_A',run:'Running_A',wave:'Waving',cheer:'Cheering',jump:'Jump_Full_Short',pick:'PickUp',sit:'Sit_Floor_Idle',lie:'Lie_Idle'};
 const D=[
@@ -810,9 +810,51 @@ async function loadAnims(){const g=await Promise.all(['General','MovementBasic',
 function makeRig(root,idle){const mixer=new THREE.AnimationMixer(root);const acts={};for(const k in A){const c=ANIMS.find(a=>a.name===(k==='idle'&&idle?idle:A[k]));if(c)acts[k]=mixer.clipAction(c)}
  for(const k of['jump','pick','cheer']){if(acts[k]&&!(k==='cheer'&&idle==='Cheering')){acts[k].setLoop(THREE.LoopOnce);acts[k].clampWhenFinished=true}}let cur=null,curK=null;
  return{mixer,play(k,f=.2){const a=acts[k]||acts.idle;if(!a||a===cur)return;a.reset().fadeIn(f).play();if(cur)cur.fadeOut(f);cur=a;curK=k},get k(){return curK},get cur(){return cur}}}
-async function makeChar(o){const g=await load(`c/${o.char}.json`);const root=SU.clone(g.scene);prep(root,true,false);
+const ARCH={
+ Baker:{base:'Rogue',parts:{Head:'Mage'},tint:{body:'#FFFFFF',legs:'#F3E3C8'},name:'אוֹפָה',e:'🧑‍🍳',g:'F'},
+ Farmer:{base:'Ranger',parts:{Head:'Barbarian'},acc:['Barbarian:BearHat'],tint:{body:'#8FD16B',legs:'#4F6FB0',acc:'#E8C66B'},name:'חַקְלַאי',e:'🧑‍🌾',g:'M'},
+ Fisher:{base:'Ranger',parts:{Head:'Knight'},keep:['Cape'],tint:{body:'#FFD23F',legs:'#3A62C8',acc:'#FFD23F'},name:'דַּיָּג',e:'🎣',g:'M'},
+ Teacher:{base:'Mage',parts:{Head:'Rogue'},tint:{body:'#FF8A5C',legs:'#4A4A7A'},name:'מוֹרָה',e:'👩‍🏫',g:'F'},
+ Doctor:{base:'Knight',parts:{Head:'Rogue',Body:'Mage'},tint:{body:'#FFFFFF',legs:'#6EC6FF'},name:'רוֹפְאָה',e:'👩‍⚕️',g:'F'},
+ Gardener:{base:'Barbarian',parts:{Head:'Ranger',Body:'Rogue'},acc:['Mage:Hat'],tint:{body:'#5BD17A',legs:'#9A6A3A',acc:'#F5D7A1'},name:'גַּנָּן',e:'🌻',g:'M'},
+ Sailor:{base:'Knight',parts:{Head:'Barbarian',Body:'Ranger'},tint:{body:'#FFFFFF',legs:'#22336E'},name:'מַלָּח',e:'⚓',g:'M'},
+ Wizard:{base:'Mage',parts:{Head:'Barbarian'},keep:['Hat','Cape'],tint:{body:'#3B7BFF',legs:'#22336E',acc:'#3B7BFF'},name:'קוֹסֵם',e:'🧙‍♂️',g:'M'},
+ Princess:{base:'Rogue',parts:{Head:'Mage',Body:'Mage'},keep:['Cape'],tint:{body:'#FF9CCF',legs:'#FF5DA2',acc:'#FFD23F'},name:'נְסִיכָה',e:'👸',g:'F'},
+ Explorer:{base:'Ranger',parts:{Head:'Rogue'},keep:['Quiver','Cape'],tint:{body:'#E8C66B',legs:'#8A6A4A',acc:'#B5653A'},name:'חוֹקֶרֶת',e:'🧭',g:'F'},
+ Painter:{base:'Rogue',parts:{Head:'Ranger'},acc:['Mage:Hat'],tint:{body:'#FF5D5D',legs:'#3A62C8',acc:'#1D2150'},name:'צַיָּר',e:'🎨',g:'M'},
+ Grandma:{base:'Mage',parts:{Head:'Rogue_Hooded'},keep:['Cape'],tint:{body:'#B98BD8',legs:'#6A5A8A',acc:'#FFE9C2'},name:'סָבְתָא',e:'👵',g:'F'},
+ Firefighter:{base:'Knight',parts:{Head:'Barbarian'},keep:['Helmet'],tint:{body:'#E5383B',legs:'#2B2B33',acc:'#E5383B'},name:'כַּבַּאי',e:'🧑‍🚒',g:'M'},
+ Builder:{base:'Barbarian',parts:{Head:'Ranger'},acc:['Knight:Helmet'],tint:{body:'#FF8A00',legs:'#4F6FB0',acc:'#FFD23F'},name:'בַּנַּאי',e:'👷',g:'M'},
+ Pirate:{base:'Barbarian',parts:{Head:'Barbarian',Body:'Rogue'},acc:['Rogue_Hooded:Mask','Rogue:Cape'],tint:{body:'#C0392B',legs:'#2B2B33',acc:'#2B2B33'},name:'שׁוֹדֵד יָם',e:'🏴‍☠️',g:'M'},
+ Clown:{base:'Mage',parts:{Head:'Knight'},keep:['Hat'],tint:{body:'#FF5DA2',legs:'#FFD23F',acc:'#3DBE6E'},name:'לֵיצָן',e:'🤡',g:'M'},
+ Mailman:{base:'Ranger',parts:{Head:'Knight'},keep:['Quiver'],tint:{body:'#4FB8FF',legs:'#22336E',acc:'#A0522D'},name:'דַּוָּר',e:'📬',g:'M'},
+ Grandpa:{base:'Knight',parts:{Head:'Barbarian'},keep:['Cape'],tint:{body:'#A0785A',legs:'#5A5A6A',acc:'#6B4A3A'},name:'סַבָּא',e:'👴',g:'M'},
+ King:{base:'Knight',parts:{Head:'Barbarian'},keep:['Helmet','Cape'],tint:{body:'#8E44AD',legs:'#4A2A6A',acc:'#FFD23F'},name:'מֶלֶךְ',e:'🤴',g:'M'},
+ Police:{base:'Rogue',parts:{Head:'Rogue'},tint:{body:'#2F5DB8',legs:'#1D2150'},name:'שׁוֹטֶרֶת',e:'👮‍♀️',g:'F'},
+ Astronaut:{base:'Knight',parts:{Head:'Rogue'},keep:['Helmet'],tint:{body:'#FFFFFF',arms:'#E8EEF8',legs:'#FFFFFF',acc:'#FFFFFF'},name:'אַסְטְרוֹנָאוּטִית',e:'👩‍🚀',g:'F'},
+ Musician:{base:'Rogue',parts:{Head:'Mage'},keep:['Cape'],tint:{body:'#2EC4B6',legs:'#1D2150',acc:'#FF5DA2'},name:'מוּזִיקָאִית',e:'🎸',g:'F'},
+ Hero:{base:'Rogue',parts:{Head:'Rogue_Hooded'},acc:['Rogue_Hooded:Mask'],keep:['Cape'],tint:{body:'#3B7BFF',legs:'#3B7BFF',acc:'#E5383B'},name:'גִּבּוֹרַת עַל',e:'🦸‍♀️',g:'F'},
+ Scientist:{base:'Mage',parts:{Head:'Rogue_Hooded'},tint:{body:'#FFFFFF',legs:'#8E44AD'},name:'מַדְעָנִית',e:'👩‍🔬',g:'F'},
+ Queen:{base:'Mage',parts:{Head:'Mage'},acc:['Knight:Helmet'],keep:['Cape'],tint:{body:'#E5383B',legs:'#8A1E2B',acc:'#FFD23F'},name:'מַלְכָּה',e:'👑',g:'F'},
+ Witch:{base:'Mage',parts:{Head:'Rogue'},keep:['Hat','Cape'],tint:{body:'#3DBE6E',legs:'#2B2B33',acc:'#2B2B33'},name:'מְכַשֵּׁפָה טוֹבָה',e:'🧹',g:'F'}};
+/* new villagers in the same style: mix body parts and accessories from the six base models (they share one skeleton) */
+const PFX=m=>m==='Rogue_Hooded'?'RogueHooded':m;const SLOTS=['Head','Body','ArmLeft','ArmRight','LegLeft','LegRight'];
+async function mixChar(spec){const base=await load(`c/${spec.base}.json`);const root=SU.clone(base.scene);const keep=new Set([...(spec.keep||[])]);
+ const bonesBy={};root.traverse(n=>{if(n.isBone)bonesBy[n.name]=n});let holder=null;const drop=[];
+ root.traverse(n=>{if(!n.isSkinnedMesh)return;holder=holder||n.parent;const nm=n.name.replace(/^.*?_/,'');const slot=SLOTS.find(s=>nm===s);if((slot&&spec.parts&&spec.parts[slot])||(!slot&&!keep.has(nm)))drop.push(n)});
+ for(const n of drop)n.parent.remove(n);
+ const add=async(model,part)=>{const g=await load(`c/${model}.json`);const src=g.scene.getObjectByName(`${PFX(model)}_${part}`);if(!src)return null;const m=src.clone();m.material=src.material;
+  const bones=src.skeleton.bones.map(b=>bonesBy[b.name]);if(bones.some(b=>!b))return null;m.bind(new THREE.Skeleton(bones,src.skeleton.boneInverses),src.bindMatrix);holder.add(m);return m};
+ for(const s in (spec.parts||{}))await add(spec.parts[s],s);
+ for(const a of (spec.acc||[])){const[model,part]=a.split(':');await add(model,part)}
+ return root}
+const GRAYT=new Map();function grayMap(tx){if(!tx||!tx.image)return tx;if(GRAYT.has(tx))return GRAYT.get(tx);try{const im=tx.image,w=im.width,h=im.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h),a=d.data;
+ for(let i=0;i<a.length;i+=4){const l=(a[i]*.3+a[i+1]*.59+a[i+2]*.11)/255;const v=Math.min(255,Math.round((.5+.68*l)*255));a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=tx.colorSpace;t.flipY=tx.flipY;t.wrapS=tx.wrapS;t.wrapT=tx.wrapT;t.magFilter=tx.magFilter;t.minFilter=tx.minFilter;GRAYT.set(tx,t);return t}catch(e){return tx}}
+function tintParts(root,t){if(!t)return;root.traverse(n=>{if(!n.isMesh)return;const nm=n.name.replace(/^.*?_/,'');let c=null,gr=false;if(nm==='Body'){c=t.body;gr=1}else if(/^Arm/.test(nm))c=t.arms;else if(/^Leg/.test(nm)){c=t.legs;gr=1}else if(nm!=='Head'){c=t.acc;gr=1}
+ if(c){n.material=n.material.clone();if(gr&&n.material.map)n.material.map=grayMap(n.material.map);n.material.color.set(c)}})}
+async function makeChar(o){const spec=ARCH[o.char];let root;if(spec){root=await mixChar(spec)}else{const g=await load(`c/${o.char}.json`);root=SU.clone(g.scene)}prep(root,true,false);if(spec)tintParts(root,o.tint&&o.tint!=='#ffffff'?Object.assign({},spec.tint,{body:o.tint}):spec.tint);
  if(o.item&&o.item!=='none'){const it=await load(MP(o.item));const m=it.scene.clone();prep(m,true,false);const slot=root.getObjectByName(o.item.startsWith('shield')?'handslot.l':'handslot.r');if(slot)slot.add(m)}
- root.traverse(n=>{if(n.isSkinnedMesh)n.frustumCulled=false;if(n.isMesh&&o.tint&&o.tint!=='#ffffff'){n.material=n.material.clone();n.material.color.set(o.tint)}});const grp=new THREE.Group();grp.add(root);const rig=makeRig(root,o.idle);rig.play('idle',0);return{g:grp,rig}}
+ root.traverse(n=>{if(n.isSkinnedMesh)n.frustumCulled=false;if(n.isMesh&&!spec&&o.tint&&o.tint!=='#ffffff'){n.material=n.material.clone();n.material.color.set(o.tint)}});const grp=new THREE.Group();grp.add(root);const rig=makeRig(root,o.idle);rig.play('idle',0);return{g:grp,rig}}
 
 /* ---------- state + input ---------- */
 let me=null,profile=null,mode='load',run=false,vy=0,onGround=true,curD=null;
@@ -902,10 +944,10 @@ function teleport(d){const[x,z]=entry(d);me.g.position.set(x,0,z);const dx=d.x-x
 /* ---------- creator ---------- */
 let draft=null;
 function opts(items,cur,cb,lock,lockTxt){const d=document.createElement('div');d.className='opts';d.innerHTML=items.map(([v,t])=>{const L=lock&&!lock(v)&&String(v)!==String(cur);return`<button class="opt ${String(v)===String(cur)?'sel':''}" data-v="${v}" ${L?'data-l="1" style="opacity:.55"':''}>${t}${L?(lockTxt?lockTxt(v):' 🔒'):''}</button>`}).join('');
- d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const say=b.textContent.replace(/[^\u0590-\u05FF0-9 ]/g,' ').trim();if(b.dataset.l){boing();const c=COLORS.find(x=>x[1]===b.dataset.v);speak(c?`צָרִיךְ ${c[0]} כּוֹכָבִים. ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ${starsEarned()}`:'נִפְתָּח כְּשֶׁמְּנַצְּחִים אֶת הַבּוֹס',1.35);return}if(say)speak(say,1.4);cb(b.dataset.v);renderCr(true)});return d}
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const say=b.textContent.replace(/[^\u0590-\u05FF0-9 ]/g,' ').trim();if(b.dataset.l){boing();const c=COLORS.find(x=>x[1]===b.dataset.v)||(b.dataset.v in ARCH_ST?[ARCH_ST[b.dataset.v]]:null);speak(c?`צָרִיךְ ${c[0]} כּוֹכָבִים. ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ${starsEarned()}`:'נִפְתָּח כְּשֶׁמְּנַצְּחִים אֶת הַבּוֹס',1.35);return}if(say)speak(say,1.4);cb(b.dataset.v);renderCr(true)});return d}
 function fld(title,el){const f=document.createElement('div');f.className='fld';f.innerHTML=`<span>${title}</span>`;f.appendChild(el);return f}
 let rebuildT=0;
-async function renderCr(rebuild){const b=$('crBody');b.innerHTML='';b.appendChild(fld('אני',opts([['F','בַּת'],['M','בֵּן']],draft.g,v=>{if(v!==draft.g){draft.g=v;const L=v==='M'?CH_M:CH_F;if(!L.includes(draft.char)){const t=CH_PAIR[draft.char];draft.char=unlocked(t)?t:L.find(unlocked)}}})));b.appendChild(fld('גיל',opts([['5','5'],['6','6'],['7','7+']],draft.age,v=>draft.age=v)));b.appendChild(fld('דְּמוּת',opts(CHARS.filter(c=>(draft.g==='M'?CH_M:CH_F).includes(c[0])),draft.char,v=>draft.char=v,unlocked,v=>{const a=Object.keys(REWARD).find(k=>REWARD[k][1]===v);return a?` 🔒 ${DM[a].name}`:' 🔒'})));{const nx=COLORS.find(c=>!colorOK(c[1]));b.appendChild(fld(`צֶבַע בְּגָדִים · ⭐ ${starsEarned()}${nx?` · עוֹד ${nx[0]-starsEarned()} לַצֶּבַע הַבָּא`:''}`,opts(COLORS.map(c=>[c[1],`<span class="sw" style="background:${c[1]}"></span>${c[2]}`]),draft.tint||'#ffffff',v=>draft.tint=v,colorOK,v=>` 🔒⭐${COLORS.find(c=>c[1]===v)[0]}`)))}b.appendChild(fld('מָה מַחְזִיקִים בַּיָּד · 🔒 = מְנַצְּחִים אֶת הַבּוֹס בָּאֵזוֹר',opts(ITEMS,draft.item,v=>draft.item=v,unlocked,v=>{const a=Object.keys(REWARD).find(k=>REWARD[k][1]===v);return a?` 🔒 ${DM[a].name}`:' 🔒'})));
+async function renderCr(rebuild){const b=$('crBody');b.innerHTML='';b.appendChild(fld('אני',opts([['F','בַּת'],['M','בֵּן']],draft.g,v=>{if(v!==draft.g){draft.g=v;const L=v==='M'?CH_M:CH_F;if(!L.includes(draft.char)){const t=CH_PAIR[draft.char];draft.char=t&&unlocked(t)?t:L.find(unlocked)}}})));b.appendChild(fld('גיל',opts([['5','5'],['6','6'],['7','7+']],draft.age,v=>draft.age=v)));b.appendChild(fld('דְּמוּת',opts(CHARS.filter(c=>(draft.g==='M'?CH_M:CH_F).includes(c[0])),draft.char,v=>draft.char=v,unlocked,v=>{if(v in ARCH_ST)return` 🔒⭐${ARCH_ST[v]}`;const a=Object.keys(REWARD).find(k=>REWARD[k][1]===v);return a?` 🔒 ${DM[a].name}`:' 🔒'})));{const nx=COLORS.find(c=>!colorOK(c[1]));b.appendChild(fld(`צֶבַע בְּגָדִים · ⭐ ${starsEarned()}${nx?` · עוֹד ${nx[0]-starsEarned()} לַצֶּבַע הַבָּא`:''}`,opts(COLORS.map(c=>[c[1],`<span class="sw" style="background:${c[1]}"></span>${c[2]}`]),draft.tint||'#ffffff',v=>draft.tint=v,colorOK,v=>` 🔒⭐${COLORS.find(c=>c[1]===v)[0]}`)))}b.appendChild(fld('מָה מַחְזִיקִים בַּיָּד · 🔒 = מְנַצְּחִים אֶת הַבּוֹס בָּאֵזוֹר',opts(ITEMS,draft.item,v=>draft.item=v,unlocked,v=>{const a=Object.keys(REWARD).find(k=>REWARD[k][1]===v);return a?` 🔒 ${DM[a].name}`:' 🔒'})));
  $('crCombo').textContent=`⭐ ${starsEarned()} כּוֹכָבִים · 🔒 אֶת הַשְּׁאָר מַרְוִיחִים בְּכוֹכָבִים וּבְנִצָּחוֹן עַל בּוֹסִים`;
  if(rebuild){const t=++rebuildT;const c=await makeChar(draft);if(t!==rebuildT)return;setPlayer(c)}}
 function setPlayer(c){const pos=me?me.g.position.clone():new THREE.Vector3(0,0,16);const ry=me?me.g.rotation.y:Math.PI;if(me)scene.remove(me.g);me=c;me.g.position.copy(pos);me.g.rotation.y=ry;scene.add(me.g)}
@@ -1105,7 +1147,7 @@ P=normProg(null);
 const saveP=()=>store.set('lumi_prog',P);
 const isFreed=id=>P.a[id].f;
 const isOpen=id=>P.round>1||ORDER.indexOf(id)===0||isFreed(ORDER[ORDER.indexOf(id)-1]);
-const unlocked=k=>!LOCKED_START.has(k)||P.unl.includes(k);
+const unlocked=k=>k in ARCH_ST?starsEarned()>=ARCH_ST[k]:(!LOCKED_START.has(k)||P.unl.includes(k));
 const AGE=()=>Math.max(5,Math.min(7,+(profile&&profile.age||6)));
 const AGE_T={5:['listen','count','letter','syll','add','cmp','shape'],6:['listen','count','letter','last','syll','blend','msyl','plur','word','add','cmp','miss','seq','gap','numw','story','shape','sent','read'],7:['listen','count','letter','last','syll','blend','msyl','plur','word','add','cmp','miss','seq','gap','numw','story','sent','read','comp']};
 const MATH=['count','add','cmp','miss','seq','gap','tens','bond','sign','clock','money','numw','story','shape'];
@@ -1135,11 +1177,11 @@ function missionTypes(th){const al=ALLOWED();const lang=al.filter(x=>!MATH.inclu
 const NAMES={F:['נוֹעָה','מִיכַל','שִׁירָה','תָּמָר','רוֹנִי','יָעֵל','הִלָּה','לִיאוֹר','אֲדֵל','מָאיָה','רוֹמִי','אַלְמָה'],M:['אוֹרִי','יוֹנָתָן','אִיתַי','דָּנִי','גִּיל','עוֹמֶר','בֶּן','טַל','נִיר','עִידוֹ','אֵיתָן','יוֹסִי']};
 const PRE={F:['','','דּוֹדָה ','סָבְתָא '],M:['','','דּוֹד ','סָבָא ']};
 const AICON={village:'🏡',farm:'🌾',lake:'🎣',forest:'🌲',town:'🏙️',castle:'🏰',magic:'🔮',mine:'⛏️',fest:'🎪'};
-const CGEN={Knight:'M',Barbarian:'M',Ranger:'M',Mage:'F',Rogue:'F',Rogue_Hooded:'F'};
+const CGEN0={Farmer:'M',Fisher:'M',Gardener:'M',Sailor:'M',Painter:'M',Wizard:'M',Baker:'F',Teacher:'F',Explorer:'F',Doctor:'F',Grandma:'F',Princess:'F',Knight:'M',Barbarian:'M',Ranger:'M',Mage:'F',Rogue:'F',Rogue_Hooded:'F'};const CGEN=Object.assign({},CGEN0,Object.fromEntries(Object.entries(ARCH).map(([k,v])=>[k,v.g])));
 const TINTS=['#ffffff','#ffe6e6','#e6f0ff','#e8ffe8','#fff3d6','#f3e6ff','#ffe9f6','#e6fffb'];
 const ITEMR=['none','none','mug_full','wand','staff','spellbook_open','bow','shield_round_color','sword_1handed','axe_1handed'];
-function randPerson(id){const ch=rnd(['Knight','Barbarian','Mage','Rogue','Ranger','Rogue_Hooded']);const g=CGEN[ch]||rnd(['F','M']);
- return{char:ch,item:rnd(ITEMR),tint:rnd(TINTS),scale:.85+Math.random()*.25,name:rnd(PRE[g])+rnd(NAMES[g]),pitch:g==='F'?1.2+Math.random()*.35:.7+Math.random()*.3,icon:AICON[id],col:DM[id].col,idle:rnd(['Idle_A','Idle_B','Idle_A'])}}
+function randPerson(id){const ak=Math.random()<.5?rnd(Object.keys(ARCH)):null;const ch=ak||rnd(['Knight','Barbarian','Mage','Rogue','Ranger','Rogue_Hooded']);const g=ak?ARCH[ak].g:(CGEN[ch]||rnd(['F','M']));
+ return{char:ch,item:rnd(ITEMR),tint:ak?'#ffffff':rnd(TINTS),scale:.85+Math.random()*.25,name:ak&&Math.random()<.6?`${ARCH[ak].name} ${rnd(NAMES[g])}`:rnd(PRE[g])+rnd(NAMES[g]),pitch:g==='F'?1.2+Math.random()*.35:.7+Math.random()*.3,icon:AICON[id],col:DM[id].col,idle:rnd(['Idle_A','Idle_B','Idle_A'])}}
 function spotIn(d,frac=.75,clear=1.5){for(let g=0;g<300;g++){const a=Math.random()*Math.PI*2,r=4+Math.sqrt(Math.random())*(d.r*frac-4),x=d.x+Math.cos(a)*r,z=d.z+Math.sin(a)*r;if(blocked(x,z,clear)||Math.hypot(x-LAKE.x,z-LAKE.z)<LAKE.r+2||onPath(x,z,.5)&&g<200)continue;return[x,z]}return[d.x+3,d.z+3]}
 
 /* ---------- mini-game screen ---------- */
@@ -1713,7 +1755,7 @@ async function fb(){if(FB)return FB;if(window.__FBMOCK)return FB=window.__FBMOCK
    del:(c,id)=>F.deleteDoc(F.doc(db,c,id)),
    delField:()=>F.deleteField(),ts:()=>F.serverTimestamp(),
    watch:(c,id,cb)=>F.onSnapshot(F.doc(db,c,id),s=>cb(s.exists()?s.data():null),()=>{})};return FB})().catch(e=>{FBP=null;throw e});return FBP}
-const CH_E={Knight:'🤺',Barbarian:'🪓',Ranger:'🏹',Mage:'🧙‍♀️',Rogue:'🗡️',Rogue_Hooded:'🥷'};
+const CH_E0={Farmer:'🧑‍🌾',Baker:'🧑‍🍳',Fisher:'🎣',Teacher:'👩‍🏫',Gardener:'🌻',Explorer:'🧭',Sailor:'⚓',Doctor:'👩‍⚕️',Painter:'🎨',Grandma:'👵',Wizard:'🧙‍♂️',Princess:'👸',Knight:'🤺',Barbarian:'🪓',Ranger:'🏹',Mage:'🧙‍♀️',Rogue:'🗡️',Rogue_Hooded:'🥷'};const CH_E=Object.assign({},CH_E0,Object.fromEntries(Object.entries(ARCH).map(([k,v])=>[k,v.e])));
 const SHOPE=id=>(SHOP.find(s=>s.id===id)||{}).e||'';
 const numCode=n=>{let s='';for(let i=0;i<n;i++)s+=Math.floor(Math.random()*10);if(s[0]==='0')s='1'+s.slice(1);return s};
 const myCode=()=>P.code||(P.code=numCode(6),saveP(),P.code);
@@ -2337,6 +2379,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="6e4ebe8f";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="4738fcc1";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
