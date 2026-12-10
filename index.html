@@ -219,7 +219,7 @@ body.phmode>*:not(#pho):not(#qm):not(#toast):not(#c){visibility:hidden!important
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 10.12 05:44</span></div>
+<div class="load" id="load"><h1>הכפר של לומי</h1><b style="font-size:20px">בונים את העולם…</b><div class="bar"><i id="barI"></i></div><span id="loadTxt"></span><span style="position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:12px;color:#1D2150;opacity:.55">גרסה 10.12 09:01</span></div>
 
 <div class="hud" id="hud">
   <div class="col">
@@ -796,7 +796,7 @@ function upStars(t){for(let i=0;i<STARS.length;i++){const s=STARS[i];const k=got
 const V=new THREE.Vector3(),V2=new THREE.Vector3(),Q=new THREE.Quaternion(),UP=new THREE.Vector3(0,1,0);
 const COLORS=[[0,'#ffffff','רָגִיל'],[20,'#ffd6e7','וָרֹד'],[40,'#d6ecff','תְּכֵלֶת'],[60,'#dcffd0','יְרַקְרַק'],[90,'#fff0b8','זָהֹב'],[120,'#e7d6ff','סָגֹל'],[160,'#ffdcbf','כָּתֹם'],[200,'#bff8ee','טוּרְקִיז'],[250,'#ffc4c4','אָדֹם'],[300,'#fff7d0','✨ אַגָּדִי']];
 const OLDCOL=[0,5,10,15,20,30,40,50,60,75];
-const colorOK=hex=>{const i=COLORS.findIndex(x=>x[1]===hex);return i<0||starsEarned()>=COLORS[i][0]||(P.colUnl||[]).includes(hex)};
+const colorOK=hex=>{const i=COLORS.findIndex(x=>x[1]===hex);return i<0||COLORS[i][0]===0||(P.own||[]).includes(hex)||(P.colUnl||[]).includes(hex)};
 const nextColor=()=>COLORS.find(c=>c[0]>starsEarned());
 function updStarHud(){$('hudStars').textContent=`⭐ ${wallet()}`}
 function starGot(){const n=starsEarned();const c=COLORS.find(x=>x[0]===n);
@@ -853,7 +853,7 @@ const GRAYT=new Map();function grayMap(tx){if(!tx||!tx.image)return tx;if(GRAYT.
 function tintParts(root,t){if(!t)return;root.traverse(n=>{if(!n.isMesh)return;const nm=n.name.replace(/^.*?_/,'');let c=null,gr=false;if(nm==='Body'){c=t.body;gr=1}else if(/^Arm/.test(nm))c=t.arms;else if(/^Leg/.test(nm)){c=t.legs;gr=1}else if(nm!=='Head'){c=t.acc;gr=1}
  if(c){n.material=n.material.clone();if(gr&&n.material.map)n.material.map=grayMap(n.material.map);n.material.color.set(c)}})}
 async function makeChar(o){const spec=ARCH[o.char];let root;if(spec){root=await mixChar(spec)}else{const g=await load(`c/${o.char}.json`);root=SU.clone(g.scene)}prep(root,true,false);if(spec)tintParts(root,o.tint&&o.tint!=='#ffffff'?Object.assign({},spec.tint,{body:o.tint}):spec.tint);
- if(o.item&&o.item!=='none'){const it=await load(MP(o.item));const m=it.scene.clone();prep(m,true,false);const slot=root.getObjectByName(o.item.startsWith('shield')?'handslot.l':'handslot.r');if(slot)slot.add(m)}
+ if(o.item&&o.item!=='none'){const it=await load(MP(o.item));const m=it.scene.clone();prep(m,true,false);const sd=o.item.startsWith('shield')?'l':'r';const slot=root.getObjectByName('handslot.'+sd)||root.getObjectByName('handslot'+sd)||root.getObjectByName('handslot_'+sd);if(slot)slot.add(m)}
  root.traverse(n=>{if(n.isSkinnedMesh)n.frustumCulled=false;if(n.isMesh&&!spec&&o.tint&&o.tint!=='#ffffff'){n.material=n.material.clone();n.material.color.set(o.tint)}});const grp=new THREE.Group();grp.add(root);const rig=makeRig(root,o.idle);rig.play('idle',0);return{g:grp,rig}}
 
 /* ---------- state + input ---------- */
@@ -944,16 +944,21 @@ function teleport(d){const[x,z]=entry(d);me.g.position.set(x,0,z);const dx=d.x-x
 /* ---------- creator ---------- */
 let draft=null;
 function opts(items,cur,cb,lock,lockTxt){const d=document.createElement('div');d.className='opts';d.innerHTML=items.map(([v,t])=>{const L=lock&&!lock(v)&&String(v)!==String(cur);return`<button class="opt ${String(v)===String(cur)?'sel':''}" data-v="${v}" ${L?'data-l="1" style="opacity:.55"':''}>${t}${L?(lockTxt?lockTxt(v):' 🔒'):''}</button>`}).join('');
- d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const say=b.textContent.replace(/[^\u0590-\u05FF0-9 ]/g,' ').trim();if(b.dataset.l&&CHARS.some(c=>c[0]===b.dataset.v)){previewChar(b.dataset.v,b);return}if(b.dataset.l){boing();const c=COLORS.find(x=>x[1]===b.dataset.v)||(b.dataset.v in ARCH_ST?[ARCH_ST[b.dataset.v]]:null);speak(c?`צָרִיךְ ${c[0]} כּוֹכָבִים. ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ${starsEarned()}`:'נִפְתָּח כְּשֶׁמְּנַצְּחִים אֶת הַבּוֹס',1.35);return}if(say)speak(say,1.4);cb(b.dataset.v);renderCr(true)});return d}
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const say=b.textContent.replace(/[^\u0590-\u05FF0-9 ]/g,' ').trim();if(b.dataset.l){const v=b.dataset.v;previewChar(v,b,CHARS.some(c=>c[0]===v)?'char':ITEMS.some(c=>c[0]===v)?'item':'color');return}if(b.dataset.l){boing();const c=COLORS.find(x=>x[1]===b.dataset.v)||(b.dataset.v in ARCH_ST?[ARCH_ST[b.dataset.v]]:null);speak(c?`צָרִיךְ ${c[0]} כּוֹכָבִים. ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ${starsEarned()}`:'נִפְתָּח כְּשֶׁמְּנַצְּחִים אֶת הַבּוֹס',1.35);return}if(say)speak(say,1.4);cb(b.dataset.v);renderCr(true)});return d}
 function fld(title,el){const f=document.createElement('div');f.className='fld';f.innerHTML=`<span>${title}</span>`;f.appendChild(el);return f}
 let rebuildT=0,PREV=null,CRC=null;
-async function previewChar(k,btn){const t=++rebuildT;PREV=k;const nm=(CHARS.find(c=>c[0]===k)||[,''])[1];const st=ARCH_ST[k];const a=Object.keys(REWARD).find(x=>REWARD[x][1]===k);
- const need=st?`צָרִיךְ ${st} כּוֹכָבִים · ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ${starsEarned()}`:a?`נִפְתָּח כְּשֶׁמְּנַצְּחִים אֶת הַבּוֹס בְּ${DM[a].name}`:'נָעוּל';
+async function previewChar(k,btn,kind){kind=kind||'char';const t=++rebuildT;PREV=k;
+ const nm=kind==='char'?(CHARS.find(c=>c[0]===k)||[,''])[1]:kind==='item'?(ITEMS.find(c=>c[0]===k)||[,''])[1]:(COLORS.find(c=>c[1]===k)||[,,''])[2];
+ const price=kind==='color'?(COLORS.find(c=>c[1]===k)||[0])[0]:PRICE[k]||100;const a=Object.keys(REWARD).find(x=>REWARD[x][1]===k);const w=wallet();
  for(const x of document.querySelectorAll('#crBody .opt.prev'))x.classList.remove('prev');btn&&btn.classList.add('prev');
- $('crCombo').innerHTML=`<b>👀 ${nm} · 🔒 ${need}</b><br><button class="opt" id="crBack" style="margin-top:4px">↩️ חֲזָרָה לַדְּמוּת שֶׁלִּי</button>`;$('crBack').onclick=()=>renderCr(true);
- speak(`${nm}. ${need}`,1.35);const c=await makeChar(Object.assign({},draft,{char:k}));if(t!==rebuildT)return;setPlayer(c);me.rig.play('wave');setTimeout(()=>{if(PREV===k&&me)me.rig.play('idle')},1800)}
-async function renderCr(rebuild){const b=$('crBody');b.innerHTML='';b.appendChild(fld('אני',opts([['F','בַּת'],['M','בֵּן']],draft.g,v=>{if(v!==draft.g){draft.g=v;const L=v==='M'?CH_M:CH_F;if(!L.includes(draft.char)){const t=CH_PAIR[draft.char];draft.char=t&&unlocked(t)?t:L.find(unlocked)}}})));b.appendChild(fld('גיל',opts([['5','5'],['6','6'],['7','7+']],draft.age,v=>draft.age=v)));b.appendChild(fld('דְּמוּת',opts(CHARS.filter(c=>(draft.g==='M'?CH_M:CH_F).includes(c[0])),draft.char,v=>draft.char=v,unlocked,v=>{if(v in ARCH_ST)return` 🔒⭐${ARCH_ST[v]}`;const a=Object.keys(REWARD).find(k=>REWARD[k][1]===v);return a?` 🔒 ${DM[a].name}`:' 🔒'})));{const nx=COLORS.find(c=>!colorOK(c[1]));b.appendChild(fld(`צֶבַע בְּגָדִים · ⭐ ${starsEarned()}${nx?` · עוֹד ${nx[0]-starsEarned()} לַצֶּבַע הַבָּא`:''}`,opts(COLORS.map(c=>[c[1],`<span class="sw" style="background:${c[1]}"></span>${c[2]}`]),draft.tint||'#ffffff',v=>draft.tint=v,colorOK,v=>` 🔒⭐${COLORS.find(c=>c[1]===v)[0]}`)))}b.appendChild(fld('מָה מַחְזִיקִים בַּיָּד · 🔒 = מְנַצְּחִים אֶת הַבּוֹס בָּאֵזוֹר',opts(ITEMS,draft.item,v=>draft.item=v,unlocked,v=>{const a=Object.keys(REWARD).find(k=>REWARD[k][1]===v);return a?` 🔒 ${DM[a].name}`:' 🔒'})));
- $('crCombo').textContent=`⭐ ${starsEarned()} כּוֹכָבִים · 🔒 אֶת הַשְּׁאָר מַרְוִיחִים בְּכוֹכָבִים וּבְנִצָּחוֹן עַל בּוֹסִים`;
+ const can=w>=price;$('crCombo').innerHTML=`<b>👀 ${nm} · 🛒 ⭐${price}</b> · 👛 ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ⭐${w}${a?`<br><span style="font-size:13px">אוֹ ${G('נַצֵּחַ','נַצְּחִי')} אֶת הַבּוֹס בְּ${DM[a].name}</span>`:''}<br><button class="go" id="crBuy" style="margin:4px;${can?'':'opacity:.5'}">${can?`🛒 לִקְנוֹת בְּ־⭐${price}`:`חֲסֵרִים עוֹד ⭐${price-w}`}</button><button class="opt" id="crBack" style="margin:4px">↩️ חֲזָרָה</button>`;
+ $('crBack').onclick=()=>renderCr(true);
+ $('crBuy').onclick=()=>{if(!buyThing(k,price)){boing();speak(`${G('חָסֵר לְךָ','חָסֵר לָךְ')} עוֹד ${price-wallet()} כּוֹכָבִים. ${G('אֱסֹף','אִסְפִי')} כּוֹכָבִים בְּמִשְׂחָקִים וּבְמְשִׂימוֹת`,1.35);return}
+  fanfare();if(kind==='char')draft.char=k;else if(kind==='item')draft.item=k;else draft.tint=k;speak(`${G('קָנִיתָ','קָנִית')} ${nm}! מַזָּל טוֹב`,1.4);PREV=null;renderCr(true)};
+ speak(`${nm}. עוֹלֶה ${price} כּוֹכָבִים. ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ${w}`,1.35);
+ const c=await makeChar(Object.assign({},draft,kind==='char'?{char:k}:kind==='item'?{item:k}:{tint:k}));if(t!==rebuildT)return;setPlayer(c);me.rig.play('wave');setTimeout(()=>{if(PREV===k&&me)me.rig.play('idle')},1800)}
+async function renderCr(rebuild){const b=$('crBody');b.innerHTML='';b.appendChild(fld('אני',opts([['F','בַּת'],['M','בֵּן']],draft.g,v=>{if(v!==draft.g){draft.g=v;const L=v==='M'?CH_M:CH_F;if(!L.includes(draft.char)){const t=CH_PAIR[draft.char];draft.char=t&&unlocked(t)?t:L.find(unlocked)}}})));b.appendChild(fld('גיל',opts([['5','5'],['6','6'],['7','7+']],draft.age,v=>draft.age=v)));b.appendChild(fld('דְּמוּת',opts(CHARS.filter(c=>(draft.g==='M'?CH_M:CH_F).includes(c[0])),draft.char,v=>draft.char=v,unlocked,v=>` 🛒⭐${PRICE[v]||100}`)));{b.appendChild(fld(`צֶבַע בְּגָדִים`,opts(COLORS.map(c=>[c[1],`<span class="sw" style="background:${c[1]}"></span>${c[2]}`]),draft.tint||'#ffffff',v=>draft.tint=v,colorOK,v=>` 🛒⭐${COLORS.find(c=>c[1]===v)[0]}`)))}b.appendChild(fld('מָה מַחְזִיקִים בַּיָּד',opts(ITEMS,draft.item,v=>draft.item=v,unlocked,v=>` 🛒⭐${PRICE[v]||100}`)));
+ $('crCombo').textContent=`👛 ${G('יֵשׁ לְךָ','יֵשׁ לָךְ')} ⭐${wallet()} · 🛒 לוֹחֲצִים עַל דְּמוּת אוֹ חֵפֶץ כְּדֵי לִרְאוֹת וְלִקְנוֹת`;
  if(rebuild||PREV){PREV=null;const t=++rebuildT;const c=await makeChar(draft);if(t!==rebuildT)return;setPlayer(c)}}
 function setPlayer(c){const pos=me?me.g.position.clone():new THREE.Vector3(0,0,16);const ry=me?me.g.rotation.y:Math.PI;if(me)scene.remove(me.g);me=c;me.g.position.copy(pos);me.g.rotation.y=ry;scene.add(me.g)}
 function showWorldUI(on){$('hud').style.display=on?'flex':'none';$('sunM').style.display=on?'flex':'none';J.style.display=on?'block':'none';$('jumpB').style.display=$('runB').style.display=on?'block':'none';if(on)joyHome()}
@@ -1152,7 +1157,10 @@ P=normProg(null);
 const saveP=()=>store.set('lumi_prog',P);
 const isFreed=id=>P.a[id].f;
 const isOpen=id=>P.round>1||ORDER.indexOf(id)===0||isFreed(ORDER[ORDER.indexOf(id)-1]);
-const unlocked=k=>k in ARCH_ST?starsEarned()>=ARCH_ST[k]:(!LOCKED_START.has(k)||P.unl.includes(k));
+const PRICE=Object.assign({wand:40,shield_round_color:50,bow:60,sword_1handed:70,axe_1handed:70,staff:90,spellbook_open:110,Barbarian:120,Rogue_Hooded:120},ARCH_ST);
+const owns=k=>(P.own||[]).includes(k);
+const unlocked=k=>owns(k)||(k in ARCH_ST?false:(!LOCKED_START.has(k)||P.unl.includes(k)));
+function buyThing(k,price){if(owns(k))return true;if(wallet()<price)return false;P.spent=(P.spent||0)+price;P.own=P.own||[];P.own.push(k);saveP();return true}
 const AGE=()=>Math.max(5,Math.min(7,+(profile&&profile.age||6)));
 const AGE_T={5:['listen','count','letter','syll','add','cmp','shape'],6:['listen','count','letter','last','syll','blend','msyl','plur','word','add','cmp','miss','seq','gap','numw','story','shape','sent','read'],7:['listen','count','letter','last','syll','blend','msyl','plur','word','add','cmp','miss','seq','gap','numw','story','sent','read','comp']};
 const MATH=['count','add','cmp','miss','seq','gap','tens','bond','sign','clock','money','numw','story','shape'];
@@ -2320,7 +2328,7 @@ function weather(dt,t,p){
  unlockVoice();musStart();if(PR){try{PR.r.dispose();PR.r.forceContextLoss()}catch(e){}PR=null}
  if(pickP.id==='new'){PID='p'+Date.now().toString(36);SAVE.players[PID]={kv:{}}}else PID=pickP.id;SAVE.last=PID;persist();
  profile=store.get('lumi_profile',null);P=normProg(store.get('lumi_prog',null));gotStars=new Set(store.get('lumi_stars',[]));
- if(!P.colMig){const n=starsEarned();P.colUnl=COLORS.filter((c,i)=>n>=OLDCOL[i]).map(c=>c[1]);P.colMig=1;saveP()}updStarHud();upStars(0);for(const k of ORDER)setCloudMood(k,moodOf(k));
+ if(!P.colMig){const n=starsEarned();P.colUnl=COLORS.filter((c,i)=>n>=OLDCOL[i]).map(c=>c[1]);P.colMig=1;saveP()}if(!P.ownMig){P.own=P.own||[];if(profile)for(const k of[profile.char,profile.item,profile.tint])if(k&&(k in PRICE||COLORS.some(c=>c[1]===k))&&!(k in PRICE?unlocked(k):colorOK(k)))P.own.push(k);P.ownMig=1;saveP()}updStarHud();upStars(0);for(const k of ORDER)setCloudMood(k,moodOf(k));
  barriers();for(const k of ORDER){if(isOpen(k))await spawnQuest(k,true);if(P.a[k].m>=MPB&&!isFreed(k))bossReady(k)}
  draft=Object.assign({char:'Mage',item:'none',g:'F'},profile||{});const c=await makeChar(draft);setPlayer(c);for(const it of SHOP)if(P.home.items.includes(it.id))await placeItem(it,false);bedTick();drawBeds();spawnPet();
  updLights();updSun();for(const k of ORDER)if(isFreed(k))addRainbow(DM[k]);updObjective();$('hudGoal').onclick=()=>{if(mode==='world')openJobs()};
@@ -2385,6 +2393,6 @@ requestAnimationFrame(tick);
 }
 </script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
-<script>(function(){var B="0a41c944";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
+<script>(function(){var B="9d6a6c3d";function chk(){try{if(sessionStorage.getItem("lumi_upd")===B)return}catch(e){}fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j.v&&j.v!==B){try{sessionStorage.setItem("lumi_upd",B)}catch(e){}var go=function(){location.reload()};if(window.caches)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("lumi-page")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);else go()}}).catch(function(){})}chk();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()});setInterval(chk,600000)})()</script>
 </body>
 </html>
